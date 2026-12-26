@@ -1,0 +1,82 @@
+import { type ChildProcess, execFileSync, spawn } from "node:child_process";
+import { expect, test } from "@playwright/test";
+
+// La demo compilada, tal como la ve internet por el túnel: Cloudflare recibe
+// https y se la entrega por http a este computador.
+const HOST = "saray.example.test";
+const PORT = "3521";
+const URL_BASE = `http://localhost:${PORT}`;
+const env = {
+  ...process.env,
+  DEMO_HOST: HOST,
+  SARAY_STATE: ".wrangler/e2e",
+};
+
+test.describe.configure({ mode: "serial" });
+let server: ChildProcess;
+
+test.beforeAll(async ({ request }) => {
+  test.setTimeout(90_000);
+  execFileSync("npm", ["run", "build"], { env, stdio: "ignore" });
+  server = spawn(
+    process.execPath,
+    [
+      "node_modules/vite/bin/vite.js",
+      "preview",
+      "--port",
+      PORT,
+      "--strictPort",
+    ],
+    { env, stdio: "ignore" },
+  );
+  await expect
+    .poll(
+      () =>
+        request.get(URL_BASE).then(
+          (r) => r.status(),
+          () => 0,
+        ),
+      {
+        timeout: 30_000,
+      },
+    )
+    .toBe(200);
+});
+test.afterAll(() => {
+  server?.kill();
+});
+
+test("the admin signs in through the public domain", async ({ request }) => {
+  const response = await request.post(`${URL_BASE}/admin/ingresar`, {
+    headers: { Host: HOST, Origin: `https://${HOST}` },
+    form: { email: "admin@example.test", password: "clave-solo-de-e2e" },
+    maxRedirects: 0,
+  });
+  expect(response.status()).toBe(302);
+  expect(response.headers()["set-cookie"]).toContain("Secure");
+});
+
+test("a form sent from another site is refused", async ({ request }) => {
+  const response = await request.post(`${URL_BASE}/admin/ingresar`, {
+    headers: { Host: HOST, Origin: "https://malo.example.test" },
+    form: { email: "admin@example.test", password: "clave-solo-de-e2e" },
+    maxRedirects: 0,
+  });
+  expect(response.status()).toBe(400);
+});
+
+for (const path of [
+  "/cdn-cgi/local/explorer/api/d1/database",
+  "/cdn-cgi/explorer/api/d1/database",
+  "/cdn-cgi/local/scheduled",
+  "/cdn-cgi/local/r2/s3/saray-fotos",
+]) {
+  test(`the local tools stay private: ${path}`, async ({ request }) => {
+    for (const Host of [HOST, `localhost:${PORT}`]) {
+      const response = await request.get(URL_BASE + path, {
+        headers: { Host },
+      });
+      expect(response.status()).toBe(404);
+    }
+  });
+}

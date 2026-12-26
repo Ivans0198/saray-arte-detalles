@@ -1,0 +1,14 @@
+.claude/
+.factory/
+.github/
+.specify/
+.react-router/
+.wrangler/
+build/
+docs/mockups/
+playwright-report/
+test-results/
+worker-configuration.d.ts
+CLAUDE.md
+design-system.md
+package-lock.json

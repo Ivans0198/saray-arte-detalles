@@ -1,0 +1,19 @@
+import {
+  type RouteConfig,
+  index,
+  layout,
+  prefix,
+  route,
+} from "@react-router/dev/routes";
+
+export default [
+  layout("routes/store-layout.tsx", [
+    index("routes/home.tsx"),
+    route("tienda", "routes/store.tsx"),
+  ]),
+  ...prefix("admin", [
+    index("routes/admin-products.tsx"),
+    route("ingresar", "routes/admin-login.tsx"),
+    route("salir", "routes/admin-logout.ts"),
+  ]),
+] satisfies RouteConfig;

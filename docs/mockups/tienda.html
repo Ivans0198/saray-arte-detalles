@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tienda</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFF6E9}
+a{color:#6B3418}a:hover{color:#D7261E}
+button,.r-btn{font-family:Lobster,cursive!important;font-weight:400!important;letter-spacing:.3px}
+img{max-width:100%}
+@media (max-width:1024px){
+.r-h1{font-size:46px!important}
+.r-h2{font-size:36px!important}
+.r-sec{padding-top:56px!important;padding-bottom:56px!important}
+.r-nav{gap:18px!important;font-size:15px!important}
+.r-head{grid-template-columns:1fr auto!important}
+.r-logo{grid-column:1 / -1;justify-self:center;order:-1}
+.r-logo svg{width:310px!important}
+.r-adminnav{max-width:none!important;flex:1 1 100%!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;padding:14px 16px!important}
+.r-adminnav > div{padding:0 12px 0 0!important}
+.r-adminmain{padding:28px 24px!important}
+.r-filters{max-width:none!important;flex:1 1 100%!important;flex-direction:row!important;flex-wrap:wrap!important;gap:24px!important}
+.r-filters > *{flex:1 1 220px}
+}
+@media (max-width:640px){
+.r-h1{font-size:36px!important}
+.r-h2{font-size:30px!important}
+.r-sec{padding:40px 16px!important}
+.r-head{padding:12px 16px!important}
+.r-nav{display:none!important}
+.r-menu{display:flex!important}
+.r-head{grid-template-columns:auto 1fr auto!important;gap:8px!important}
+.r-logo{grid-column:auto!important;order:0!important}
+.r-logo svg{width:200px!important}
+.r-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+.r-grid article{padding:8px!important;gap:6px!important}
+.r-grid article > span[style*="absolute"]{top:14px!important;left:14px!important;font-size:11px!important;padding:3px 8px!important}
+.r-grid article > a[style*="Lobster"]{font-size:16px!important}
+.r-grid article > div{flex-direction:column!important;align-items:stretch!important;gap:8px!important}
+.r-grid a > span[style*="Lobster"]{font-size:18px!important}
+.r-filters{display:none!important}
+.r-filterbtn{display:flex!important}
+.r-fab{right:16px!important;bottom:16px!important}
+.r-adminmain{padding:20px 16px!important}
+.r-photos{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.r-hidem{display:none!important}
+}
+</style>
+</helmet>
+<div style="font-family:'DM Sans',system-ui,sans-serif;color:#2A211B;background:#FFF6E9;min-height:100vh">
+
+<header class="r-head" style="max-width:1200px;margin:0 auto;padding:22px 24px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px 24px">
+
+<div style="display:flex;align-items:center;gap:12px;justify-self:start">
+<button type="button" class="r-menu" aria-label="Abrir menú" style="display:none;width:44px;height:44px;align-items:center;justify-content:center;border:1.5px solid #6B3418;border-radius:12px;background:#fff;color:#6B3418;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<nav aria-label="Principal" class="r-nav" style="display:flex;flex-wrap:wrap;gap:28px;font-size:16px;font-weight:500;gap:22px">
+<a href="Main.dc.html" style="text-decoration:none">Inicio</a>
+<a href="Tienda.dc.html" style="text-decoration:none;color:#D7261E">Tienda</a>
+<a href="Main.dc.html#nosotros" style="text-decoration:none">Nosotros</a>
+<a href="Main.dc.html#contacto" style="text-decoration:none">Contacto</a>
+</nav>
+</div>
+<a href="Main.dc.html" class="r-logo" style="text-decoration:none;display:block;line-height:0;justify-self:center;filter:drop-shadow(0 8px 12px rgba(74,34,14,.28))"><svg role="img" aria-label="Saray Arte y Detalles" width="360" viewBox="0 0 300 116" style="display:block;overflow:visible">
+<defs>
+<linearGradient id="bh" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#C81E1E"/><stop offset=".18" stop-color="#F07A16"/><stop offset=".34" stop-color="#F5B31B"/><stop offset=".5" stop-color="#2E9E4F"/><stop offset=".66" stop-color="#1C8FB0"/><stop offset=".82" stop-color="#6A3FA0"/><stop offset="1" stop-color="#E0177A"/></linearGradient>
+<linearGradient id="rh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A65A26"/><stop offset=".5" stop-color="#6B3418"/><stop offset="1" stop-color="#4A220E"/></linearGradient>
+<linearGradient id="gh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
+</defs>
+<rect x="10" y="12" width="288" height="86" rx="43" fill="#2A1408" opacity=".3"/>
+<rect x="4" y="4" width="288" height="86" rx="43" fill="url(#rh)"/>
+<rect x="12" y="12" width="272" height="70" rx="35" fill="url(#bh)"/>
+<rect x="12" y="12" width="272" height="70" rx="35" fill="url(#sh)"/>
+<g fill="none" stroke="#FFF3DC" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round">
+<path d="M28 34c0-4 6-5 8-2s-1 8-6 7-8-6-5-11 11-7 15-2"/><path d="M252 58c0-4 6-5 8-2s-1 8-6 7-8-6-5-11 11-7 15-2"/><path d="M60 70c10-8 22-8 30 0"/><path d="M214 24c8 6 10 14 6 22"/><path d="M236 30c0-4 6-5 8-2s-1 8-6 7-8-6-5-11 11-7 15-2"/></g>
+<g fill="#F5B31B" stroke="#7A3A10" stroke-width="1"><ellipse cx="40" cy="49.8" rx="3.9" ry="7.5" transform="rotate(0 40 58)"/><ellipse cx="40" cy="49.8" rx="3.9" ry="7.5" transform="rotate(40 40 58)"/><ellipse cx="40" cy="49.8" rx="3.9" ry="7.5" transform="rotate(80 40 58)"/><ellipse cx="40" cy="49.8" rx="3.9" ry="7.5" transform="rotate(120 40 58)"/><ellipse cx="40" cy="49.8" rx="3.9" ry="7.5" transform="rotate(160 40 58)"/><ellipse cx="40" cy="49.8" rx="3.9" ry="7.5" transform="rotate(200 40 58)"/><ellipse cx="40" cy="49.8" rx="3.9" ry="7.5" transform="rotate(240 40 58)"/><ellipse cx="40" cy="49.8" rx="3.9" ry="7.5" transform="rotate(280 40 58)"/><ellipse cx="40" cy="49.8" rx="3.9" ry="7.5" transform="rotate(320 40 58)"/></g><circle cx="40" cy="58" r="4.2" fill="#D7261E" stroke="#5A2A10" stroke-width="1"/><g fill="#F5B31B" stroke="#7A3A10" stroke-width="1"><ellipse cx="258" cy="27.4" rx="3.1" ry="6.0" transform="rotate(0 258 34)"/><ellipse cx="258" cy="27.4" rx="3.1" ry="6.0" transform="rotate(40 258 34)"/><ellipse cx="258" cy="27.4" rx="3.1" ry="6.0" transform="rotate(80 258 34)"/><ellipse cx="258" cy="27.4" rx="3.1" ry="6.0" transform="rotate(120 258 34)"/><ellipse cx="258" cy="27.4" rx="3.1" ry="6.0" transform="rotate(160 258 34)"/><ellipse cx="258" cy="27.4" rx="3.1" ry="6.0" transform="rotate(200 258 34)"/><ellipse cx="258" cy="27.4" rx="3.1" ry="6.0" transform="rotate(240 258 34)"/><ellipse cx="258" cy="27.4" rx="3.1" ry="6.0" transform="rotate(280 258 34)"/><ellipse cx="258" cy="27.4" rx="3.1" ry="6.0" transform="rotate(320 258 34)"/></g><circle cx="258" cy="34" r="3.4" fill="#D7261E" stroke="#5A2A10" stroke-width="1"/>
+<path d="M42 16h212a30 30 0 0 1 22 10H20a30 30 0 0 1 22-10z" fill="url(#gh)"/>
+<g font-family="Lobster, cursive" font-size="54" text-anchor="middle" stroke-linejoin="round">
+<text x="150" y="66" fill="#1A120C" stroke="#1A120C" stroke-width="15">Saray</text>
+<text x="150" y="66" fill="#fff" stroke="#fff" stroke-width="8">Saray</text>
+<text x="150" y="66" fill="#1A120C">Saray</text></g>
+<rect x="68" y="84" width="164" height="26" rx="13" fill="#6B3418" stroke="#F5B31B" stroke-width="2"/>
+<text x="150" y="102" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" font-weight="700" letter-spacing="2.6" fill="#FFF6E9">ARTE &amp; DETALLES</text>
+</svg></a>
+<div style="display:flex;gap:12px;align-items:center;justify-self:end">
+<a class="r-btn" href="Pedido.dc.html" aria-label="Mi pedido, 2 productos" style="display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px solid #6B3418;border-radius:999px;text-decoration:none;font-weight:500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+<span class="r-hidem">Mi pedido (2)</span></a>
+</div>
+</header>
+<div aria-hidden="true" style="height:14px;background:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27120%27 height=%27120%27 viewBox=%270 0 120 120%27 fill=%27none%27 stroke=%27%23FFE9C9%27 stroke-opacity=%27.22%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M30 30c0-6 8-8 11-3s-2 11-9 10-11-9-7-16 16-10 22-3%27/%3E%3Cpath d=%27M90 85c0-6 8-8 11-3s-2 11-9 10-11-9-7-16 16-10 22-3%27/%3E%3Cpath d=%27M70 20c8 4 14 14 10 24%27/%3E%3Cpath d=%27M14 90c10-6 24-4 30 6%27/%3E%3C/svg%3E') 0 0 / 60px 60px,linear-gradient(90deg,#D7261E,#F28C1B 16%,#F5B31B 30%,#2E9E4F 46%,#1C8FB0 62%,#6A3FA0 78%,#E0177A)"></div>
+
+<div class="r-sec" style="max-width:1200px;margin:0 auto;padding:56px 24px 24px">
+<p style="margin:0 0 8px;font-size:14px;color:#6B5D52"><a href="Main.dc.html">Inicio</a> / Tienda</p>
+<h1 class="r-h1" style="margin:0;font-family:Lobster,cursive;font-size:56px;font-weight:400;color:#6B3418">La tienda</h1>
+<p style="margin:12px 0 0;font-size:18px;color:#5E5048">Detalles únicos, artesanías y recuerdos con el encanto de Antioquia. ¡Llévate un pedacito de nuestra tierra! 🌺</p>
+</div>
+
+<div style="max-width:1200px;margin:0 auto;padding:16px 24px 96px;display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+<aside aria-label="Filtros" class="r-filters" style="flex:1 1 240px;max-width:280px;display:flex;flex-direction:column;gap:28px">
+<label style="display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:15px">Buscar<input type="search" placeholder="Taza, guitarra, Guatapé…" style="min-height:46px;padding:0 14px;border:1.5px solid #D9CBB8;border-radius:12px;font:16px 'DM Sans',sans-serif;background:#fff"></label>
+<fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:12px">
+<legend style="font-family:Lobster,cursive;font-size:20px;font-weight:400;color:#6B3418;margin-bottom:10px">Categorías</legend>
+<label style="display:flex;gap:10px;align-items:center;font-size:16px"><input type="checkbox" checked style="width:20px;height:20px;accent-color:#6B3418">Imanes</label>
+<label style="display:flex;gap:10px;align-items:center;font-size:16px"><input type="checkbox" style="width:20px;height:20px;accent-color:#6B3418">Imanes de guitarra</label>
+<label style="display:flex;gap:10px;align-items:center;font-size:16px"><input type="checkbox" style="width:20px;height:20px;accent-color:#6B3418">Tazas y pocillos</label>
+<label style="display:flex;gap:10px;align-items:center;font-size:16px"><input type="checkbox" style="width:20px;height:20px;accent-color:#6B3418">Platos pintados</label>
+</fieldset>
+<fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:12px">
+<legend style="font-family:Lobster,cursive;font-size:20px;font-weight:400;color:#6B3418;margin-bottom:10px">Lugar</legend>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<button type="button" style="min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #6B3418;background:#6B3418;color:#fff;font:500 14px 'DM Sans',sans-serif">Todos</button>
+<button type="button" style="min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #D9CBB8;background:#fff;color:#2A211B;font:500 14px 'DM Sans',sans-serif">Medellín</button>
+<button type="button" style="min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #D9CBB8;background:#fff;color:#2A211B;font:500 14px 'DM Sans',sans-serif">Guatapé</button>
+<button type="button" style="min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #D9CBB8;background:#fff;color:#2A211B;font:500 14px 'DM Sans',sans-serif">Comuna 13</button>
+</div>
+</fieldset>
+<div style="background:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27120%27 height=%27120%27 viewBox=%270 0 120 120%27 fill=%27none%27 stroke=%27%23FFE9C9%27 stroke-opacity=%27.22%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M30 30c0-6 8-8 11-3s-2 11-9 10-11-9-7-16 16-10 22-3%27/%3E%3Cpath d=%27M90 85c0-6 8-8 11-3s-2 11-9 10-11-9-7-16 16-10 22-3%27/%3E%3Cpath d=%27M70 20c8 4 14 14 10 24%27/%3E%3Cpath d=%27M14 90c10-6 24-4 30 6%27/%3E%3C/svg%3E') 0 0 / 120px 120px,#6B3418;color:#FFF6E9;border-radius:20px;padding:22px">
+<strong style="font-family:Lobster,cursive;font-size:19px">¿No encuentras lo que buscas?</strong>
+<p style="margin:8px 0 14px;font-size:15px;line-height:1.5;color:#F6DFC4">En Saray Arte &amp; Detalles hacemos detalles por encargo.</p>
+<a class="r-btn" href="Main.dc.html#contacto" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#0F7A40;color:#fff;text-decoration:none;font-weight:700;font-size:15px">Preguntar por WhatsApp</a>
+</div>
+</aside>
+<button type="button" class="r-filterbtn" style="display:none;flex:1 1 100%;min-height:48px;align-items:center;justify-content:center;gap:8px;border:1.5px solid #6B3418;border-radius:999px;background:#fff;color:#6B3418;font:700 15px 'DM Sans',sans-serif;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtrar y ordenar</button>
+
+<div style="flex:999 1 560px;min-width:0">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px">
+<span style="color:#5E5048">Mostrando 12 productos</span>
+<label style="display:flex;align-items:center;gap:10px;font-size:15px">Ordenar por<select style="min-height:44px;padding:0 12px;border:1.5px solid #D9CBB8;border-radius:12px;font:15px 'DM Sans',sans-serif;background:#fff"><option>Destacados</option><option>Menor precio</option><option>Mayor precio</option><option>Más nuevos</option></select></label>
+</div>
+<div class="r-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px">
+
+<article style="background:#fff;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;position:relative">
+<a href="Producto.dc.html" style="display:block;border-radius:14px;overflow:hidden;background:#F8E7CF"><img src="../../public/fotos/imanes-guitarra-medellin.jpg" alt="Imanes guitarra de Medellín (juego de 4)" style="display:block;width:100%;aspect-ratio:1 / 1;object-fit:cover"></a>
+<span style="font-size:13px;color:#6B5D52;padding:4px 6px 0">Imanes de guitarra · Medellín</span>
+<a href="Producto.dc.html" style="text-decoration:none;color:#2A211B;font-family:Lobster,cursive;font-size:19px;line-height:1.3;font-weight:400;padding:0 6px">Imanes guitarra de Medellín (juego de 4)</a>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 6px 6px;margin-top:auto"><span style="font-weight:700;font-size:18px;color:#D7261E">$45.000</span>
+<button type="button" style="min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#6B3418;color:#fff;font:700 15px 'DM Sans',sans-serif;cursor:pointer">Agregar</button></div>
+</article>
+
+<article style="background:#fff;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;position:relative">
+<a href="Producto.dc.html" style="display:block;border-radius:14px;overflow:hidden;background:#F8E7CF"><img src="../../public/fotos/imanes-guitarra-guatape.jpg" alt="Imanes guitarra de Guatapé" style="display:block;width:100%;aspect-ratio:1 / 1;object-fit:cover"></a>
+<span style="font-size:13px;color:#6B5D52;padding:4px 6px 0">Imanes de guitarra · Guatapé</span>
+<a href="Producto.dc.html" style="text-decoration:none;color:#2A211B;font-family:Lobster,cursive;font-size:19px;line-height:1.3;font-weight:400;padding:0 6px">Imanes guitarra de Guatapé</a>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 6px 6px;margin-top:auto"><span style="font-weight:700;font-size:18px;color:#D7261E">$25.000</span>
+<button type="button" style="min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#6B3418;color:#fff;font:700 15px 'DM Sans',sans-serif;cursor:pointer">Agregar</button></div>
+</article>
+
+<article style="background:#fff;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;position:relative">
+<a href="Producto.dc.html" style="display:block;border-radius:14px;overflow:hidden;background:#F8E7CF"><img src="../../public/fotos/iman-chiva.jpg" alt="Imán chiva «Toma pues pa’ vos»" style="display:block;width:100%;aspect-ratio:1 / 1;object-fit:cover"></a>
+<span style="font-size:13px;color:#6B5D52;padding:4px 6px 0">Imanes · Medellín</span>
+<a href="Producto.dc.html" style="text-decoration:none;color:#2A211B;font-family:Lobster,cursive;font-size:19px;line-height:1.3;font-weight:400;padding:0 6px">Imán chiva «Toma pues pa’ vos»</a>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 6px 6px;margin-top:auto"><span style="font-weight:700;font-size:18px;color:#D7261E">$12.000</span>
+<button type="button" style="min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#6B3418;color:#fff;font:700 15px 'DM Sans',sans-serif;cursor:pointer">Agregar</button></div>
+</article>
+
+<article style="background:#fff;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;position:relative">
+<span style="position:absolute;top:24px;left:24px;background:#F5B31B;color:#2A211B;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;z-index:1">Pintado a mano</span>
+<a href="Producto.dc.html" style="display:block;border-radius:14px;overflow:hidden;background:#F8E7CF"><img src="../../public/fotos/pocillo-comuna-13.jpg" alt="Pocillo «Con cariño de Comuna 13»" style="display:block;width:100%;aspect-ratio:1 / 1;object-fit:cover"></a>
+<span style="font-size:13px;color:#6B5D52;padding:4px 6px 0">Tazas y pocillos · Comuna 13</span>
+<a href="Producto.dc.html" style="text-decoration:none;color:#2A211B;font-family:Lobster,cursive;font-size:19px;line-height:1.3;font-weight:400;padding:0 6px">Pocillo «Con cariño de Comuna 13»</a>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 6px 6px;margin-top:auto"><span style="font-weight:700;font-size:18px;color:#D7261E">$25.000</span>
+<button type="button" style="min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#6B3418;color:#fff;font:700 15px 'DM Sans',sans-serif;cursor:pointer">Agregar</button></div>
+</article>
+
+<article style="background:#fff;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;position:relative">
+<span style="position:absolute;top:24px;left:24px;background:#F5B31B;color:#2A211B;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;z-index:1">Pintado a mano</span>
+<a href="Producto.dc.html" style="display:block;border-radius:14px;overflow:hidden;background:#F8E7CF"><img src="../../public/fotos/iman-guatape-lago.jpg" alt="Imán Guatapé lago y Peñol" style="display:block;width:100%;aspect-ratio:1 / 1;object-fit:cover"></a>
+<span style="font-size:13px;color:#6B5D52;padding:4px 6px 0">Imanes · Guatapé</span>
+<a href="Producto.dc.html" style="text-decoration:none;color:#2A211B;font-family:Lobster,cursive;font-size:19px;line-height:1.3;font-weight:400;padding:0 6px">Imán Guatapé lago y Peñol</a>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 6px 6px;margin-top:auto"><span style="font-weight:700;font-size:18px;color:#D7261E">$18.000</span>
+<button type="button" style="min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#6B3418;color:#fff;font:700 15px 'DM Sans',sans-serif;cursor:pointer">Agregar</button></div>
+</article>
+
+<article style="background:#fff;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;position:relative">
+<span style="position:absolute;top:24px;left:24px;background:#F5B31B;color:#2A211B;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;z-index:1">Pintado a mano</span>
+<a href="Producto.dc.html" style="display:block;border-radius:14px;overflow:hidden;background:#F8E7CF"><img src="../../public/fotos/taza-con-plato-medellin.jpg" alt="Taza con plato «Con cariño de Medellín»" style="display:block;width:100%;aspect-ratio:1 / 1;object-fit:cover"></a>
+<span style="font-size:13px;color:#6B5D52;padding:4px 6px 0">Tazas y pocillos · Medellín</span>
+<a href="Producto.dc.html" style="text-decoration:none;color:#2A211B;font-family:Lobster,cursive;font-size:19px;line-height:1.3;font-weight:400;padding:0 6px">Taza con plato «Con cariño de Medellín»</a>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 6px 6px;margin-top:auto"><span style="font-weight:700;font-size:18px;color:#D7261E">$32.000</span>
+<button type="button" style="min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#6B3418;color:#fff;font:700 15px 'DM Sans',sans-serif;cursor:pointer">Agregar</button></div>
+</article>
+
+<article style="background:#fff;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;position:relative">
+<span style="position:absolute;top:24px;left:24px;background:#F5B31B;color:#2A211B;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;z-index:1">Pintado a mano</span>
+<a href="Producto.dc.html" style="display:block;border-radius:14px;overflow:hidden;background:#F8E7CF"><img src="../../public/fotos/tacita-con-plato-medellin.jpg" alt="Tacita con plato «Un detallito de Medellín»" style="display:block;width:100%;aspect-ratio:1 / 1;object-fit:cover"></a>
+<span style="font-size:13px;color:#6B5D52;padding:4px 6px 0">Tazas y pocillos · Medellín</span>
+<a href="Producto.dc.html" style="text-decoration:none;color:#2A211B;font-family:Lobster,cursive;font-size:19px;line-height:1.3;font-weight:400;padding:0 6px">Tacita con plato «Un detallito de Medellín»</a>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 6px 6px;margin-top:auto"><span style="font-weight:700;font-size:18px;color:#D7261E">$28.000</span>
+<button type="button" style="min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#6B3418;color:#fff;font:700 15px 'DM Sans',sans-serif;cursor:pointer">Agregar</button></div>
+</article>
+
+<article style="background:#fff;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;position:relative">
+<a href="Producto.dc.html" style="display:block;border-radius:14px;overflow:hidden;background:#F8E7CF"><img src="../../public/fotos/iman-guacamaya.jpg" alt="Imán guacamaya «Aquí te traje mor»" style="display:block;width:100%;aspect-ratio:1 / 1;object-fit:cover"></a>
+<span style="font-size:13px;color:#6B5D52;padding:4px 6px 0">Imanes · Medellín</span>
+<a href="Producto.dc.html" style="text-decoration:none;color:#2A211B;font-family:Lobster,cursive;font-size:19px;line-height:1.3;font-weight:400;padding:0 6px">Imán guacamaya «Aquí te traje mor»</a>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 6px 6px;margin-top:auto"><span style="font-weight:700;font-size:18px;color:#D7261E">$12.000</span>
+<button type="button" style="min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#6B3418;color:#fff;font:700 15px 'DM Sans',sans-serif;cursor:pointer">Agregar</button></div>
+</article>
+
+<article style="background:#fff;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;position:relative">
+<span style="position:absolute;top:24px;left:24px;background:#F5B31B;color:#2A211B;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;z-index:1">Pintado a mano</span>
+<a href="Producto.dc.html" style="display:block;border-radius:14px;overflow:hidden;background:#F8E7CF"><img src="../../public/fotos/vasito-comuna-13.jpg" alt="Vasito con plato «Recuerdo de Comuna 13»" style="display:block;width:100%;aspect-ratio:1 / 1;object-fit:cover"></a>
+<span style="font-size:13px;color:#6B5D52;padding:4px 6px 0">Tazas y pocillos · Comuna 13</span>
+<a href="Producto.dc.html" style="text-decoration:none;color:#2A211B;font-family:Lobster,cursive;font-size:19px;line-height:1.3;font-weight:400;padding:0 6px">Vasito con plato «Recuerdo de Comuna 13»</a>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 6px 6px;margin-top:auto"><span style="font-weight:700;font-size:18px;color:#D7261E">$26.000</span>
+<button type="button" style="min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#6B3418;color:#fff;font:700 15px 'DM Sans',sans-serif;cursor:pointer">Agregar</button></div>
+</article>
+
+<article style="background:#fff;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;position:relative">
+<a href="Producto.dc.html" style="display:block;border-radius:14px;overflow:hidden;background:#F8E7CF"><img src="../../public/fotos/iman-pueblito-paisa.jpg" alt="Imán Pueblito Paisa «Un detallito de Medellín»" style="display:block;width:100%;aspect-ratio:1 / 1;object-fit:cover"></a>
+<span style="font-size:13px;color:#6B5D52;padding:4px 6px 0">Imanes · Medellín</span>
+<a href="Producto.dc.html" style="text-decoration:none;color:#2A211B;font-family:Lobster,cursive;font-size:19px;line-height:1.3;font-weight:400;padding:0 6px">Imán Pueblito Paisa «Un detallito de Medellín»</a>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 6px 6px;margin-top:auto"><span style="font-weight:700;font-size:18px;color:#D7261E">$12.000</span>
+<button type="button" style="min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#6B3418;color:#fff;font:700 15px 'DM Sans',sans-serif;cursor:pointer">Agregar</button></div>
+</article>
+
+<article style="background:#fff;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;position:relative">
+<span style="position:absolute;top:24px;left:24px;background:#F5B31B;color:#2A211B;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;z-index:1">Pintado a mano</span>
+<a href="Producto.dc.html" style="display:block;border-radius:14px;overflow:hidden;background:#F8E7CF"><img src="../../public/fotos/platos-decorativos.jpg" alt="Platos decorativos pintados a mano" style="display:block;width:100%;aspect-ratio:1 / 1;object-fit:cover"></a>
+<span style="font-size:13px;color:#6B5D52;padding:4px 6px 0">Platos · Medellín</span>
+<a href="Producto.dc.html" style="text-decoration:none;color:#2A211B;font-family:Lobster,cursive;font-size:19px;line-height:1.3;font-weight:400;padding:0 6px">Platos decorativos pintados a mano</a>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 6px 6px;margin-top:auto"><span style="font-weight:700;font-size:18px;color:#D7261E">$35.000</span>
+<button type="button" style="min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#6B3418;color:#fff;font:700 15px 'DM Sans',sans-serif;cursor:pointer">Agregar</button></div>
+</article>
+
+<article style="background:#fff;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;position:relative">
+<span style="position:absolute;top:24px;left:24px;background:#F5B31B;color:#2A211B;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;z-index:1">Pintado a mano</span>
+<a href="Producto.dc.html" style="display:block;border-radius:14px;overflow:hidden;background:#F8E7CF"><img src="../../public/fotos/pocillo-con-plato-medellin.jpg" alt="Pocillo con plato «Un detallito de Medellín»" style="display:block;width:100%;aspect-ratio:1 / 1;object-fit:cover"></a>
+<span style="font-size:13px;color:#6B5D52;padding:4px 6px 0">Tazas y pocillos · Medellín</span>
+<a href="Producto.dc.html" style="text-decoration:none;color:#2A211B;font-family:Lobster,cursive;font-size:19px;line-height:1.3;font-weight:400;padding:0 6px">Pocillo con plato «Un detallito de Medellín»</a>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 6px 6px;margin-top:auto"><span style="font-weight:700;font-size:18px;color:#D7261E">$30.000</span>
+<button type="button" style="min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#6B3418;color:#fff;font:700 15px 'DM Sans',sans-serif;cursor:pointer">Agregar</button></div>
+</article>
+
+</div>
+<nav aria-label="Páginas" style="display:flex;justify-content:center;gap:8px;margin-top:48px">
+<a href="Tienda.dc.html" style="display:flex;width:44px;height:44px;align-items:center;justify-content:center;border-radius:50%;background:#6B3418;color:#fff;text-decoration:none;font-weight:700">1</a>
+<a href="Tienda.dc.html" style="display:flex;width:44px;height:44px;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid #D9CBB8;text-decoration:none">2</a>
+</nav>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2100}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

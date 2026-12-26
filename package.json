@@ -1,0 +1,49 @@
+{
+  "name": "saray-arte-detalles",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "npm run db:local && react-router dev --port 3520 --strictPort",
+    "build": "react-router build",
+    "demo": "npm run db:local && npm run build && vite preview --port 3520 --strictPort",
+    "db:local": "node scripts/preparar-local.mjs",
+    "admin:crear": "node scripts/crear-admin.mjs",
+    "lint": "eslint . --max-warnings 0 && prettier --check .",
+    "typecheck": "wrangler types --include-runtime=true > /dev/null && react-router typegen && tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource/dm-sans": "^6.0.0",
+    "@fontsource/lobster": "^6.0.0",
+    "isbot": "^5.2.8",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^7.18.8"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@cloudflare/vite-plugin": "^1.72.4",
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.63.0",
+    "@react-router/dev": "^7.18.8",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  },
+  "overrides": {
+    "playwright-core": "1.63.0"
+  }
+}
