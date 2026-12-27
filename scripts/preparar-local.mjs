@@ -16,7 +16,13 @@ if (!existsSync(".dev.vars")) {
 }
 
 // Los e2e siempre parten de los mismos datos.
-if (isE2e) rmSync(".wrangler/e2e", { recursive: true, force: true });
+if (isE2e) {
+  // Se va a borrar: nunca la base de desarrollo.
+  if (!STATE.startsWith(".wrangler/e2e")) {
+    throw new Error(`SARAY_E2E borra la base, y ${STATE} no es de los e2e`);
+  }
+  rmSync(STATE, { recursive: true, force: true });
+}
 
 const isNew = !existsSync(STATE);
 d1("migrations", "apply", "saray");
