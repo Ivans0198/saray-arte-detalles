@@ -17,9 +17,10 @@ export async function findAdminByLogin(
   const row = await db
     .prepare("SELECT id, email, password_hash FROM admins WHERE email = ?")
     .bind(email.trim().toLowerCase())
-    .first<Admin & { password_hash: string }>();
-  if (!row) {
-    // Tarda lo mismo que un correo que sí existe, para no delatar cuáles hay.
+    .first<Admin & { password_hash: string | null }>();
+  if (!row?.password_hash) {
+    // Un correo que no existe, o una cuenta sin activar, tarda lo mismo que
+    // una cuenta activa: así no se sabe cuáles hay.
     await hashPassword(password);
     return null;
   }

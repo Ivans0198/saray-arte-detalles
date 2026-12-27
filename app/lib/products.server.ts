@@ -28,13 +28,17 @@ function toProduct({ discount_price, visible, ...row }: ProductRow): Product {
   return { ...row, discountPrice: discount_price, visible: visible === 1 };
 }
 
-const COLUMNS =
-  "id, slug, name, category, place, price, discount_price, badge, photo, visible";
+const PRODUCTS = `
+  SELECT p.id, p.slug, p.name, c.name AS category, p.place, p.price,
+         p.discount_price, p.badge, f.path AS photo, p.visible
+  FROM products p
+  JOIN categories c ON c.id = p.category_id
+  JOIN product_photos f ON f.product_id = p.id AND f.position = 0`;
 
 /** Lo que ve el cliente: solo los productos visibles. */
 export async function listStoreProducts(db: D1Database): Promise<Product[]> {
   const { results } = await db
-    .prepare(`SELECT ${COLUMNS} FROM products WHERE visible = 1 ORDER BY id`)
+    .prepare(`${PRODUCTS} WHERE p.visible = 1 ORDER BY p.id`)
     .all<ProductRow>();
   return results.map(toProduct);
 }
@@ -42,7 +46,7 @@ export async function listStoreProducts(db: D1Database): Promise<Product[]> {
 /** Lo que ve la administradora: también los ocultos. */
 export async function listAllProducts(db: D1Database): Promise<Product[]> {
   const { results } = await db
-    .prepare(`SELECT ${COLUMNS} FROM products ORDER BY id`)
+    .prepare(`${PRODUCTS} ORDER BY p.id`)
     .all<ProductRow>();
   return results.map(toProduct);
 }

@@ -33,6 +33,15 @@ describe("findAdminByLogin", () => {
   });
 });
 
+describe("findAdminByLogin with an account that is not active yet", () => {
+  it("rejects any password", async () => {
+    await db
+      .prepare("INSERT INTO admins (email) VALUES ('nueva@example.test')")
+      .run();
+    expect(await findAdminByLogin(db, "nueva@example.test", "")).toBeNull();
+  });
+});
+
 describe("hashPassword", () => {
   it("never repeats a hash for the same password", async () => {
     expect(await hashPassword(PASSWORD)).not.toBe(await hashPassword(PASSWORD));

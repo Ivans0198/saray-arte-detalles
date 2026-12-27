@@ -13,18 +13,25 @@ beforeEach(async () => {
 });
 afterEach(() => dispose());
 
-function insert(
+async function insert(
   slug: string,
   price: number,
   discount: number | null,
   visible = 1,
-) {
-  return db
+): Promise<void> {
+  await db
     .prepare(
-      `INSERT INTO products (slug, name, category, place, price, discount_price, photo, visible)
-       VALUES (?, ?, 'Imanes', 'Medellín', ?, ?, '/fotos/x.jpg', ?)`,
+      `INSERT INTO products (slug, name, place, category_id, price, discount_price, visible)
+       VALUES (?, ?, 'Medellín', 1, ?, ?, ?)`,
     )
     .bind(slug, slug, price, discount, visible)
+    .run();
+  await db
+    .prepare(
+      `INSERT INTO product_photos (product_id, path, position)
+       SELECT id, '/fotos/x.jpg', 0 FROM products WHERE slug = ?`,
+    )
+    .bind(slug)
     .run();
 }
 
