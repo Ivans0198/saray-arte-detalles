@@ -2,6 +2,11 @@ import { Link, data, isRouteErrorResponse, redirect } from "react-router";
 import type { Route } from "./+types/admin-product-edit";
 import { AdminShell } from "../components/admin-shell";
 import { AuthPage } from "../components/auth-page";
+import {
+  DeleteProduct,
+  DeleteQuestion,
+  useProductDeletion,
+} from "../components/delete-product";
 import { ProductForm } from "../components/product-form";
 import { requireAdmin } from "../lib/auth.server";
 import { listCategories } from "../lib/categories.server";
@@ -14,6 +19,7 @@ import {
   readPhotoChanges,
   saveWithPhotos,
 } from "../lib/product-photos.server";
+import { deleteProduct } from "../lib/product-delete.server";
 import { readProductInput, toProductInput } from "../lib/product-input";
 import type { ProductValues } from "../lib/product-rules";
 import {
@@ -26,6 +32,7 @@ import {
   reject,
   submitKeepingDraft,
 } from "../lib/product-submit";
+import { sendOrFail } from "../lib/send-or-fail";
 
 const LAST_PHOTO =
   "Este producto se ve en la tienda: deja al menos una foto, u ocúltalo primero.";
@@ -69,6 +76,11 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
     categories: await listCategories(context.env.DB),
     photos: await listPhotos(context.env.DB, product),
     version: product.version,
+    product: {
+      id: product.id,
+      name: product.name,
+      isVisible: product.isVisible,
+    },
     saved: toProductInput(product),
     draft: null,
   };
@@ -114,6 +126,12 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   const db = context.env.DB;
   const product = await requireProduct(db, params.id);
   const form = await request.formData();
+  if (form.get("intent") === "delete") {
+    const { DB, FOTOS } = context.env;
+    const existed = await deleteProduct({ db: DB, bucket: FOTOS }, product.id);
+    if (!existed) throw data(null, { status: 404 });
+    throw redirect("/admin");
+  }
   const input = readProductInput(form);
   const checked = await checkProduct(db, input);
   if (!checked.ok) {
@@ -134,7 +152,11 @@ export async function clientAction({
   request,
   serverAction,
 }: Route.ClientActionArgs) {
-  return submitKeepingDraft(request, () => serverAction());
+  const form = await request.clone().formData();
+  // Al eliminar no se envía lo escrito: no hay borrador que guardar.
+  return form.get("intent") === "delete"
+    ? sendOrFail(() => serverAction(), { kind: "failed" })
+    : submitKeepingDraft(request, () => serverAction());
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
@@ -155,6 +177,7 @@ export default function AdminProductEdit({
   actionData,
 }: Route.ComponentProps) {
   const { email, categories, photos, version, saved, draft } = loaderData;
+  const deletion = useProductDeletion(loaderData.product);
   return (
     <AdminShell email={email}>
       <ProductForm
@@ -168,7 +191,10 @@ export default function AdminProductEdit({
         receipt={{ name: "version", value: String(version) }}
         draft={draft}
         problem={actionData}
+        aside={<DeleteProduct {...deletion} />}
       />
+      {/* Fuera del formulario: la pregunta tiene el suyo. */}
+      {deletion.isAsking && <DeleteQuestion {...deletion} />}
     </AdminShell>
   );
 }

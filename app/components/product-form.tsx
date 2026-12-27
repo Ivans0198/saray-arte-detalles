@@ -33,6 +33,8 @@ interface ProductFormProps {
   receipt: { name: "submissionId" | "version"; value: string };
   draft: Draft | null;
   problem: ProductProblem | undefined;
+  /** Va bajo «Venta»: lo que se puede hacer además de guardar. */
+  aside?: ReactNode;
 }
 
 /** Un aviso que toma el foco: puede quedar lejos del botón que se pulsó. */
@@ -234,6 +236,7 @@ export function ProductForm({
   receipt,
   draft,
   problem,
+  aside,
 }: ProductFormProps) {
   const typed = draft && readProductInput(new Map(Object.entries(draft)));
   const answered = problem && "input" in problem ? problem.input : null;
@@ -290,11 +293,14 @@ export function ProductForm({
             <InformationFields initial={initial} errors={errors ?? {}} />
             <PhotoFields state={photosState} error={errors?.photos} />
           </div>
-          <SaleFields
-            initial={initial}
-            errors={errors ?? {}}
-            categories={categories}
-          />
+          <div className="product-form-side">
+            <SaleFields
+              initial={initial}
+              errors={errors ?? {}}
+              categories={categories}
+            />
+            {aside}
+          </div>
         </div>
         <Actions
           saveLabel={saveLabel}
