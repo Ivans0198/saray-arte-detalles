@@ -16,7 +16,9 @@
       "migrations_dir": "migrations",
     },
   ],
-  // El bucket de fotos (R2, binding FOTOS) entra con el ticket de subir fotos.
+  // Las fotos que sube la administradora. Antes de publicar hay que activar R2
+  // en la cuenta y crear el bucket.
+  "r2_buckets": [{ "binding": "FOTOS", "bucket_name": "saray-fotos" }],
   // Cinco intentos de clave por minuto y por dirección IP.
   "ratelimits": [
     {

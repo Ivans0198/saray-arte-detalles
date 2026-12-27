@@ -13,6 +13,15 @@ npm run publicar
 `publicar` aplica las migraciones pendientes, compila y despliega. No carga los
 productos de ejemplo ni cambia `SESSION_SECRET`, que ya está guardado.
 
+## Antes de publicar el catálogo nuevo
+
+La próxima publicación necesita el almacén de fotos. Actívalo **antes** de
+correr `npm run publicar`: el comando cambia la base primero, y si después no
+puede desplegar, la tienda queda caída.
+
+1. En el panel de Cloudflare, activa **R2**. Puede pedir una tarjeta.
+2. Crea el bucket: `npx wrangler r2 bucket create saray-fotos`.
+
 ## La primera publicación
 
 Se hizo desde una sesión de Claude en la nube, con las fotos y los estilos
