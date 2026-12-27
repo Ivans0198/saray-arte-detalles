@@ -1,6 +1,7 @@
 import { data, isRouteErrorResponse } from "react-router";
 
-const UNAVAILABLE = 503;
+/** El envío no llegó, o el servidor falló: no hay nada nuevo que pedir. */
+export const UNAVAILABLE = 503;
 
 function isAnswer(thrown: unknown): boolean {
   return (

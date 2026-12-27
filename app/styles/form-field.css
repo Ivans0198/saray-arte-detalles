@@ -1,0 +1,40 @@
+.form-field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.form-field label {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-input);
+  background: #fff;
+  color: var(--text);
+  font: 16px/1.5 var(--font-body);
+  /* La barra de guardar no tapa el campo al que llega el foco. */
+  scroll-margin-block: 24px 120px;
+}
+
+.form-field textarea {
+  padding-block: 12px;
+  resize: vertical;
+}
+
+.form-field [aria-invalid="true"] {
+  border-color: var(--red);
+}
+
+.field-hint {
+  color: var(--text-soft);
+  font-size: 14px;
+}

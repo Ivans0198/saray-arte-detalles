@@ -16,6 +16,7 @@ export default [
     index("routes/admin-products.tsx"),
     route("productos/nuevo", "routes/admin-product-new.tsx"),
     route("productos/:id", "routes/admin-product-edit.tsx"),
+    route("categorias", "routes/admin-categories.tsx"),
     route("ingresar", "routes/admin-login.tsx"),
     route("activar/:token", "routes/admin-activate.tsx"),
     route("cuenta", "routes/admin-account.tsx"),
