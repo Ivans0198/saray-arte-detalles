@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
-  countProducts,
   filterProducts,
+  readProductFilter,
+} from "../../app/lib/product-filter";
+import {
+  countProducts,
   setVisibility,
 } from "../../app/lib/product-list.server";
 import {
@@ -31,6 +34,25 @@ function product(changes: Partial<Product>): Product {
     ...changes,
   };
 }
+
+describe("readProductFilter", () => {
+  const read = (query: string) => readProductFilter(new URLSearchParams(query));
+
+  it("reads the search and the category", () => {
+    expect(read("q=chiva&categoria=4")).toEqual({
+      search: "chiva",
+      categoryId: 4,
+    });
+  });
+
+  it("takes anything strange as no filter", () => {
+    const everything = { search: "", categoryId: null };
+    expect(read("")).toEqual(everything);
+    expect(read("categoria=")).toEqual(everything);
+    expect(read("categoria=x")).toEqual(everything);
+    expect(read("categoria=-1")).toEqual(everything);
+  });
+});
 
 describe("filterProducts", () => {
   const products = [

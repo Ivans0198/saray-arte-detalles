@@ -52,7 +52,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0 16px;
-  margin-top: 12px;
+  margin-top: 16px;
 }
 
 .product-filters-status a {
@@ -70,11 +70,21 @@
   display: grid;
   justify-items: center;
   gap: 16px;
-  margin-top: 24px;
+  margin-top: 16px;
 }
 
+/* El aviso va en su propia fila de la tarjeta, después de «Editar». */
 .visibility {
+  display: contents;
+}
+
+.visibility form {
   grid-column: 2;
+}
+
+.visibility .field-error {
+  grid-column: 2 / -1;
+  order: 1;
 }
 
 .visibility button {
@@ -141,5 +151,11 @@
 
   .product-filters {
     grid-template-columns: minmax(0, 1fr) 220px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .visibility {
+    display: block;
   }
 }

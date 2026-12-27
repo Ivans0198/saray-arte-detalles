@@ -1,11 +1,4 @@
 import type { Product } from "./products.server";
-import { textKey } from "./text";
-
-export interface ProductFilter {
-  search: string;
-  /** Null: todas las categorías. */
-  categoryId: number | null;
-}
 
 export interface ProductCounts {
   published: number;
@@ -14,19 +7,6 @@ export interface ProductCounts {
 }
 
 export type VisibilityChange = "saved" | "without-photo" | "missing";
-
-/** Los que contienen lo buscado, sin importar tildes ni mayúsculas. */
-export function filterProducts(
-  products: readonly Product[],
-  { search, categoryId }: ProductFilter,
-): Product[] {
-  const wanted = textKey(search);
-  return products.filter(
-    (product) =>
-      textKey(product.name).includes(wanted) &&
-      (categoryId === null || product.categoryId === categoryId),
-  );
-}
 
 /** Un producto puede contar en más de uno. */
 export function countProducts(products: readonly Product[]): ProductCounts {

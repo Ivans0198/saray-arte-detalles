@@ -2,7 +2,8 @@ import "../styles/product-list.css";
 import { useEffect, useRef } from "react";
 import { Form, useSubmit } from "react-router";
 import type { Category } from "../lib/categories.server";
-import type { ProductCounts, ProductFilter } from "../lib/product-list.server";
+import type { ProductFilter } from "../lib/product-filter";
+import type { ProductCounts } from "../lib/product-list.server";
 
 export function ProductCounters({ counts }: { counts: ProductCounts }) {
   const counters = [
@@ -35,7 +36,7 @@ export function ProductFilters({
   const category = categoryId === null ? "" : String(categoryId);
   useEffect(() => {
     // Al quitar los filtros o volver atrás, los campos siguen a la dirección.
-    // Mientras se escribe no: llegaría una búsqueda anterior.
+    // Mientras se escribe no: podría pisar la última letra.
     if (!form.current || form.current.contains(document.activeElement)) return;
     for (const [name, value] of Object.entries({
       q: search,
@@ -78,6 +79,10 @@ export function ProductFilters({
           ))}
         </select>
       </label>
+      {/* Con JavaScript no hace falta: se filtra al escribir. */}
+      <noscript>
+        <button className="button button-outline">Filtrar</button>
+      </noscript>
     </Form>
   );
 }

@@ -1,4 +1,9 @@
-import { Link, data } from "react-router";
+import {
+  Link,
+  type ShouldRevalidateFunctionArgs,
+  data,
+  useSearchParams,
+} from "react-router";
 import type { Route } from "./+types/admin-products";
 import { AdminShell } from "../components/admin-shell";
 import { Price } from "../components/price";
@@ -9,12 +14,8 @@ import {
 } from "../components/visibility-toggle";
 import { requireAdmin } from "../lib/auth.server";
 import { listCategories } from "../lib/categories.server";
-import {
-  type ProductFilter,
-  countProducts,
-  filterProducts,
-  setVisibility,
-} from "../lib/product-list.server";
+import { filterProducts, readProductFilter } from "../lib/product-filter";
+import { countProducts, setVisibility } from "../lib/product-list.server";
 import { AVAILABILITY_LABELS } from "../lib/product-rules";
 import { type Product, listAllProducts } from "../lib/products.server";
 import { sendOrFail } from "../lib/send-or-fail";
@@ -26,34 +27,27 @@ export function meta() {
   ];
 }
 
-function readFilter(url: string): ProductFilter {
-  const query = new URL(url).searchParams;
-  const category = Number(query.get("categoria"));
-  return {
-    search: query.get("q") ?? "",
-    categoryId: Number.isInteger(category) && category > 0 ? category : null,
-  };
-}
-
 export async function loader({ request, context }: Route.LoaderArgs) {
   const { email } = await requireAdmin(context.env, request);
   const [products, categories] = await Promise.all([
     listAllProducts(context.env.DB),
     listCategories(context.env.DB),
   ]);
-  const filter = readFilter(request.url);
-  return {
-    email,
-    categories,
-    filter,
-    counts: countProducts(products),
-    total: products.length,
-    products: filterProducts(products, filter),
-  };
+  return { email, categories, counts: countProducts(products), products };
 }
 
-function answer(result: VisibilityResult, status: number) {
-  return data(result, { status });
+/** Buscar no vuelve a pedir la lista: se filtra la que ya está cargada. */
+export function shouldRevalidate({
+  currentUrl,
+  nextUrl,
+  formMethod,
+  defaultShouldRevalidate,
+}: ShouldRevalidateFunctionArgs): boolean {
+  const isSearching =
+    formMethod !== "POST" &&
+    currentUrl.pathname === nextUrl.pathname &&
+    currentUrl.search !== nextUrl.search;
+  return isSearching ? false : defaultShouldRevalidate;
 }
 
 export async function action({ request, context }: Route.ActionArgs) {
@@ -66,11 +60,19 @@ export async function action({ request, context }: Route.ActionArgs) {
     ? await setVisibility(context.env.DB, id, visible === "1")
     : "missing";
   if (change === "missing") throw data(null, { status: 404 });
-  return answer(change, change === "saved" ? 200 : 409);
+  const result: VisibilityResult = { id, outcome: change };
+  return data(result, { status: change === "saved" ? 200 : 409 });
 }
 
-export async function clientAction({ serverAction }: Route.ClientActionArgs) {
-  return sendOrFail<VisibilityResult>(() => serverAction(), "failed");
+export async function clientAction({
+  request,
+  serverAction,
+}: Route.ClientActionArgs) {
+  const id = Number((await request.clone().formData()).get("id"));
+  return sendOrFail<VisibilityResult>(() => serverAction(), {
+    id,
+    outcome: "failed",
+  });
 }
 
 function ProductRow({ product }: { product: Product }) {
@@ -136,7 +138,11 @@ function FilterStatus({ shown, total }: { shown: number; total: number }) {
 }
 
 export default function AdminProducts({ loaderData }: Route.ComponentProps) {
-  const { email, categories, filter, counts, total, products } = loaderData;
+  const { email, categories, counts, products } = loaderData;
+  const [query] = useSearchParams();
+  const filter = readProductFilter(query);
+  const shown = filterProducts(products, filter);
+  const total = products.length;
   const isFiltered = filter.search.trim() !== "" || filter.categoryId !== null;
   return (
     <AdminShell email={email}>
@@ -151,9 +157,11 @@ export default function AdminProducts({ loaderData }: Route.ComponentProps) {
       </div>
       <ProductCounters counts={counts} />
       <ProductFilters filter={filter} categories={categories} />
-      {isFiltered && <FilterStatus shown={products.length} total={total} />}
+      {isFiltered && total > 0 && (
+        <FilterStatus shown={shown.length} total={total} />
+      )}
       {total === 0 && <p className="empty">Todavía no hay productos.</p>}
-      {products.length > 0 && <ProductTable products={products} />}
+      {shown.length > 0 && <ProductTable products={shown} />}
     </AdminShell>
   );
 }

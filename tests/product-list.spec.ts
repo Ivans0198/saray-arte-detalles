@@ -35,6 +35,15 @@ test("searching ignores accents and capitals", async ({ page }) => {
   await expect(page.getByLabel("Buscar producto")).toBeFocused();
 });
 
+test("searching works without connection", async ({ page, context }) => {
+  await openList(page);
+  await context.setOffline(true);
+  await page.getByLabel("Buscar producto").fill("chiva");
+  await expect
+    .poll(() => names(page))
+    .toEqual(["Imán chiva «Toma pues pa’ vos»"]);
+});
+
 test("a category shows only its products", async ({ page }) => {
   await openList(page);
   await page.getByLabel("Categoría").selectOption("Imanes de guitarra");
@@ -116,6 +125,27 @@ test("an unknown product or a strange order is refused", async ({ page }) => {
   expect(await send({ id: "abc", visible: "1" })).toBe(404);
 });
 
+test.describe("before the page finishes loading", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the list is filtered and says why a product is not shown", async ({
+    page,
+  }) => {
+    await signIn(page);
+    await page.goto("/admin");
+    await page.getByLabel("Buscar producto").fill("sin foto");
+    await page.getByLabel("Categoría").selectOption("Platos");
+    await page.getByRole("button", { name: "Filtrar" }).click();
+    await expect(page.locator(".admin-name")).toHaveCount(2);
+
+    await visibility(page, HIDDEN_WITHOUT_PHOTO).click();
+    await expect(page.getByRole("alert")).toHaveText(
+      "No se puede mostrar: necesita al menos una foto.",
+    );
+    await expect(page.locator(".admin-name")).toHaveCount(2);
+  });
+});
+
 for (const { name, width, height } of VIEWPORTS) {
   test.describe(`product list @ ${name}`, () => {
     test.use({ viewport: { width, height } });
@@ -147,6 +177,22 @@ for (const { name, width, height } of VIEWPORTS) {
       );
       await expect(visibility(page, HIDDEN_WITHOUT_PHOTO)).not.toBeChecked();
       await expectGoodScreen(page, "productos-falta-foto");
+    });
+
+    test("saving, a second press does nothing", async ({ page }) => {
+      await openList(page, "?q=chiva");
+      let sent = 0;
+      // Se queda sin respuesta: la casilla sigue guardando.
+      await page.route("**/*.data*", () => {
+        sent += 1;
+      });
+      const toggle = page.getByRole("checkbox");
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-disabled", "true");
+      await toggle.dispatchEvent("click");
+      await expect(toggle).not.toBeChecked();
+      await expectGoodScreen(page, "productos-guardando");
+      expect(sent).toBe(1);
     });
 
     test("without connection", async ({ page, context }) => {
