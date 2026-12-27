@@ -15,6 +15,7 @@ import {
   saveWithPhotos,
 } from "../lib/product-photos.server";
 import { readProductInput, toProductInput } from "../lib/product-input";
+import type { ProductValues } from "../lib/product-rules";
 import {
   type EditableProduct,
   findProductToEdit,
@@ -81,40 +82,52 @@ export async function clientLoader({
 }
 clientLoader.hydrate = true as const;
 
+type SaveResult = "saved" | "stale" | { photosError: string };
+
+async function saveProduct(
+  { DB: db, FOTOS: bucket }: Env,
+  product: EditableProduct,
+  { form, values }: { form: FormData; values: ProductValues },
+): Promise<SaveResult> {
+  const { id } = product;
+  // «Reemplazar» manda la versión que ya se le avisó, no la que leyó al abrir.
+  const version = Number(form.get("replaceVersion") ?? form.get("version"));
+  const changes = await readPhotoChanges(form);
+  if (!changes.ok) return { photosError: changes.error };
+  const { entries } = changes;
+  const current = await listPhotos(db, { id });
+  const photosError = findPhotosError(entries, current, product);
+  if (photosError !== null) {
+    // Con otra versión, primero se avisa que el producto cambió.
+    return version === product.version ? { photosError } : "stale";
+  }
+  const isSaved = await saveWithPhotos(
+    { db, bucket },
+    { current, entries },
+    (photos) => updateProduct(db, { id, version }, { ...values, photos }),
+  );
+  return isSaved ? "saved" : "stale";
+}
+
 export async function action({ request, params, context }: Route.ActionArgs) {
   await requireAdmin(context.env, request);
-  const { DB: db, FOTOS: bucket } = context.env;
+  const db = context.env.DB;
   const product = await requireProduct(db, params.id);
-  const { id } = product;
   const form = await request.formData();
   const input = readProductInput(form);
   const checked = await checkProduct(db, input);
   if (!checked.ok) {
     return reject(400, { kind: "invalid", errors: checked.errors, input });
   }
-  // «Reemplazar» manda la versión que ya se le avisó, no la que leyó al abrir.
-  const version = Number(form.get("replaceVersion") ?? form.get("version"));
-  const changes = await readPhotoChanges(form);
-  const current = await listPhotos(db, { id });
-  const photosError = changes.ok
-    ? findPhotosError(changes.entries, current, product)
-    : changes.error;
-  // Con otra versión, primero se avisa que el producto cambió.
-  if (!changes.ok || (photosError && version === product.version)) {
-    const errors = { photos: photosError ?? undefined };
-    return reject(400, { kind: "invalid", errors, input });
+  const { values } = checked;
+  const result = await saveProduct(context.env, product, { form, values });
+  if (result === "saved") throw redirect("/admin");
+  if (result === "stale") {
+    const { version } = await requireProduct(db, params.id);
+    return reject(409, { kind: "stale", version, input });
   }
-  const isSaved = await saveWithPhotos(
-    { db, bucket },
-    { current, entries: changes.entries },
-    (photos) =>
-      updateProduct(db, { id, version }, { ...checked.values, photos }),
-  );
-  if (!isSaved) {
-    const { version: latest } = await requireProduct(db, params.id);
-    return reject(409, { kind: "stale", version: latest, input });
-  }
-  throw redirect("/admin");
+  const errors = { photos: result.photosError };
+  return reject(400, { kind: "invalid", errors, input });
 }
 
 export async function clientAction({
