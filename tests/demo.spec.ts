@@ -9,14 +9,18 @@ const URL_BASE = `http://localhost:${PORT}`;
 const env = {
   ...process.env,
   DEMO_HOST: HOST,
-  SARAY_STATE: ".wrangler/e2e",
+  // Su propia base: dos servidores sobre la misma se bloquean a veces.
+  SARAY_STATE: ".wrangler/e2e-demo",
+  SARAY_E2E: "1",
 };
+const ATTEMPTS_PER_MINUTE = 5;
 
 test.describe.configure({ mode: "serial" });
 let server: ChildProcess;
 
 test.beforeAll(async ({ request }) => {
   test.setTimeout(90_000);
+  execFileSync("npm", ["run", "db:local"], { env, stdio: "ignore" });
   execFileSync("npm", ["run", "build"], { env, stdio: "ignore" });
   server = spawn(
     process.execPath,
@@ -96,10 +100,12 @@ test("too many wrong passwords from one address are cut off", async ({
     });
 
   const statuses = [];
-  for (let i = 0; i < 7; i++)
+  // La cuenta empieza de cero cada minuto: con el doble más uno, aunque cambie
+  // el minuto a mitad del test, en alguno de los dos se pasa del límite.
+  for (let i = 0; i < ATTEMPTS_PER_MINUTE * 2 + 1; i++)
     statuses.push((await attempt("203.0.113.7")).status());
   expect(statuses[0]).toBe(401);
-  expect(statuses.at(-1)).toBe(429);
+  expect(statuses).toContain(429);
   // Otra dirección no queda bloqueada por la primera.
   expect((await attempt("203.0.113.8")).status()).toBe(401);
 });

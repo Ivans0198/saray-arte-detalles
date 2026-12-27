@@ -1,4 +1,7 @@
 -- Casos que el catálogo de ejemplo no tiene. Solo entran en la base de los e2e.
+INSERT INTO categories (name, name_key, position) VALUES
+  ('Recuerdos y detalles para toda la casa', 'recuerdos y detalles para toda la casa', 4);
+
 INSERT INTO products (slug, name, place, category_id, availability, price, visible) VALUES
   ('prueba-sin-foto', 'Producto de prueba sin foto, con un nombre tan largo que ocupa varias líneas en la lista del panel de administración', 'Guatapé', 4, 'made_to_order', 1250000, 1),
   ('prueba-oculto', 'Producto de prueba oculto', 'Comuna 13', 1, 'sold_out', 20000, 0);

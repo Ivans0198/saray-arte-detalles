@@ -1,0 +1,144 @@
+.categories {
+  display: grid;
+  gap: 16px;
+  max-width: 760px;
+  min-width: 0;
+  margin: 24px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.admin-main .category-notice {
+  max-width: 760px;
+  margin-top: 24px;
+  background: var(--surface);
+}
+
+h1[tabindex="-1"]:focus {
+  outline: none;
+}
+
+.categories .empty {
+  margin-top: 0;
+}
+
+.category-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category-list li {
+  display: grid;
+  align-items: center;
+  gap: 0 16px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.category-name {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.category-count {
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+.category-actions,
+.category-actions form {
+  display: flex;
+  align-items: center;
+}
+
+.category-actions {
+  gap: 4px;
+  margin-left: -8px;
+}
+
+.category-actions button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-input);
+  background: none;
+  color: var(--brown);
+  font: 700 16px/1 var(--font-body);
+  cursor: pointer;
+}
+
+.category-actions [data-action="rename"],
+.category-actions [data-action="delete"] {
+  text-decoration: underline;
+}
+
+.category-actions button:hover:not(:disabled) {
+  background: var(--cream);
+}
+
+.category-actions button:active:not(:disabled) {
+  background: var(--sand);
+}
+
+.category-actions button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.categories:disabled button {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.category-new,
+.category-rename {
+  display: grid;
+  gap: 12px;
+}
+
+.category-new {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.category-rename {
+  padding-block: 4px;
+}
+
+@media (min-width: 700px) {
+  .category-new,
+  .category-rename {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: start;
+  }
+
+  .category-new {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  /* A la altura del campo, debajo de su etiqueta. */
+  .category-new .button,
+  .category-rename .button {
+    min-height: 48px;
+    margin-top: 28px;
+  }
+
+  .category-list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .category-actions {
+    grid-area: 1 / 2 / span 2;
+    margin: 0;
+  }
+
+  .category-list li:has(.category-rename) {
+    display: block;
+  }
+}
