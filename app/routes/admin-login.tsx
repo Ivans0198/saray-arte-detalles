@@ -11,6 +11,17 @@ export function meta() {
 }
 
 export async function action({ request, context }: Route.ActionArgs) {
+  // Antes de revisar la clave: eso es lo caro, y lo que se quiere frenar.
+  const { success } = await context.env.LOGIN_LIMITER.limit({
+    key: request.headers.get("CF-Connecting-IP") ?? "local",
+  });
+  if (!success) {
+    return data(
+      { error: "Demasiados intentos. Espera un minuto y prueba de nuevo." },
+      { status: 429 },
+    );
+  }
+
   const form = await request.formData();
   const admin = await findAdminByLogin(
     context.env.DB,

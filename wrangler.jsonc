@@ -5,15 +5,25 @@
   "compatibility_date": "2026-12-01",
   "send_metrics": false,
   "compatibility_flags": ["nodejs_compat"],
+  "routes": [{ "pattern": "saray.pacificode.app", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "saray",
-      // Solo local: `wrangler d1 create saray` da el id real cuando se publique.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "e387c8ca-bec6-4019-bf6d-2ebeb1a5bb10",
       "migrations_dir": "migrations",
     },
   ],
-  "r2_buckets": [{ "binding": "FOTOS", "bucket_name": "saray-fotos" }],
+  // El bucket de fotos (R2, binding FOTOS) entra con el ticket de subir fotos.
+  // Cinco intentos de clave por minuto y por dirección IP.
+  "ratelimits": [
+    {
+      "name": "LOGIN_LIMITER",
+      "namespace_id": "3520",
+      "simple": { "limit": 5, "period": 60 },
+    },
+  ],
   "secrets": { "required": ["SESSION_SECRET"] },
 }

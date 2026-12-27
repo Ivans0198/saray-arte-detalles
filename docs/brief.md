@@ -27,8 +27,9 @@ en `docs/mockups/`.
 
 - React Router 7, TypeScript y Vite sobre Cloudflare Workers; D1 para los
   datos y R2 para las fotos. Tienda y admin son una sola app.
-- Pruebas por túnel con nombre, como TruckConnect (`docs/DEMO.md`). Workers
-  queda para cuando la tienda deba estar siempre en línea.
+- La tienda se publica en Cloudflare Workers, plan gratis, en
+  `https://saray.pacificode.app` (`docs/PUBLICAR.md`). El túnel de
+  `docs/DEMO.md` queda como alternativa.
 - El descuento es un campo opcional, «Precio con descuento», menor que el
   precio.
 - Las pantallas de admin que el diseño no trae (ingreso, categorías, textos,
@@ -55,10 +56,7 @@ en `docs/mockups/`.
 
 ## Por decidir
 
-- El dominio de pruebas.
 - Los precios reales. El descuento del imán de Guatapé ($18.000 a $15.000) es
   un ejemplo para ver el precio tachado.
-- El ingreso no limita los intentos fallidos. Debe hacerlo antes de abrir la
-  tienda al público.
-- En Workers, comprobar que revisar la contraseña cabe en el límite de CPU del
-  plan.
+- Cómo crea la administradora su cuenta en la tienda publicada. Hoy
+  `npm run admin:crear` solo escribe en la base local.
