@@ -46,7 +46,7 @@ export function AdminShell({ email, children }: AdminShellProps) {
               Productos
             </NavLink>
             <Link to="/tienda" className="admin-store-link">
-              Ver la tienda
+              Ver la tienda<span aria-hidden="true">&nbsp;↗</span>
             </Link>
           </nav>
           <Form method="post" action="/admin/salir" className="admin-account">

@@ -49,17 +49,25 @@ export default function AdminProducts({ loaderData }: Route.ComponentProps) {
   return (
     <AdminShell email={email}>
       <h1>Productos</h1>
-      <p className="admin-lead">
-        Lo que se muestra en la tienda. Los cambios se ven al instante.
-      </p>
+      <p className="admin-lead">Lo que hay en el catálogo de la tienda.</p>
       {products.length === 0 ? (
         <p className="empty">Todavía no hay productos.</p>
       ) : (
-        <ul className="admin-list">
-          {products.map((product) => (
-            <ProductRow key={product.id} product={product} />
-          ))}
-        </ul>
+        <div className="admin-table">
+          {/* Para la vista: cada fila ya se entiende sola al leerla en voz alta. */}
+          <div aria-hidden="true" className="admin-heading">
+            <span>Producto</span>
+            <span>Categoría</span>
+            <span>Precio</span>
+            <span>Existencia</span>
+            <span>Visible</span>
+          </div>
+          <ul className="admin-list">
+            {products.map((product) => (
+              <ProductRow key={product.id} product={product} />
+            ))}
+          </ul>
+        </div>
       )}
     </AdminShell>
   );

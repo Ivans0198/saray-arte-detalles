@@ -9,7 +9,7 @@ import {
   waitForHydration,
 } from "./support/panel";
 
-const MOBILE = { width: 375, height: 812 };
+const [MOBILE, TABLET] = VIEWPORTS;
 
 async function fillSignIn(page: Page, password: string) {
   await page.setExtraHTTPHeaders(randomIpHeader());
@@ -70,6 +70,16 @@ test("a visible product without photos shows in the panel and not in the store",
 test("a photo address that does not exist answers 404", async ({ request }) => {
   const response = await request.get("/media/no-existe.jpg");
   expect(response.status()).toBe(404);
+  expect(await response.text()).toBe("Esa foto no existe.");
+});
+
+test("an uploaded photo is served from its address", async ({ request }) => {
+  const response = await request.get("/media/prueba.jpg");
+  expect(response.status()).toBe(200);
+  expect(response.headers()).toMatchObject({
+    "content-type": "image/jpeg",
+    "cache-control": "public, max-age=31536000, immutable",
+  });
 });
 
 test("the menu marks the current page", async ({ page }) => {
@@ -128,13 +138,15 @@ for (const { name, width, height } of VIEWPORTS) {
   });
 }
 
-test("the open menu looks right on a phone", async ({ page }) => {
-  await page.setViewportSize(MOBILE);
-  await signIn(page);
-  await page.goto("/admin");
-  await waitForHydration(page);
-  await page.getByRole("button", { name: "Menú" }).click();
-  await expect(menu(page)).toBeVisible();
-  await expectAccessible(page);
-  await expectScreen(page, "menu-mobile");
-});
+for (const { name, width, height } of [MOBILE, TABLET]) {
+  test(`the open menu looks right @ ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await signIn(page);
+    await page.goto("/admin");
+    await waitForHydration(page);
+    await page.getByRole("button", { name: "Menú" }).click();
+    await expect(menu(page)).toBeVisible();
+    await expectAccessible(page);
+    await expectScreen(page, `menu-${name}`);
+  });
+}

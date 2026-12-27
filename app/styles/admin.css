@@ -81,6 +81,10 @@
   color: #fff;
 }
 
+.admin-menu nav a:active {
+  background: rgb(251 246 238 / 0.2);
+}
+
 .admin-menu nav a[aria-current="page"] {
   background: rgb(251 246 238 / 0.14);
   color: #fff;
@@ -109,10 +113,18 @@
   color: var(--text-soft);
 }
 
+.admin-table {
+  margin-top: 24px;
+}
+
+.admin-heading {
+  display: none;
+}
+
 .admin-list {
   display: grid;
   gap: 12px;
-  margin: 24px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -125,7 +137,7 @@
   padding: 12px;
   border-radius: 16px;
   background: var(--surface);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .admin-list li > :first-child {
@@ -159,7 +171,7 @@
 
 .admin-list .price-current {
   color: var(--text);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .availability {
@@ -177,6 +189,10 @@
 @media (min-width: 700px) {
   .admin-main {
     padding: 40px 24px;
+  }
+
+  .admin-list li {
+    grid-template-columns: 48px 160px minmax(0, 1fr);
   }
 }
 
@@ -208,7 +224,7 @@
     margin-top: 4px;
     color: var(--sand);
     font-size: 12px;
-    letter-spacing: 1.5px;
+    letter-spacing: 2px;
     text-align: center;
     text-transform: uppercase;
   }
