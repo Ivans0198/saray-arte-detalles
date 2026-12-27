@@ -18,6 +18,8 @@ Lo que no se deduce del código:
   `price` pasa a ser el precio anterior, tachado.
 - `npm run dev` prepara solo la base local (`.wrangler/state`). Los e2e usan
   otra (`.wrangler/e2e`), que se borra en cada corrida.
+- Un e2e que cambia el catálogo lleva `@cambia` y usa su propio producto: esos
+  corren al final, para no mover las listas que capturan los demás.
 - `@cloudflare/vite-plugin` va en la línea 1.x: la 2.x deja de leer
   `wrangler.jsonc` y pide migrar a la CLI `cf`.
 - En la demo por túnel, `vite.config.ts` cierra `/cdn-cgi/`: ahí Cloudflare

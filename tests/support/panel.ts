@@ -41,8 +41,15 @@ export async function waitForHydration(page: Page): Promise<void> {
   );
 }
 
-/** Captura la página completa. Es blanda: una diferencia no tapa a las demás. */
-export async function expectScreen(page: Page, name: string): Promise<void> {
+/**
+ * Captura la página completa, o solo lo que cabe en la pantalla. Es blanda: una
+ * diferencia no tapa a las demás.
+ */
+export async function expectScreen(
+  page: Page,
+  name: string,
+  { fullPage = true } = {},
+): Promise<void> {
   await page.evaluate(async () => {
     const images = Array.from(document.images);
     for (const image of images) image.loading = "eager";
@@ -54,7 +61,7 @@ export async function expectScreen(page: Page, name: string): Promise<void> {
   await expect.soft(page).toHaveScreenshot(`${name}.png`, {
     animations: "disabled",
     caret: "hide",
-    fullPage: true,
+    fullPage,
     maxDiffPixels: MAX_DIFF_PIXELS,
   });
 }

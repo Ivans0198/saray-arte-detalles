@@ -64,7 +64,7 @@ test("a visible product without photos shows in the panel and not in the store",
   ).toContainText("Sin foto: no sale en la tienda");
 
   await page.goto("/tienda");
-  await expect(page.getByText("Producto de prueba")).toHaveCount(0);
+  await expect(page.getByText("Producto de prueba sin foto")).toHaveCount(0);
 });
 
 test("a photo address that does not exist answers 404", async ({ request }) => {

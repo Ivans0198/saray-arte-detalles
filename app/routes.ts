@@ -14,6 +14,8 @@ export default [
   route("media/:key", "routes/media.ts"),
   ...prefix("admin", [
     index("routes/admin-products.tsx"),
+    route("productos/nuevo", "routes/admin-product-new.tsx"),
+    route("productos/:id", "routes/admin-product-edit.tsx"),
     route("ingresar", "routes/admin-login.tsx"),
     route("activar/:token", "routes/admin-activate.tsx"),
     route("cuenta", "routes/admin-account.tsx"),

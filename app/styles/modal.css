@@ -1,0 +1,35 @@
+.modal {
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 24px;
+  overflow-y: auto;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.modal::backdrop {
+  background: rgb(42 33 27 / 0.6);
+}
+
+.modal > h2 {
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.modal > p {
+  margin-top: 12px;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.modal-actions .button {
+  flex: 1 1 160px;
+  min-height: 48px;
+}
