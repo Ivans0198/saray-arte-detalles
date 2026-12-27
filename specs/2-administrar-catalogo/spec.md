@@ -8,6 +8,19 @@
 
 **Input**: User description: "La administradora entra a un panel con su propia cuenta y gestiona el catálogo: crea, edita, oculta y elimina productos, con sus precios, descuentos, existencia, fotos y categorías. El contenido debe ser fácil de gestionar para ella."
 
+## Clarifications
+
+### Session 2026-12-27
+
+Respondidas por el agente por delegación de la persona, que las confirma o las
+cambia antes de unir este pull request.
+
+- Q: ¿Cómo activa su cuenta la administradora y cómo recupera la contraseña? → A: Con un enlace personal de un solo uso que vence a las 24 horas. Lo genera quien mantiene el proyecto y sirve para las dos cosas.
+- Q: ¿Cuántas personas administran la tienda? → A: Una sola cuenta.
+- Q: ¿Qué pasa en la tienda con un producto agotado o por encargo? → A: Se sigue viendo, con su disponibilidad marcada.
+- Q: ¿Se puede recuperar un producto eliminado? → A: No. La confirmación lo dice y ofrece ocultarlo.
+- Q: ¿Qué muestra «Vista previa»? → A: La tarjeta del producto como quedaría en la tienda, sin guardar.
+
 ## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Entrar al panel con cuenta propia (Priority: P1)
@@ -21,10 +34,12 @@ el celular o el computador. Nadie más conoce esa contraseña.
 
 **Acceptance Scenarios**:
 
-1. **Given** una cuenta sin activar, **When** la administradora elige una contraseña de 12 caracteres o más, **Then** entra al panel y ve sus productos.
+1. **Given** un enlace de activación vigente, **When** la administradora lo abre y elige una contraseña de 12 caracteres o más, **Then** entra al panel y ve sus productos.
 2. **Given** una cuenta activa, **When** escribe mal la contraseña, **Then** ve un mensaje que no dice si falló el correo o la contraseña, y sigue afuera.
 3. **Given** una sesión abierta, **When** cambia su contraseña confirmando la actual, **Then** la nueva sirve, la anterior no, y las sesiones de otros dispositivos se cierran.
 4. **Given** una persona sin sesión, **When** abre cualquier pantalla del panel, **Then** llega a la pantalla de ingreso.
+5. **Given** un enlace ya usado o vencido, **When** lo abre, **Then** ve que no sirve y que debe pedir otro, y la contraseña no cambia.
+6. **Given** una contraseña olvidada, **When** abre un enlace nuevo y elige otra, **Then** la anterior deja de servir y se cierran las sesiones abiertas.
 
 ---
 
@@ -46,6 +61,7 @@ precio y, si quiere, un precio con descuento.
 4. **Given** el formulario, **When** escribe un descuento igual o mayor que el precio, **Then** no se guarda, el campo dice qué corregir y lo demás que escribió sigue ahí.
 5. **Given** cambios sin guardar, **When** intenta salir de la pantalla, **Then** se le pregunta si quiere descartarlos.
 6. **Given** un producto agotado, **When** alguien mira la tienda, **Then** lo ve marcado como «Agotado».
+7. **Given** cambios sin guardar, **When** pulsa «Vista previa», **Then** ve la tarjeta como quedaría en la tienda, y la tienda no cambia.
 
 ---
 
@@ -115,7 +131,7 @@ La administradora elimina un producto que ya no va a vender.
 
 **Acceptance Scenarios**:
 
-1. **Given** un producto, **When** pulsa «Eliminar producto», **Then** se le pide confirmar y el mensaje nombra el producto.
+1. **Given** un producto, **When** pulsa «Eliminar producto», **Then** se le pide confirmar y el mensaje nombra el producto, dice que no se puede deshacer y ofrece ocultarlo.
 2. **Given** la confirmación, **When** cancela, **Then** nada cambia.
 3. **Given** la confirmación, **When** acepta, **Then** el producto y sus fotos desaparecen del panel y de la tienda.
 
@@ -133,7 +149,7 @@ La administradora elimina un producto que ya no va a vender.
 
 ### Functional Requirements
 
-- **FR-001**: El sistema MUST permitir que la administradora active su cuenta eligiendo ella misma la contraseña.
+- **FR-001**: El sistema MUST permitir que la administradora active su cuenta eligiendo ella misma la contraseña, desde un enlace personal de un solo uso que vence a las 24 horas. El mismo tipo de enlace MUST servir para recuperar la cuenta.
 - **FR-002**: El sistema MUST exigir contraseñas de 12 caracteres o más, y MUST NOT guardarlas ni mostrarlas en texto legible.
 - **FR-003**: El sistema MUST permitir cambiar la contraseña y cerrar la sesión.
 - **FR-004**: El sistema MUST impedir que alguien sin sesión vea o cambie datos del panel.
@@ -152,6 +168,8 @@ La administradora elimina un producto que ya no va a vender.
 - **FR-017**: Eliminar un producto o una categoría MUST pedir confirmación.
 - **FR-018**: El panel MUST funcionar en celular, tablet y escritorio, y solo con teclado.
 - **FR-019**: Los 12 productos actuales MUST conservarse con sus precios y fotos.
+- **FR-020**: La tienda MUST mostrar los productos agotados y por encargo, con su disponibilidad marcada.
+- **FR-021**: El formulario MUST ofrecer una vista previa de la tarjeta con lo escrito, sin guardarlo.
 
 ### Key Entities
 
@@ -175,6 +193,7 @@ La administradora elimina un producto que ya no va a vender.
 - Hay una sola cuenta de administradora. No hay roles ni permisos.
 - El catálogo tiene hasta 300 productos.
 - La disponibilidad es un estado y no una cantidad: no se lleva inventario.
+- Quien mantiene el proyecto le entrega el enlace a la administradora por un canal privado. La tienda no envía correos.
 - La lista de lugares es fija en esta épica.
 - El producto nuevo empieza oculto hasta que la administradora lo muestre.
 - «Los más pedidos», «Pieza de la semana» y los textos de la portada van en la épica 3. WhatsApp, Instagram y correo de la tienda, y el detalle de producto, van en la épica 2.
