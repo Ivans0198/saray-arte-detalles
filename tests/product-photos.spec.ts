@@ -5,6 +5,7 @@ import {
   expectAccessible,
   expectNoOverflow,
   expectScreen,
+  goOffline,
   signIn,
   waitForHydration,
 } from "./support/panel";
@@ -151,7 +152,7 @@ test(
     await fillRequired(page, "Plato sin señal");
     await picker(page).setInputFiles(png("rojo.png", RED));
     await expect(photos(page)).toHaveCount(1);
-    await context.setOffline(true);
+    await goOffline(page);
     await save(page);
     await expect(page.getByRole("alert")).toContainText(
       "Puede que no se haya guardado",

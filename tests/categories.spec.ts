@@ -4,6 +4,7 @@ import {
   expectAccessible,
   expectNoOverflow,
   expectScreen,
+  goOffline,
   signIn,
   waitForHydration,
 } from "./support/panel";
@@ -302,10 +303,10 @@ for (const { name, width, height } of VIEWPORTS) {
       await expectGoodScreen(page, "categorias-ya-no-existe");
     });
 
-    test("without connection", async ({ page, context }) => {
+    test("without connection", async ({ page }) => {
       await openCategories(page);
       await newName(page).fill("Llaveros");
-      await context.setOffline(true);
+      await goOffline(page);
       await press(page, "Agregar");
       await expect(page.getByRole("alert")).toContainText(
         "Puede que no se haya guardado",

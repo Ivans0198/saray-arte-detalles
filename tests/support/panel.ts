@@ -42,6 +42,15 @@ export async function waitForHydration(page: Page): Promise<void> {
 }
 
 /**
+ * Corta la conexión cuando la página terminó de cargar: React Router todavía
+ * pide la lista de rutas después de pintarla.
+ */
+export async function goOffline(page: Page): Promise<void> {
+  await page.waitForLoadState("networkidle");
+  await page.context().setOffline(true);
+}
+
+/**
  * Captura la página completa, o solo lo que cabe en la pantalla. Es blanda: una
  * diferencia no tapa a las demás.
  */

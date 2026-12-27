@@ -4,6 +4,7 @@ import {
   expectAccessible,
   expectNoOverflow,
   expectScreen,
+  goOffline,
   signIn,
   waitForHydration,
 } from "./support/panel";
@@ -178,10 +179,10 @@ for (const { name, width, height } of VIEWPORTS) {
       await expectGoodScreen(page, "producto-eliminando");
     });
 
-    test("without connection", async ({ page, context }) => {
+    test("without connection", async ({ page }) => {
       await signIn(page);
       await openProduct(page, VISIBLE_PRODUCT);
-      await context.setOffline(true);
+      await goOffline(page);
       await press(page, "Eliminar producto");
       await pressInDialog(page, "Eliminar");
       await expect(page.getByRole("alert")).toContainText(
