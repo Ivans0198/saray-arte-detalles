@@ -139,11 +139,12 @@ La administradora elimina un producto que ya no va a vender.
 
 - La sesión vence mientras edita: al guardar, entra de nuevo y no pierde lo que escribió.
 - Se corta la conexión al guardar o al subir una foto: ve que no se guardó y puede reintentar.
+- Muestra un producto oculto que no tiene fotos: no se muestra, y ve por qué.
 - Pulsa «Guardar» dos veces: se crea un solo producto.
 - Dos dispositivos editan el mismo producto: al segundo se le avisa que cambió, antes de reemplazarlo.
 - Dos productos con el mismo nombre: se permiten, y cada uno tiene su propia dirección.
 - Un precio con puntos («18.000») vale lo mismo que «18000».
-- Alguien abre la dirección de un producto oculto o eliminado: la tienda responde que no existe.
+- Edita un producto que ya se eliminó en otro dispositivo: ve que no existe y vuelve a la lista.
 
 ## Requirements _(mandatory)_
 
@@ -162,7 +163,7 @@ La administradora elimina un producto que ya no va a vender.
 - **FR-011**: El lugar MUST ser Medellín, Guatapé o Comuna 13.
 - **FR-012**: La tienda MUST mostrar los cambios guardados la próxima vez que alguien cargue la página.
 - **FR-013**: La lista del panel MUST permitir buscar por nombre, filtrar por categoría y cambiar la visibilidad.
-- **FR-014**: La administradora MUST poder subir, ordenar y quitar hasta 8 fotos por producto, en JPG, PNG, WebP o HEIC, de hasta 10 MB cada una.
+- **FR-014**: La administradora MUST poder subir, ordenar y quitar hasta 8 fotos por producto, en JPG, PNG o WebP, de hasta 10 MB cada una. Una foto HEIC MUST aceptarse cuando el dispositivo puede abrirla; si no puede, el mensaje MUST decir cómo guardarla en JPG.
 - **FR-015**: Un producto sin fotos MUST NOT verse en la tienda.
 - **FR-016**: La administradora MUST poder agregar, renombrar, ordenar y eliminar categorías, sin nombres repetidos ni productos sin categoría.
 - **FR-017**: Eliminar un producto o una categoría MUST pedir confirmación.
