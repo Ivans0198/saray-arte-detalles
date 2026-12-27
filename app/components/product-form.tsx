@@ -45,23 +45,26 @@ function Problem({ children }: { children: ReactNode }) {
 
 function StaleProblem({
   version,
+  isSaving,
   onDiscard,
 }: {
   version: number;
+  isSaving: boolean;
   onDiscard: () => void;
 }) {
   const { pathname } = useLocation();
   return (
     <Problem>
       <p>
-        Este producto cambió en otro dispositivo mientras lo editabas. No se ha
-        guardado lo tuyo.
+        Este producto cambió mientras lo editabas, quizá en otro dispositivo.
+        Tus últimos cambios no se han guardado.
       </p>
       <div className="form-error-actions">
         <button
           className="button button-outline"
           name="replaceVersion"
           value={version}
+          disabled={isSaving}
         >
           Reemplazar con lo mío
         </button>
@@ -70,6 +73,75 @@ function StaleProblem({
         </Link>
       </div>
     </Problem>
+  );
+}
+
+function Heading({ title, lead }: { title: string; lead: string | undefined }) {
+  return (
+    <header className="product-form-heading">
+      <Link to="/admin">← Productos</Link>
+      <h1>{title}</h1>
+      {lead && <p className="admin-lead">{lead}</p>}
+    </header>
+  );
+}
+
+function Notices({
+  isRecovered,
+  problem,
+  isSaving,
+  onDiscard,
+}: {
+  isRecovered: boolean;
+  problem: ProductProblem | undefined;
+  isSaving: boolean;
+  onDiscard: () => void;
+}) {
+  return (
+    <div className="product-form-notices">
+      {isRecovered && !problem && (
+        <p role="status" className="notice">
+          Recuperamos lo que habías escrito. Revísalo y guarda.
+        </p>
+      )}
+      {problem?.kind === "failed" && !isSaving && (
+        <Problem>
+          Puede que no se haya guardado. Revisa tu conexión y vuelve a guardar.
+        </Problem>
+      )}
+      {problem?.kind === "stale" && (
+        <StaleProblem
+          version={problem.version}
+          isSaving={isSaving}
+          onDiscard={onDiscard}
+        />
+      )}
+    </div>
+  );
+}
+
+function Actions({
+  saveLabel,
+  isSaving,
+  onPreview,
+}: {
+  saveLabel: string;
+  isSaving: boolean;
+  onPreview: () => void;
+}) {
+  return (
+    <div className="product-form-actions">
+      <button
+        type="button"
+        className="button button-outline"
+        onClick={onPreview}
+      >
+        Vista previa
+      </button>
+      <button className="button button-primary" disabled={isSaving}>
+        {isSaving ? "Guardando…" : saveLabel}
+      </button>
+    </div>
   );
 }
 
@@ -181,26 +253,15 @@ export function ProductForm({
           setHasChanges(!isSameInput(input, saved));
         }}
       >
-        <header className="product-form-heading">
-          <Link to="/admin">← Productos</Link>
-          <h1>{title}</h1>
-          {lead && <p className="admin-lead">{lead}</p>}
-        </header>
-        <div className="product-form-notices">
-          {draft && !problem && (
-            <p role="status" className="notice">
-              Recuperamos lo que habías escrito. Revísalo y guarda.
-            </p>
-          )}
-          {problem?.kind === "failed" && !isSaving && (
-            <Problem>
-              No se pudo guardar. Revisa tu conexión y vuelve a guardar.
-            </Problem>
-          )}
-          {problem?.kind === "stale" && (
-            <StaleProblem version={problem.version} onDiscard={allowUnload} />
-          )}
-        </div>
+        {/* Enter en un campo usa el primer botón: que no sea «Reemplazar». */}
+        <button hidden disabled={isSaving} />
+        <Heading title={title} lead={lead} />
+        <Notices
+          isRecovered={draft !== null}
+          problem={problem}
+          isSaving={isSaving}
+          onDiscard={allowUnload}
+        />
         <input
           type="hidden"
           name={receipt.name}
@@ -214,18 +275,11 @@ export function ProductForm({
             categories={categories}
           />
         </div>
-        <div className="product-form-actions">
-          <button
-            type="button"
-            className="button button-outline"
-            onClick={openPreview}
-          >
-            Vista previa
-          </button>
-          <button className="button button-primary" disabled={isSaving}>
-            {isSaving ? "Guardando…" : saveLabel}
-          </button>
-        </div>
+        <Actions
+          saveLabel={saveLabel}
+          isSaving={isSaving}
+          onPreview={openPreview}
+        />
       </Form>
       {preview && (
         <Preview

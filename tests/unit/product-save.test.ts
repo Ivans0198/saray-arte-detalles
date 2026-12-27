@@ -63,6 +63,12 @@ describe("createProduct", () => {
     expect(await listAllProducts(db)).toHaveLength(1);
   });
 
+  it("saves the last values when the same form is sent again with changes", async () => {
+    await createProduct(db, MUG, "envio-1");
+    await createProduct(db, { ...MUG, price: 20000 }, "envio-1");
+    expect(await listAllProducts(db)).toMatchObject([{ price: 20000 }]);
+  });
+
   it("creates one product when both copies arrive at the same time", async () => {
     await Promise.all([
       createProduct(db, MUG, "envio-1"),
@@ -106,6 +112,14 @@ describe("updateProduct", () => {
       price: 18000,
       discountPrice: null,
     });
+  });
+
+  it("accepts again the same changes, already saved", async () => {
+    const id = await createMug();
+    const changes = { ...MUG, name: "Otro nombre", badge: null };
+    await updateProduct(db, { id, version: 1 }, changes);
+    expect(await updateProduct(db, { id, version: 1 }, changes)).toBe(true);
+    expect(await findProductToEdit(db, id)).toMatchObject({ version: 2 });
   });
 
   it("rejects an old version and changes nothing", async () => {

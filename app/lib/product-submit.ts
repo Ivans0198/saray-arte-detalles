@@ -1,5 +1,5 @@
-import { data } from "react-router";
-import { clearDraft, saveDraft, takeDraft } from "./product-draft";
+import { data, isRouteErrorResponse } from "react-router";
+import { type Draft, clearDraft, saveDraft, takeDraft } from "./product-draft";
 import type { ProductErrors, ProductInput } from "./product-rules";
 
 /** Por qué no se guardó un producto. Si se guarda, se vuelve a la lista. */
@@ -11,7 +11,9 @@ export type ProductProblem =
 const LOGIN_PATH = "/admin/ingresar";
 const UNAVAILABLE = 503;
 
-export function reject(status: number, problem: ProductProblem) {
+type Rejection = ReturnType<typeof data<ProductProblem>>;
+
+export function reject(status: number, problem: ProductProblem): Rejection {
   return data(problem, { status });
 }
 
@@ -22,7 +24,11 @@ function isLoginRedirect(thrown: unknown): boolean {
   );
 }
 
-async function textFields(request: Request) {
+function isMissingProduct(thrown: unknown): boolean {
+  return isRouteErrorResponse(thrown) && thrown.status === 404;
+}
+
+async function textFields(request: Request): Promise<Draft> {
   const form = await request.clone().formData();
   return Object.fromEntries(
     [...form].filter(
@@ -33,13 +39,13 @@ async function textFields(request: Request) {
 
 /**
  * Envía el formulario desde el navegador. Si la sesión venció, lo escrito queda
- * guardado para después de ingresar. Si no hay conexión, la pantalla lo dice en
- * vez de perderse.
+ * guardado para después de ingresar. Si no hay conexión o el servidor falla, el
+ * formulario sigue ahí y lo dice.
  */
 export async function submitKeepingDraft(
   request: Request,
   send: () => Promise<ProductProblem>,
-) {
+): Promise<ProductProblem | Rejection> {
   const path = new URL(request.url).pathname;
   saveDraft(sessionStorage, path, await textFields(request));
   try {
@@ -48,11 +54,9 @@ export async function submitKeepingDraft(
     return problem;
   } catch (thrown) {
     if (!isLoginRedirect(thrown)) clearDraft(sessionStorage, path);
-    // fetch falla con TypeError cuando la petición no llega.
-    if (thrown instanceof TypeError) {
-      return reject(UNAVAILABLE, { kind: "failed" });
-    }
-    throw thrown;
+    if (thrown instanceof Response || isMissingProduct(thrown)) throw thrown;
+    console.error("No se guardó el producto", thrown);
+    return reject(UNAVAILABLE, { kind: "failed" });
   }
 }
 
@@ -60,7 +64,7 @@ export async function submitKeepingDraft(
 export async function loadWithDraft<T>(
   request: Request,
   load: () => Promise<T>,
-) {
+): Promise<T & { draft: Draft | null }> {
   const saved = await load();
   const draft = takeDraft(sessionStorage, new URL(request.url).pathname);
   return { ...saved, draft };

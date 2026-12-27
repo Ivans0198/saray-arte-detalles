@@ -22,6 +22,8 @@ const LINKS = {
 const E2E_PASSWORD = "clave-solo-de-e2e";
 const NEW_PASSWORD = "una clave nueva de e2e";
 const LOGIN_ATTEMPTS = 5;
+const MINUTE_MS = 60_000;
+const LIMIT_TEST_MS = 20_000;
 
 async function openLink(page: Page, link: string) {
   await page.setExtraHTTPHeaders(randomIpHeader());
@@ -38,8 +40,21 @@ async function choosePassword(
   await page.getByLabel("Repite la contraseña").fill(repeated);
 }
 
+/** Dos contraseñas distintas: si el límite fallara, no se cambiaría la cuenta. */
+async function chooseMismatched(page: Page) {
+  await choosePassword(page, NEW_PASSWORD);
+  await page
+    .getByLabel("Repite la contraseña")
+    .fill(NEW_PASSWORD.replace(/.$/, "x"));
+}
+
 /** Gasta los intentos de una IP y devuelve su encabezado, para seguir con ella. */
 async function useUpAttempts(page: Page, path: string) {
+  // El límite se cuenta por minuto: cerca del cambio, empezaría de nuevo.
+  const untilNextMinute = MINUTE_MS - (Date.now() % MINUTE_MS);
+  if (untilNextMinute < LIMIT_TEST_MS) {
+    await page.waitForTimeout(untilNextMinute);
+  }
   const headers = randomIpHeader();
   for (let attempt = 1; attempt <= LOGIN_ATTEMPTS; attempt += 1) {
     const response = await page.request.post(path, {
@@ -197,7 +212,7 @@ for (const { name, width, height } of VIEWPORTS) {
       await page.setExtraHTTPHeaders(headers);
       await page.goto(LINKS.view);
       await waitForHydration(page);
-      await choosePassword(page, NEW_PASSWORD);
+      await chooseMismatched(page);
       await page.getByRole("button", { name: "Guardar y entrar" }).click();
       await expect(page.getByRole("alert")).toContainText(
         "Demasiados intentos",
@@ -214,7 +229,7 @@ for (const { name, width, height } of VIEWPORTS) {
       await page.goto("/admin/cuenta");
       await waitForHydration(page);
       await page.getByLabel("Contraseña actual").fill(E2E_PASSWORD);
-      await choosePassword(page, NEW_PASSWORD);
+      await chooseMismatched(page);
       await page.getByRole("button", { name: "Cambiar contraseña" }).click();
       await expect(page.getByRole("alert")).toContainText(
         "Demasiados intentos",

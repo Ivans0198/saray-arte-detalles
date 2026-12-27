@@ -15,11 +15,11 @@
 }
 
 .product-form-notices .notice {
+  max-width: none;
   margin-top: 0;
 }
 
 .product-form-notices .form-error {
-  max-width: 720px;
   background: var(--surface);
 }
 

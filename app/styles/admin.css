@@ -243,6 +243,10 @@
     padding: 40px 24px;
   }
 
+  .admin-main h1 {
+    font-size: 36px;
+  }
+
   .admin-list li {
     grid-template-columns: 48px 160px minmax(0, 1fr);
   }
@@ -296,10 +300,6 @@
 
   .admin-main {
     padding: 40px 48px;
-  }
-
-  .admin-main h1 {
-    font-size: 36px;
   }
 }
 

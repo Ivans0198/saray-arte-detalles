@@ -66,18 +66,27 @@ async function freeSlug(db: D1Database, name: string): Promise<string> {
   );
 }
 
-async function isCreated(
+const SET_COLUMNS = `
+  UPDATE products
+  SET ${COLUMNS.map((column) => `${column} = ?`).join(", ")}, version = version + 1`;
+
+/** Repite un envío que ya creó el producto. Devuelve false si no lo creó. */
+async function repeatCreation(
   db: D1Database,
+  values: ProductValues,
   submissionId: string,
 ): Promise<boolean> {
-  const row = await db
-    .prepare("SELECT 1 FROM products WHERE submission_id = ?")
-    .bind(submissionId)
-    .first();
-  return row !== null;
+  const { meta } = await db
+    .prepare(`${SET_COLUMNS} WHERE submission_id = ?`)
+    .bind(...toRow(values), submissionId)
+    .run();
+  return meta.changes > 0;
 }
 
-/** Crea un producto oculto. El mismo envío, repetido, crea uno solo. */
+/**
+ * Crea un producto oculto. El mismo envío, repetido, crea uno solo y deja los
+ * últimos valores: la primera respuesta pudo perderse y corregirse el precio.
+ */
 export async function createProduct(
   db: D1Database,
   values: ProductValues,
@@ -90,24 +99,35 @@ export async function createProduct(
       .prepare(insert)
       .bind(await freeSlug(db, values.name), submissionId, ...toRow(values))
       .run();
-    if (meta.changes > 0 || (await isCreated(db, submissionId))) return;
+    if (meta.changes > 0) return;
+    if (await repeatCreation(db, values, submissionId)) return;
   }
   throw new Error("No quedó una dirección libre para el producto");
 }
 
-/** Guarda los cambios. Devuelve false si el producto ya no está en esa versión. */
+async function isAlreadySaved(
+  db: D1Database,
+  id: number,
+  values: ProductValues,
+): Promise<boolean> {
+  const saved = await findProductToEdit(db, id);
+  if (!saved) return false;
+  const row = toRow(saved);
+  return toRow(values).every((value, index) => value === row[index]);
+}
+
+/**
+ * Guarda los cambios. Devuelve false si el producto ya no está en esa versión,
+ * salvo que ya tenga esos valores: es el mismo envío, con la respuesta perdida.
+ */
 export async function updateProduct(
   db: D1Database,
   { id, version }: Pick<EditableProduct, "id" | "version">,
   values: ProductValues,
 ): Promise<boolean> {
   const { meta } = await db
-    .prepare(
-      `UPDATE products
-       SET ${COLUMNS.map((column) => `${column} = ?`).join(", ")}, version = version + 1
-       WHERE id = ? AND version = ?`,
-    )
+    .prepare(`${SET_COLUMNS} WHERE id = ? AND version = ?`)
     .bind(...toRow(values), id, version)
     .run();
-  return meta.changes > 0;
+  return meta.changes > 0 || (await isAlreadySaved(db, id, values));
 }

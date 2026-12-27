@@ -170,8 +170,14 @@ test(
     await page.getByLabel("Material").fill("Desde este");
     await save(page);
     await expect(page.getByRole("alert")).toContainText(
-      "cambió en otro dispositivo",
+      "cambió mientras lo editabas",
     );
+    // Enter en un campo guarda, pero no elige reemplazar.
+    await page.getByLabel("Material").press("Enter");
+    await expect(
+      page.getByRole("button", { name: "Guardar cambios" }),
+    ).toBeEnabled();
+    await expect(page.getByRole("alert")).toBeVisible();
     await expect(page.getByLabel("Material")).toHaveValue("Desde este");
     await page.getByRole("button", { name: "Reemplazar con lo mío" }).click();
     await expectList(page);
@@ -237,13 +243,46 @@ test(
     await fillRequired(page, "Plato sin conexión");
     await context.setOffline(true);
     await save(page);
-    await expect(page.getByRole("alert")).toContainText("No se pudo guardar");
+    await expect(page.getByRole("alert")).toContainText(
+      "Puede que no se haya guardado",
+    );
     await expect(page.getByLabel("Nombre")).toHaveValue("Plato sin conexión");
 
     await context.setOffline(false);
     await save(page);
     await expectList(page);
     await expect(row(page, "Plato sin conexión")).toHaveCount(1);
+  },
+);
+
+test("a server failure keeps what was typed", async ({ page }) => {
+  await openNew(page);
+  await fillRequired(page, "Plato con falla");
+  await page.route("**/*.data", (route) =>
+    route.fulfill({ status: 500, body: "falla" }),
+  );
+  await save(page);
+  await expect(page.getByRole("alert")).toContainText(
+    "Puede que no se haya guardado",
+  );
+  await expect(page.getByLabel("Nombre")).toHaveValue("Plato con falla");
+});
+
+test(
+  "a reply lost on the way does not warn about another device",
+  CHANGES,
+  async ({ page }) => {
+    await openProduct(page, "Pocillo con plato «Un detallito de Medellín»");
+    await page.getByLabel("Material").fill("Cerámica");
+    await page.route("**/*.data", async (route) => {
+      await route.fetch();
+      await route.abort();
+    });
+    await save(page);
+    await expect(page.getByRole("alert")).toBeVisible();
+    await page.unroute("**/*.data");
+    await save(page);
+    await expectList(page);
   },
 );
 
@@ -392,6 +431,17 @@ for (const { name, width, height } of VIEWPORTS) {
       await expectGoodScreen(page, "producto-errores");
     });
 
+    test("saving", async ({ page }) => {
+      await openNew(page);
+      await fillRequired(page, "Plato nuevo");
+      // Se queda sin respuesta: la pantalla sigue guardando.
+      await page.route("**/*.data", () => undefined);
+      await save(page);
+      const button = page.getByRole("button", { name: "Guardando…" });
+      await expect(button).toBeDisabled();
+      await expectGoodView(page, "producto-guardando");
+    });
+
     test("edit", async ({ page }) => {
       await openProduct(page, "Imán Guatapé lago y Peñol");
       await expectGoodScreen(page, "producto-editar");
@@ -423,6 +473,7 @@ for (const { name, width, height } of VIEWPORTS) {
 
     test("changed on another device", async ({ page }) => {
       await openProduct(page, "Imán Guatapé lago y Peñol");
+      await page.getByLabel("Material").fill("Cerámica");
       // Una versión que nunca existió vale como una vieja, sin cambiar nada.
       await page
         .locator("input[name=version]")
