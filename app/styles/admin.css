@@ -66,7 +66,7 @@
   gap: 4px;
 }
 
-.admin-menu nav a {
+.admin-menu a {
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -76,16 +76,16 @@
   text-decoration: none;
 }
 
-.admin-menu nav a:hover {
+.admin-menu a:hover {
   background: rgb(251 246 238 / 0.08);
   color: #fff;
 }
 
-.admin-menu nav a:active {
+.admin-menu a:active {
   background: rgb(251 246 238 / 0.2);
 }
 
-.admin-menu nav a[aria-current="page"] {
+.admin-menu a[aria-current="page"] {
   background: rgb(251 246 238 / 0.14);
   color: #fff;
   font-weight: 700;
@@ -99,8 +99,36 @@
   font-size: 14px;
 }
 
+.admin-account a {
+  margin-inline: -12px;
+  font-size: 16px;
+}
+
 .admin-account p {
   overflow-wrap: anywhere;
+}
+
+.account-form {
+  display: grid;
+  gap: 16px;
+  max-width: 480px;
+  margin-top: 24px;
+  padding: 24px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.account-form .button {
+  justify-self: start;
+}
+
+.notice {
+  max-width: 480px;
+  margin-top: 24px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--stock);
+  border-radius: var(--radius-input);
+  background: var(--surface);
 }
 
 .admin-main {

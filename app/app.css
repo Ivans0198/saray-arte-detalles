@@ -347,14 +347,16 @@ svg {
   background: var(--surface);
 }
 
-.login-form label {
+.login-form label,
+.account-form label {
   display: grid;
   gap: 6px;
   font-size: 15px;
   font-weight: 500;
 }
 
-.login-form input {
+.login-form input,
+.account-form input {
   min-height: 48px;
   padding: 0 14px;
   border: 1.5px solid var(--border);
@@ -362,6 +364,20 @@ svg {
   background: #fff;
   color: var(--text);
   font: 16px var(--font-body);
+}
+
+.password-field {
+  display: grid;
+  gap: 6px;
+}
+
+.password-field input[aria-invalid="true"] {
+  border-color: var(--red);
+}
+
+.field-error {
+  color: var(--red-dark);
+  font-size: 14px;
 }
 
 .form-error {

@@ -51,6 +51,9 @@ export function AdminShell({ email, children }: AdminShellProps) {
           </nav>
           <Form method="post" action="/admin/salir" className="admin-account">
             <p>{email}</p>
+            <NavLink to="/admin/cuenta" onClick={close}>
+              Cambiar contraseña
+            </NavLink>
             <button>Cerrar sesión</button>
           </Form>
         </div>

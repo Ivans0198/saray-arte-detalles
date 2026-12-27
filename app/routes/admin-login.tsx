@@ -1,7 +1,13 @@
 import { Form, data, useNavigation } from "react-router";
 import type { Route } from "./+types/admin-login";
-import { Logo } from "../components/logo";
-import { findAdminByLogin, startSession } from "../lib/auth.server";
+import { AuthPage } from "../components/auth-page";
+import { TooManyAttempts } from "../components/too-many-attempts";
+import {
+  findAdminByLogin,
+  hasTooManyAttempts,
+  safeReturnPath,
+  startSession,
+} from "../lib/auth.server";
 
 export function meta() {
   return [
@@ -12,14 +18,8 @@ export function meta() {
 
 export async function action({ request, context }: Route.ActionArgs) {
   // Antes de revisar la clave: eso es lo caro, y lo que se quiere frenar.
-  const { success } = await context.env.LOGIN_LIMITER.limit({
-    key: request.headers.get("CF-Connecting-IP") ?? "local",
-  });
-  if (!success) {
-    return data(
-      { error: "Demasiados intentos. Espera un minuto y prueba de nuevo." },
-      { status: 429 },
-    );
+  if (await hasTooManyAttempts(context.env, request)) {
+    return data({ problem: "limited" }, { status: 429 });
   }
 
   const form = await request.formData();
@@ -29,24 +29,21 @@ export async function action({ request, context }: Route.ActionArgs) {
     String(form.get("password") ?? ""),
   );
   if (!admin) {
-    return data(
-      { error: "El correo o la contraseña no coinciden." },
-      { status: 401 },
-    );
+    return data({ problem: "mismatch" }, { status: 401 });
   }
-  return startSession(context.env, admin);
+  const returnPath = new URL(request.url).searchParams.get("volver");
+  return startSession(context.env, admin, safeReturnPath(returnPath));
 }
 
 export default function AdminLogin({ actionData }: Route.ComponentProps) {
   const busy = useNavigation().state !== "idle";
   return (
-    <main className="login">
-      <Logo className="login-logo" />
-      <h1>Panel de administración</h1>
+    <AuthPage title="Panel de administración">
       <Form method="post" className="login-form">
-        {actionData?.error && (
+        {actionData?.problem === "limited" && <TooManyAttempts />}
+        {actionData?.problem === "mismatch" && (
           <p role="alert" className="form-error">
-            {actionData.error}
+            El correo o la contraseña no coinciden.
           </p>
         )}
         <label>
@@ -66,6 +63,6 @@ export default function AdminLogin({ actionData }: Route.ComponentProps) {
           {busy ? "Ingresando…" : "Ingresar"}
         </button>
       </Form>
-    </main>
+    </AuthPage>
   );
 }

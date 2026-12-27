@@ -32,8 +32,11 @@ Abajo, `saray.tudominio.com` es un ejemplo: cámbialo por la dirección que elij
    ```bash
    npm ci
    npm run db:local
-   npm run admin:crear
+   npm run admin:enlace -- correo@example.com
    ```
+
+   El comando muestra un enlace de activación. Cambia `http://localhost:3520`
+   por tu dirección y ábrelo cuando la tienda esté corriendo.
 
 ## Cada vez
 

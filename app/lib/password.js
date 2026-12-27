@@ -1,5 +1,7 @@
 // En JavaScript y sin dependencias porque lo usan el Worker y
-// scripts/crear-admin.mjs, que corre en Node sin compilar.
+// scripts/datos-e2e.mjs, que corre en Node sin compilar.
+
+export const MIN_PASSWORD_LENGTH = 12;
 
 // El máximo que acepta PBKDF2 en Cloudflare Workers.
 const ITERATIONS = 100_000;
@@ -7,7 +9,7 @@ const SALT_BYTES = 16;
 const HASH_BITS = 256;
 
 /** @param {Uint8Array} bytes */
-function toHex(bytes) {
+export function toHex(bytes) {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(
     "",
   );

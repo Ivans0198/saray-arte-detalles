@@ -22,7 +22,7 @@ export default tseslint.config(
   tseslint.configs.recommended,
   reactHooks.configs.flat.recommended,
   {
-    files: ["scripts/**/*.mjs", "app/lib/password.js"],
+    files: ["scripts/**/*.mjs", "app/lib/*.js"],
     languageOptions: {
       globals: {
         crypto: "readonly",

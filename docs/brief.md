@@ -58,5 +58,3 @@ en `docs/mockups/`.
 
 - Los precios reales. El descuento del imán de Guatapé ($18.000 a $15.000) es
   un ejemplo para ver el precio tachado.
-- Cómo crea la administradora su cuenta en la tienda publicada. Hoy
-  `npm run admin:crear` solo escribe en la base local.
