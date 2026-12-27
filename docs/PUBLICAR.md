@@ -2,27 +2,59 @@
 
 La tienda está en `https://saray.pacificode.app`, con su base D1 `saray`.
 
-Desde un computador con acceso a la cuenta de Cloudflare dueña del dominio:
+Hazlo desde un computador, con acceso a la cuenta de Cloudflare dueña del
+dominio. Sigue el orden: `npm run publicar` cambia la base antes de desplegar, y
+sin el almacén de fotos no puede desplegar. La tienda quedaría caída.
+
+## 1. Prepara el computador
 
 ```bash
-npx wrangler login
 npm ci
+npx wrangler login
+npx wrangler whoami
+```
+
+`whoami` tiene que mostrar la cuenta dueña del dominio.
+
+## 2. Activa el almacén de fotos (una sola vez)
+
+Las fotos que sube la administradora se guardan en R2.
+
+1. En el panel de Cloudflare, entra a **R2** y actívalo. Puede pedir una
+   tarjeta. El uso gratis de cada mes incluye 10 GB guardados, 1 millón de
+   escrituras y 10 millones de lecturas; lo que pase de ahí se cobra
+   ([precios](https://developers.cloudflare.com/r2/pricing/)).
+2. Crea el bucket, con este nombre exacto:
+
+   ```bash
+   npx wrangler r2 bucket create saray-fotos
+   ```
+
+3. Comprueba que `saray-fotos` sale en la lista:
+
+   ```bash
+   npx wrangler r2 bucket list
+   ```
+
+## 3. Anota el punto de regreso de la base
+
+```bash
+npx wrangler d1 time-travel info saray
+```
+
+Guarda el `bookmark` que muestra: con él se puede devolver la base a como está
+ahora. En el plan gratis sirve por 7 días.
+
+## 4. Publica
+
+```bash
 npm run publicar
 ```
 
-`publicar` aplica las migraciones pendientes, compila y despliega. No carga los
-productos de ejemplo ni cambia `SESSION_SECRET`, que ya está guardado.
+Aplica las migraciones pendientes, compila y despliega. No carga los productos
+de ejemplo ni cambia `SESSION_SECRET`, que ya está guardado.
 
-## Antes de publicar el catálogo nuevo
-
-La próxima publicación necesita el almacén de fotos. Actívalo **antes** de
-correr `npm run publicar`: el comando cambia la base primero, y si después no
-puede desplegar, la tienda queda caída.
-
-1. En el panel de Cloudflare, activa **R2**. Puede pedir una tarjeta.
-2. Crea el bucket: `npx wrangler r2 bucket create saray-fotos`.
-
-## Dar acceso a la administradora
+## 5. Da acceso a la administradora
 
 ```bash
 npm run admin:enlace -- correo@example.com --remoto
@@ -35,6 +67,22 @@ El comando crea la cuenta, si no existe, y muestra un enlace de activación. Con
 - Sirve una sola vez y vence a las 24 horas.
 - Si olvida la contraseña, genera otro. Al usarlo, la anterior deja de servir y
   se cierran las sesiones abiertas.
+
+## 6. Compruébalo
+
+1. Abre la tienda: se ven los productos con sus fotos.
+2. Entra a `/admin` y crea un producto de prueba con una foto.
+3. Muéstralo y míralo en la tienda. Si la foto se ve, el almacén funciona.
+4. Elimínalo.
+
+Si algo sale mal, devuelve la base y la versión de la tienda, las dos: la
+versión anterior no funciona con la base nueva. Se pierde lo que se haya
+guardado después de publicar.
+
+```bash
+npx wrangler d1 time-travel restore saray --bookmark=<bookmark>
+npx wrangler rollback
+```
 
 ## La primera publicación
 
