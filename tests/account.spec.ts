@@ -53,6 +53,7 @@ async function useUpAttempts(page: Page, path: string) {
   // El límite se cuenta por minuto: cerca del cambio, empezaría de nuevo.
   const untilNextMinute = MINUTE_MS - (Date.now() % MINUTE_MS);
   if (untilNextMinute < LIMIT_TEST_MS) {
+    test.slow();
     await page.waitForTimeout(untilNextMinute);
   }
   const headers = randomIpHeader();

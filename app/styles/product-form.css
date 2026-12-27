@@ -23,6 +23,12 @@
   background: var(--surface);
 }
 
+/* Toma el foco para leerse, pero no se puede pulsar. Sin esto, el navegador le
+   dibuja el contorno unas veces sí y otras no. */
+.product-form-notices .form-error:focus {
+  outline: none;
+}
+
 .form-error-actions {
   display: flex;
   flex-wrap: wrap;
