@@ -69,6 +69,11 @@ interface ProductMatch {
   values: (string | number)[];
 }
 
+/** Sin fotos solo puede quedar un producto oculto. */
+function canStayWithout(photos: PhotoRow[] | undefined): string {
+  return photos?.length === 0 ? " AND p.visible = 0" : "";
+}
+
 /** Deja al producto solo con esas fotos, en ese orden. */
 function replacePhotos(
   db: D1Database,
@@ -132,12 +137,16 @@ export async function createProduct(
 ): Promise<void> {
   const insert = `INSERT INTO products (slug, submission_id, ${COLUMNS.join(", ")})
     VALUES (?, ?, ${COLUMNS.map(() => "?").join(", ")}) ON CONFLICT DO NOTHING`;
-  const sent = { where: "p.submission_id = ?", values: [submissionId] };
+  const { photos } = values;
+  const sent = {
+    where: `p.submission_id = ?${canStayWithout(photos)}`,
+    values: [submissionId],
+  };
   for (let attempt = 1; attempt <= CREATE_ATTEMPTS; attempt += 1) {
     const slug = await freeSlug(db, values.name);
     const [created] = await db.batch([
       db.prepare(insert).bind(slug, submissionId, ...toRow(values)),
-      ...replacePhotos(db, sent, values.photos),
+      ...replacePhotos(db, sent, photos),
     ]);
     if (created && created.meta.changes > 0) return;
     if (await repeatCreation(db, values, submissionId)) return;
@@ -174,9 +183,8 @@ export async function updateProduct(
   values: ProductToSave,
 ): Promise<boolean> {
   const { photos } = values;
-  const keepsPhotos = !photos || photos.length > 0;
   const { where, values: ids }: ProductMatch = {
-    where: `p.id = ? AND p.version = ?${keepsPhotos ? "" : " AND p.visible = 0"}`,
+    where: `p.id = ? AND p.version = ?${canStayWithout(photos)}`,
     values: [id, version],
   };
   // Las fotos primero: al subir la versión, la condición ya no se cumple.

@@ -166,51 +166,6 @@ test(
   },
 );
 
-test(
-  "replacing does not lose photos removed on another device",
-  CHANGES,
-  async ({ page }) => {
-    const name = "Plato de dos dispositivos";
-    await openNew(page);
-    await fillRequired(page, name);
-    await picker(page).setInputFiles([
-      png("rojo.png", RED),
-      png("azul.png", BLUE),
-    ]);
-    await expect(photos(page)).toHaveCount(2);
-    await save(page);
-    await expect(
-      page.getByRole("heading", { name: "Productos" }),
-    ).toBeVisible();
-    await openProduct(page, name);
-
-    const other = await page.context().newPage();
-    await openProduct(other, name);
-    await other.getByRole("button", { name: "Quitar la foto 1" }).click();
-    await save(other);
-    await expect(
-      other.getByRole("heading", { name: "Productos" }),
-    ).toBeVisible();
-
-    await page.getByRole("button", { name: "Mover antes la foto 2" }).click();
-    await save(page);
-    await page.getByRole("button", { name: "Reemplazar con lo mío" }).click();
-    await expect(
-      page.getByText("La foto 2 se quitó en otro dispositivo"),
-    ).toBeVisible();
-    await expect(photos(page)).toHaveCount(2);
-
-    await page.getByRole("button", { name: "Quitar la foto 2" }).click();
-    await save(page);
-    // Ya es igual a lo que se guardó en el otro: no hay nada que reemplazar.
-    await expect(
-      page.getByRole("heading", { name: "Productos" }),
-    ).toBeVisible();
-    await openProduct(page, name);
-    await expect(photos(page)).toHaveCount(1);
-  },
-);
-
 test("a file that cannot be read does not block the form", async ({ page }) => {
   // Como una foto que sigue en la nube y no hay conexión.
   await page.addInitScript(() => {
@@ -248,6 +203,17 @@ test("a refused file does not stop the good ones", async ({ page }) => {
   await picker(page).setInputFiles(png("azul.png", BLUE));
   await expect(photos(page)).toHaveCount(2);
   await expect(problems).toHaveCount(0);
+});
+
+test("a refused file does not count as a change", async ({ page }) => {
+  await signIn(page);
+  await openProduct(page, VISIBLE_PRODUCT);
+  await picker(page).setInputFiles(REFUSED);
+  await expect(page.getByRole("alert")).toBeVisible();
+  // Enviarlas pisaría las que se agreguen en otro dispositivo.
+  await expect(page.locator("[name=photoOrder]")).toHaveCount(0);
+  await page.getByRole("link", { name: "← Productos" }).click();
+  await expect(page.getByRole("heading", { name: "Productos" })).toBeVisible();
 });
 
 test("no more than 8 photos fit", async ({ page }) => {
@@ -348,6 +314,50 @@ for (const { name, width, height } of VIEWPORTS) {
       await expect(photos(page)).toHaveCount(0);
       await expectGoodScreen(page, "fotos-ultima");
     });
+
+    test(
+      "replacing does not lose photos removed on another device",
+      CHANGES,
+      async ({ page }) => {
+        const product = `Plato de dos dispositivos ${name}`;
+        const list = page.getByRole("heading", { name: "Productos" });
+        await openNew(page);
+        await fillRequired(page, product);
+        await picker(page).setInputFiles(THREE_PHOTOS.slice(0, 2));
+        await expect(photos(page)).toHaveCount(2);
+        await save(page);
+        await expect(list).toBeVisible();
+        await openProduct(page, product);
+
+        const other = await page.context().newPage();
+        await openProduct(other, product);
+        await other.getByRole("button", { name: "Quitar la foto 1" }).click();
+        await save(other);
+        await expect(
+          other.getByRole("heading", { name: "Productos" }),
+        ).toBeVisible();
+
+        await page
+          .getByRole("button", { name: "Mover antes la foto 2" })
+          .click();
+        await save(page);
+        await page
+          .getByRole("button", { name: "Reemplazar con lo mío" })
+          .click();
+        await expect(
+          page.getByText("La foto 2 se quitó en otro dispositivo"),
+        ).toBeVisible();
+        await expect(photos(page)).toHaveCount(2);
+        await expectGoodScreen(page, "fotos-quitada");
+
+        await page.getByRole("button", { name: "Quitar la foto 2" }).click();
+        await save(page);
+        // Ya es igual a lo que se guardó en el otro: no hay qué reemplazar.
+        await expect(list).toBeVisible();
+        await openProduct(page, product);
+        await expect(photos(page)).toHaveCount(1);
+      },
+    );
 
     test("after signing in again", async ({ page }) => {
       await openNew(page);

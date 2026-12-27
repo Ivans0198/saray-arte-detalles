@@ -212,6 +212,14 @@ describe("saving photos", () => {
     expect(await stored()).toEqual([NAME_B]);
   });
 
+  it("does not leave a visible product without photos when repeated", async () => {
+    const id = await create(twoPhotos());
+    await db.prepare("UPDATE products SET visible = 1").run();
+    await create(form([]));
+    expect(await paths(id)).toHaveLength(2);
+    expect(await stored()).toHaveLength(2);
+  });
+
   it("changes the order and keeps the files", async () => {
     const id = await create(twoPhotos());
     const [first, second] = await listPhotos(db, { id });

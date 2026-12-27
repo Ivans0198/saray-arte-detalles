@@ -60,7 +60,6 @@ export function usePhotos(saved: SavedPhoto[]): PhotosState {
   async function add(files: File[]) {
     const room = MAX_PHOTOS - photos.length;
     const found: string[] = [];
-    setIsTouched(true);
     setProblems([]);
     setIsPreparing(true);
     // De una en una: varias fotos grandes a la vez no caben en un celular.
@@ -75,6 +74,7 @@ export function usePhotos(saved: SavedPhoto[]): PhotosState {
       }
       const src = URL.createObjectURL(prepared.file);
       const photo = { key: src, src, file: prepared.file };
+      setIsTouched(true);
       setPhotos((before) => [...before, photo]);
     }
     if (files.length > room) {
