@@ -55,7 +55,8 @@ export function parsePrice(text: string): number | null {
 type Field<T> = { value: T } | { error: string };
 
 function textField(text: string, limit: number): Field<string> {
-  const value = text.trim();
+  // El formulario envía cada salto de línea como dos caracteres.
+  const value = text.replaceAll("\r\n", "\n").trim();
   return value.length > limit
     ? { error: `Usa ${limit} caracteres o menos.` }
     : { value };

@@ -107,6 +107,14 @@ describe("validateProduct", () => {
     expect(errorsOf({ [field]: "a".repeat(limit + 1) })).toHaveProperty(field);
   });
 
+  it("counts a line break of the form as one character", () => {
+    const description = `${"a".repeat(499)}\r\n${"b".repeat(500)}`;
+    expect(validateProduct({ ...VALID, description })).toMatchObject({
+      ok: true,
+      values: { description: `${"a".repeat(499)}\n${"b".repeat(500)}` },
+    });
+  });
+
   it.each([
     ["place", "Bogotá"],
     ["availability", "soon"],
