@@ -19,7 +19,7 @@ interface NewPhoto {
   file: File;
 }
 
-type PhotoEntry = Pick<SavedPhoto, "id"> | NewPhoto;
+export type PhotoEntry = Pick<SavedPhoto, "id"> | NewPhoto;
 
 export type PhotoChanges =
   /** `entries` nulo: el formulario no cambió las fotos. */
@@ -115,6 +115,21 @@ export async function listPhotos(
     .bind(value)
     .all<SavedPhoto>();
   return results;
+}
+
+/**
+ * El puesto en el formulario, desde 1, de cada foto guardada que ya no existe:
+ * se quitó en otro dispositivo, y su archivo también.
+ */
+export function findMissingPhotos(
+  entries: PhotoEntry[] | null,
+  current: SavedPhoto[],
+): number[] {
+  return (entries ?? []).flatMap((entry, index) =>
+    "key" in entry || current.some(({ id }) => id === entry.id)
+      ? []
+      : [index + 1],
+  );
 }
 
 /** Borra de R2 las que ya no usa ningún producto. Las de la app no se tocan. */

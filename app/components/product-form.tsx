@@ -48,11 +48,11 @@ function Problem({ children }: { children: ReactNode }) {
 
 function StaleProblem({
   version,
-  isSaving,
+  isBusy,
   onDiscard,
 }: {
   version: number;
-  isSaving: boolean;
+  isBusy: boolean;
   onDiscard: () => void;
 }) {
   const { pathname } = useLocation();
@@ -67,7 +67,7 @@ function StaleProblem({
           className="button button-outline"
           name="replaceVersion"
           value={version}
-          disabled={isSaving}
+          disabled={isBusy}
         >
           Reemplazar con lo mío
         </button>
@@ -93,18 +93,20 @@ function Notices({
   draft,
   problem,
   isSaving,
+  isPreparing,
   onDiscard,
 }: {
   draft: Draft | null;
   problem: ProductProblem | undefined;
   isSaving: boolean;
+  isPreparing: boolean;
   onDiscard: () => void;
 }) {
   return (
     <div className="product-form-notices">
       {draft && !problem && (
         <p role="status" className="notice">
-          {/* El orden solo se envía si las fotos cambiaron. */}
+          {/* El orden solo se envía si se tocaron las fotos. */}
           {"photoOrder" in draft
             ? "Recuperamos lo que habías escrito, menos los cambios en las fotos. Hazlos de nuevo y guarda."
             : "Recuperamos lo que habías escrito. Revísalo y guarda."}
@@ -118,7 +120,7 @@ function Notices({
       {problem?.kind === "stale" && (
         <StaleProblem
           version={problem.version}
-          isSaving={isSaving}
+          isBusy={isSaving || isPreparing}
           onDiscard={onDiscard}
         />
       )}
@@ -275,6 +277,7 @@ export function ProductForm({
           draft={draft}
           problem={problem}
           isSaving={isSaving}
+          isPreparing={isPreparing}
           onDiscard={allowUnload}
         />
         <input

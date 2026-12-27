@@ -7,7 +7,7 @@ import {
   toPhotoOrder,
 } from "../lib/use-photos";
 
-/** Lo que se envía. Sin cambios no va nada, y las fotos quedan como están. */
+/** Lo que se envía. Si no se tocaron no va nada, y quedan como están. */
 function PhotoInputs({ photos }: { photos: FormPhoto[] }) {
   const files = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -142,6 +142,8 @@ function useFocusAfterChange(photos: FormPhoto[]) {
         message: `Ahora es la foto ${to + 1} de ${photos.length}`,
       });
     },
+    // Al agregar no se mueve el foco, y lo anterior ya no se repite.
+    afterAdd: () => setChange(null),
     afterRemove: () => {
       setChange({
         selector: ".photo-picker input",
@@ -156,8 +158,8 @@ function Problems({ problems }: { problems: string[] }) {
   return (
     <div role="alert" className="field-error photo-problems">
       <ul>
-        {problems.map((problem) => (
-          <li key={problem}>{problem}</li>
+        {problems.map((problem, index) => (
+          <li key={index}>{problem}</li>
         ))}
       </ul>
     </div>
@@ -171,8 +173,9 @@ export function PhotoFields({
   state: PhotosState;
   error: string | undefined;
 }) {
-  const { photos, hasChanges, isPreparing, problems } = state;
-  const { card, message, afterMove, afterRemove } = useFocusAfterChange(photos);
+  const { photos, isTouched, isPreparing, problems } = state;
+  const { card, message, afterMove, afterAdd, afterRemove } =
+    useFocusAfterChange(photos);
   const titleId = useId();
   const noteId = useId();
   return (
@@ -205,7 +208,10 @@ export function PhotoFields({
             isPreparing={isPreparing}
             describedBy={noteId}
             isInvalid={error !== undefined}
-            onPick={(files) => void state.add(files)}
+            onPick={(files) => {
+              afterAdd();
+              void state.add(files);
+            }}
           />
         )}
       </div>
@@ -216,7 +222,7 @@ export function PhotoFields({
         {isPreparing ? "Preparando las fotos…" : message}
       </p>
       <Problems problems={problems} />
-      {hasChanges && <PhotoInputs photos={photos} />}
+      {isTouched && <PhotoInputs photos={photos} />}
     </section>
   );
 }

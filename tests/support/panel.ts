@@ -59,6 +59,12 @@ export async function expectScreen(
       images.map((image) => image.decode().catch(() => undefined)),
     );
     await document.fonts.ready;
+    // Una lista medida antes de llegar la fuente deja su texto un píxel corrido.
+    for (const select of document.querySelectorAll("select")) {
+      select.style.display = "none";
+      select.getBoundingClientRect();
+      select.style.display = "";
+    }
     // Siempre desde el mismo punto: la captura cambia con el desplazamiento, y
     // al final de la página la barra de guardar no tapa nada.
     if (isFullPage) {

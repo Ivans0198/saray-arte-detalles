@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { MAX_PHOTO_BYTES, photoKind } from "../../app/lib/photo-rules";
 import {
+  findMissingPhotos,
   listPhotos,
   readPhotoChanges,
   saveWithPhotos,
@@ -119,6 +120,22 @@ describe("readPhotoChanges", () => {
     ["the same photo twice", [{ id: 1 }, { id: 1 }]],
   ])("refuses %s", async (_, order) => {
     expect(await readPhotoChanges(form(order))).toMatchObject({ ok: false });
+  });
+});
+
+describe("findMissingPhotos", () => {
+  const current = [{ id: 7, path: "/fotos/a.jpg" }];
+
+  it("says the place of each saved photo that no longer exists", async () => {
+    const read = await readPhotoChanges(
+      form([{ id: 5 }, { id: 7 }, { file: 0 }, { id: 6 }], [jpeg(NAME_A)]),
+    );
+    const entries = read.ok ? read.entries : null;
+    expect(findMissingPhotos(entries, current)).toEqual([1, 4]);
+  });
+
+  it("finds none when the photos did not change", () => {
+    expect(findMissingPhotos(null, current)).toEqual([]);
   });
 });
 

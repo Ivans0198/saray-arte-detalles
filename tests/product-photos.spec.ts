@@ -131,6 +131,7 @@ test(
 
     await openProduct(page, name);
     await page.getByRole("button", { name: "Quitar la foto 2" }).click();
+    await expect(page.getByText("Foto quitada. Quedan 1")).toBeAttached();
     await expect(photos(page)).toHaveCount(1);
     await save(page);
     await expect(
@@ -164,6 +165,64 @@ test(
     await expect(row.locator("img")).toHaveAttribute("src", /^\/media\//);
   },
 );
+
+test(
+  "replacing does not lose photos removed on another device",
+  CHANGES,
+  async ({ page }) => {
+    const name = "Plato de dos dispositivos";
+    await openNew(page);
+    await fillRequired(page, name);
+    await picker(page).setInputFiles([
+      png("rojo.png", RED),
+      png("azul.png", BLUE),
+    ]);
+    await expect(photos(page)).toHaveCount(2);
+    await save(page);
+    await expect(
+      page.getByRole("heading", { name: "Productos" }),
+    ).toBeVisible();
+    await openProduct(page, name);
+
+    const other = await page.context().newPage();
+    await openProduct(other, name);
+    await other.getByRole("button", { name: "Quitar la foto 1" }).click();
+    await save(other);
+    await expect(
+      other.getByRole("heading", { name: "Productos" }),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Mover antes la foto 2" }).click();
+    await save(page);
+    await page.getByRole("button", { name: "Reemplazar con lo mío" }).click();
+    await expect(
+      page.getByText("La foto 2 se quitó en otro dispositivo"),
+    ).toBeVisible();
+    await expect(photos(page)).toHaveCount(2);
+
+    await page.getByRole("button", { name: "Quitar la foto 2" }).click();
+    await save(page);
+    // Ya es igual a lo que se guardó en el otro: no hay nada que reemplazar.
+    await expect(
+      page.getByRole("heading", { name: "Productos" }),
+    ).toBeVisible();
+    await openProduct(page, name);
+    await expect(photos(page)).toHaveCount(1);
+  },
+);
+
+test("a file that cannot be read does not block the form", async ({ page }) => {
+  // Como una foto que sigue en la nube y no hay conexión.
+  await page.addInitScript(() => {
+    Blob.prototype.arrayBuffer = () => Promise.reject(new Error("sin leer"));
+  });
+  await openNew(page);
+  await picker(page).setInputFiles(png("nube.png", RED));
+  await expect(page.getByRole("alert")).toContainText(
+    "«nube.png» no se pudo leer",
+  );
+  await expect(page.getByRole("button", { name: "Guardar" })).toBeEnabled();
+});
 
 test("the photo is seen in the preview", async ({ page }) => {
   await openNew(page);

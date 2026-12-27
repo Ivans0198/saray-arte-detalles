@@ -3,6 +3,8 @@ import { MAX_PHOTOS } from "./photo-rules";
 import type { SavedPhoto } from "./product-photos.server";
 import { resizePhoto } from "./resize-photo";
 
+const UNREADABLE = "no se pudo leer. Si está en la nube, descárgala primero.";
+
 /** Una foto del formulario: ya guardada (`id`) o nueva (`file`). */
 export type FormPhoto = { key: string; src: string } & (
   { id: number } | { file: File }
@@ -11,6 +13,8 @@ export type FormPhoto = { key: string; src: string } & (
 export interface PhotosState {
   photos: FormPhoto[];
   hasChanges: boolean;
+  /** Si se agregó, movió o quitó alguna, aunque quede como al principio. */
+  isTouched: boolean;
   isPreparing: boolean;
   /** Por qué no se agregó cada archivo de la última elección. */
   problems: string[];
@@ -50,16 +54,21 @@ export function usePhotos(saved: SavedPhoto[]): PhotosState {
   const [photos, setPhotos] = useState(() => saved.map(toFormPhoto));
   const [problems, setProblems] = useState<string[]>([]);
   const [isPreparing, setIsPreparing] = useState(false);
+  const [isTouched, setIsTouched] = useState(false);
   useReleaseOnLeave(photos);
 
   async function add(files: File[]) {
     const room = MAX_PHOTOS - photos.length;
     const found: string[] = [];
+    setIsTouched(true);
     setProblems([]);
     setIsPreparing(true);
     // De una en una: varias fotos grandes a la vez no caben en un celular.
     for (const file of files.slice(0, room)) {
-      const prepared = await resizePhoto(file);
+      const prepared = await resizePhoto(file).catch((error: unknown) => {
+        console.warn("No se pudo leer el archivo", error);
+        return { ok: false, error: `«${file.name}» ${UNREADABLE}` } as const;
+      });
       if (!prepared.ok) {
         found.push(prepared.error);
         continue;
@@ -76,6 +85,7 @@ export function usePhotos(saved: SavedPhoto[]): PhotosState {
   }
 
   function move(from: number, to: number) {
+    setIsTouched(true);
     setPhotos((before) => {
       const after = [...before];
       after.splice(to, 0, ...after.splice(from, 1));
@@ -84,6 +94,7 @@ export function usePhotos(saved: SavedPhoto[]): PhotosState {
   }
 
   function remove(index: number) {
+    setIsTouched(true);
     setProblems([]);
     setPhotos((before) => {
       const removed = before[index];
@@ -94,5 +105,14 @@ export function usePhotos(saved: SavedPhoto[]): PhotosState {
 
   const hasChanges =
     toPhotoOrder(photos) !== toPhotoOrder(saved.map(toFormPhoto));
-  return { photos, hasChanges, isPreparing, problems, add, move, remove };
+  return {
+    photos,
+    hasChanges,
+    isTouched,
+    isPreparing,
+    problems,
+    add,
+    move,
+    remove,
+  };
 }

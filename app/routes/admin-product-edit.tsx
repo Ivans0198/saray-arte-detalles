@@ -7,6 +7,9 @@ import { requireAdmin } from "../lib/auth.server";
 import { listCategories } from "../lib/categories.server";
 import { checkProduct } from "../lib/product-check.server";
 import {
+  type PhotoEntry,
+  type SavedPhoto,
+  findMissingPhotos,
   listPhotos,
   readPhotoChanges,
   saveWithPhotos,
@@ -44,6 +47,19 @@ async function requireProduct(
   return product;
 }
 
+/** Por qué no se pueden guardar esas fotos, o null si se puede. */
+function findPhotosError(
+  entries: PhotoEntry[] | null,
+  current: SavedPhoto[],
+  { isVisible }: EditableProduct,
+): string | null {
+  const [missing] = findMissingPhotos(entries, current);
+  if (missing !== undefined) {
+    return `La foto ${missing} se quitó en otro dispositivo. Quítala también aquí y vuelve a guardar.`;
+  }
+  return isVisible && entries?.length === 0 ? LAST_PHOTO : null;
+}
+
 export async function loader({ request, params, context }: Route.LoaderArgs) {
   const { email } = await requireAdmin(context.env, request);
   const product = await requireProduct(context.env.DB, params.id);
@@ -68,31 +84,35 @@ clientLoader.hydrate = true as const;
 export async function action({ request, params, context }: Route.ActionArgs) {
   await requireAdmin(context.env, request);
   const { DB: db, FOTOS: bucket } = context.env;
-  const { id, isVisible } = await requireProduct(db, params.id);
+  const product = await requireProduct(db, params.id);
+  const { id } = product;
   const form = await request.formData();
   const input = readProductInput(form);
   const checked = await checkProduct(db, input);
   if (!checked.ok) {
     return reject(400, { kind: "invalid", errors: checked.errors, input });
   }
-  const changes = await readPhotoChanges(form);
-  const isLastRemoved = changes.ok && changes.entries?.length === 0;
-  const photosError = changes.ok ? LAST_PHOTO : changes.error;
-  if (!changes.ok || (isLastRemoved && isVisible)) {
-    const errors = { photos: photosError };
-    return reject(400, { kind: "invalid", errors, input });
-  }
   // «Reemplazar» manda la versión que ya se le avisó, no la que leyó al abrir.
   const version = Number(form.get("replaceVersion") ?? form.get("version"));
+  const changes = await readPhotoChanges(form);
+  const current = await listPhotos(db, { id });
+  const photosError = changes.ok
+    ? findPhotosError(changes.entries, current, product)
+    : changes.error;
+  // Con otra versión, primero se avisa que el producto cambió.
+  if (!changes.ok || (photosError && version === product.version)) {
+    const errors = { photos: photosError ?? undefined };
+    return reject(400, { kind: "invalid", errors, input });
+  }
   const isSaved = await saveWithPhotos(
     { db, bucket },
-    { current: await listPhotos(db, { id }), entries: changes.entries },
+    { current, entries: changes.entries },
     (photos) =>
       updateProduct(db, { id, version }, { ...checked.values, photos }),
   );
   if (!isSaved) {
-    const current = await requireProduct(db, params.id);
-    return reject(409, { kind: "stale", version: current.version, input });
+    const { version: latest } = await requireProduct(db, params.id);
+    return reject(409, { kind: "stale", version: latest, input });
   }
   throw redirect("/admin");
 }
