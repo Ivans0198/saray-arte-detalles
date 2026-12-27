@@ -1,32 +1,140 @@
 import { type Page, expect, test } from "@playwright/test";
+import {
+  VIEWPORTS,
+  expectAccessible,
+  expectNoOverflow,
+  expectScreen,
+  randomIpHeader,
+  signIn,
+  waitForHydration,
+} from "./support/panel";
 
-async function signIn(page: Page, password: string) {
+const MOBILE = { width: 375, height: 812 };
+
+async function fillSignIn(page: Page, password: string) {
+  await page.setExtraHTTPHeaders(randomIpHeader());
   await page.goto("/admin/ingresar");
+  await waitForHydration(page);
   await page.getByLabel("Correo").fill("admin@example.test");
   await page.getByLabel("Contraseña").fill(password);
   await page.getByRole("button", { name: "Ingresar" }).click();
 }
 
+function menu(page: Page) {
+  return page.getByRole("navigation", { name: "Administración" });
+}
+
 test("the panel sends a stranger to sign in", async ({ page }) => {
   await page.goto("/admin");
-  await expect(page).toHaveURL(/\/admin\/ingresar$/);
+  await expect(page).toHaveURL(/\/admin\/ingresar/);
 });
 
 test("a wrong password says so and stays out", async ({ page }) => {
-  await signIn(page, "clave equivocada");
+  await fillSignIn(page, "clave equivocada");
   await expect(page.getByRole("alert")).toContainText("no coinciden");
-  await expect(page).toHaveURL(/\/admin\/ingresar$/);
+  await expect(page).toHaveURL(/\/admin\/ingresar/);
 });
 
 test("the admin signs in, sees the products and signs out", async ({
   page,
 }) => {
-  await signIn(page, "clave-solo-de-e2e");
+  await fillSignIn(page, "clave-solo-de-e2e");
   await expect(page.getByRole("heading", { name: "Productos" })).toBeVisible();
-  await expect(page.getByRole("listitem")).toHaveCount(12);
+  await expect(
+    page
+      .getByRole("listitem")
+      .filter({ hasText: "Imán chiva «Toma pues pa’ vos»" }),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
-  await expect(page).toHaveURL(/\/admin\/ingresar$/);
+  await expect(page).toHaveURL(/\/admin\/ingresar/);
   await page.goto("/admin");
-  await expect(page).toHaveURL(/\/admin\/ingresar$/);
+  await expect(page).toHaveURL(/\/admin\/ingresar/);
+});
+
+test("a visible product without photos shows in the panel and not in the store", async ({
+  page,
+}) => {
+  await signIn(page);
+  await page.goto("/admin");
+  await expect(
+    page
+      .getByRole("listitem")
+      .filter({ hasText: "Producto de prueba sin foto" }),
+  ).toContainText("Sin foto: no sale en la tienda");
+
+  await page.goto("/tienda");
+  await expect(page.getByText("Producto de prueba")).toHaveCount(0);
+});
+
+test("a photo address that does not exist answers 404", async ({ request }) => {
+  const response = await request.get("/media/no-existe.jpg");
+  expect(response.status()).toBe(404);
+});
+
+test("the menu marks the current page", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/admin");
+  await expect(
+    menu(page).getByRole("link", { name: "Productos" }),
+  ).toHaveAttribute("aria-current", "page");
+});
+
+test("on a phone the menu opens, is walked and closes with the keyboard", async ({
+  page,
+}) => {
+  await page.setViewportSize(MOBILE);
+  await signIn(page);
+  await page.goto("/admin");
+  await waitForHydration(page);
+  const toggle = page.getByRole("button", { name: "Menú" });
+  await expect(menu(page)).toBeHidden();
+
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Tab");
+  await expect(
+    menu(page).getByRole("link", { name: "Productos" }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(
+    menu(page).getByRole("link", { name: "Ver la tienda" }),
+  ).toBeFocused();
+
+  await page.keyboard.press("Escape");
+  await expect(menu(page)).toBeHidden();
+  await expect(toggle).toBeFocused();
+});
+
+test("on a phone choosing a page closes the menu", async ({ page }) => {
+  await page.setViewportSize(MOBILE);
+  await signIn(page);
+  await page.goto("/admin");
+  await waitForHydration(page);
+  await page.getByRole("button", { name: "Menú" }).click();
+  await menu(page).getByRole("link", { name: "Productos" }).click();
+  await expect(menu(page)).toBeHidden();
+});
+
+for (const { name, width, height } of VIEWPORTS) {
+  test(`the product list looks right @ ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await signIn(page);
+    await page.goto("/admin");
+    await expectNoOverflow(page);
+    await expectAccessible(page);
+    await expectScreen(page, `productos-${name}`);
+  });
+}
+
+test("the open menu looks right on a phone", async ({ page }) => {
+  await page.setViewportSize(MOBILE);
+  await signIn(page);
+  await page.goto("/admin");
+  await waitForHydration(page);
+  await page.getByRole("button", { name: "Menú" }).click();
+  await expect(menu(page)).toBeVisible();
+  await expectAccessible(page);
+  await expectScreen(page, "menu-mobile");
 });

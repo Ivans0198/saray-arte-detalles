@@ -22,7 +22,10 @@ const isNew = !existsSync(STATE);
 d1("migrations", "apply", "saray");
 if (isNew) d1("execute", "saray", "--file", "seeds/ejemplo.sql");
 
-// Cuenta ficticia, solo en la base de los e2e.
-if (isE2e) await saveAdmin("admin@example.test", "clave-solo-de-e2e");
+// Cuenta y productos ficticios, solo en la base de los e2e.
+if (isE2e) {
+  d1("execute", "saray", "--file", "tests/support/datos-e2e.sql");
+  await saveAdmin("admin@example.test", "clave-solo-de-e2e");
+}
 
 console.log(`Base local lista en ${STATE}`);

@@ -11,6 +11,7 @@ export default [
     index("routes/home.tsx"),
     route("tienda", "routes/store.tsx"),
   ]),
+  route("media/:key", "routes/media.ts"),
   ...prefix("admin", [
     index("routes/admin-products.tsx"),
     route("ingresar", "routes/admin-login.tsx"),

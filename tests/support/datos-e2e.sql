@@ -1,0 +1,7 @@
+-- Casos que el catálogo de ejemplo no tiene. Solo entran en la base de los e2e.
+INSERT INTO products (slug, name, place, category_id, availability, price, visible) VALUES
+  ('prueba-sin-foto', 'Producto de prueba sin foto, con un nombre tan largo que ocupa varias líneas en la lista del panel de administración', 'Guatapé', 4, 'made_to_order', 1250000, 1),
+  ('prueba-oculto', 'Producto de prueba oculto', 'Comuna 13', 1, 'sold_out', 20000, 0);
+
+INSERT INTO product_photos (product_id, path, position)
+SELECT id, '/fotos/iman-chiva.jpg', 0 FROM products WHERE slug = 'prueba-oculto';
