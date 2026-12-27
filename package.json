@@ -12,7 +12,7 @@
     "demo": "npm run db:local && npm run build && vite preview --port 3520 --strictPort",
     "publicar": "wrangler d1 migrations apply saray --remote && npm run build && wrangler deploy",
     "db:local": "node scripts/preparar-local.mjs",
-    "admin:crear": "node scripts/crear-admin.mjs",
+    "admin:enlace": "node scripts/enlace-admin.mjs",
     "lint": "eslint . --max-warnings 0 && prettier --check .",
     "typecheck": "wrangler types --include-runtime=true > /dev/null && react-router typegen && tsc --noEmit",
     "test": "vitest run",

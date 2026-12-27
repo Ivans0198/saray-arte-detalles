@@ -9,8 +9,10 @@ Necesita Node 22.12 o más nuevo.
 
 ```bash
 npm ci
-npm run dev          # http://localhost:3520, con los productos de ejemplo
-npm run admin:crear  # crea la cuenta para entrar a /admin
+npm run dev  # http://localhost:3520, con los productos de ejemplo
+
+# En otra terminal: muestra un enlace para activar la cuenta de /admin
+npm run admin:enlace -- tu-correo@example.com
 ```
 
 Para publicarla en tu dominio desde tu computador:

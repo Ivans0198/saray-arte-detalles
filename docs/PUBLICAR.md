@@ -22,6 +22,20 @@ puede desplegar, la tienda queda caída.
 1. En el panel de Cloudflare, activa **R2**. Puede pedir una tarjeta.
 2. Crea el bucket: `npx wrangler r2 bucket create saray-fotos`.
 
+## Dar acceso a la administradora
+
+```bash
+npm run admin:enlace -- correo@example.com --remoto
+```
+
+El comando crea la cuenta, si no existe, y muestra un enlace de activación. Con
+él, la administradora elige su contraseña: nadie más la conoce.
+
+- Mándaselo por un canal privado. Quien lo abra puede quedarse con la cuenta.
+- Sirve una sola vez y vence a las 24 horas.
+- Si olvida la contraseña, genera otro. Al usarlo, la anterior deja de servir y
+  se cierran las sesiones abiertas.
+
 ## La primera publicación
 
 Se hizo desde una sesión de Claude en la nube, con las fotos y los estilos

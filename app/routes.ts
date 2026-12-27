@@ -15,6 +15,8 @@ export default [
   ...prefix("admin", [
     index("routes/admin-products.tsx"),
     route("ingresar", "routes/admin-login.tsx"),
+    route("activar/:token", "routes/admin-activate.tsx"),
+    route("cuenta", "routes/admin-account.tsx"),
     route("salir", "routes/admin-logout.ts"),
   ]),
 ] satisfies RouteConfig;

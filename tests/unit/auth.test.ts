@@ -21,7 +21,7 @@ afterEach(() => dispose());
 describe("findAdminByLogin", () => {
   it("accepts the right password, ignoring capitals in the email", async () => {
     const admin = await findAdminByLogin(db, "Admin@Example.test ", PASSWORD);
-    expect(admin).toEqual({ id: 1, email: EMAIL });
+    expect(admin).toEqual({ id: 1, email: EMAIL, sessionVersion: 1 });
   });
 
   it("rejects a wrong password", async () => {
