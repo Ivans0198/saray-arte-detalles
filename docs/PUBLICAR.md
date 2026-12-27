@@ -9,6 +9,8 @@ sin el almacén de fotos no puede desplegar. La tienda quedaría caída.
 ## 1. Prepara el computador
 
 ```bash
+git switch main
+git pull
 npm ci
 npx wrangler login
 npx wrangler whoami
@@ -30,20 +32,25 @@ Las fotos que sube la administradora se guardan en R2.
    npx wrangler r2 bucket create saray-fotos
    ```
 
+   Si pregunta si agrega la configuración por ti, responde **no**: ya está.
+
 3. Comprueba que `saray-fotos` sale en la lista:
 
    ```bash
    npx wrangler r2 bucket list
    ```
 
-## 3. Anota el punto de regreso de la base
+## 3. Anota el punto de regreso
 
 ```bash
 npx wrangler d1 time-travel info saray
+npx wrangler deployments status
 ```
 
-Guarda el `bookmark` que muestra: con él se puede devolver la base a como está
-ahora. En el plan gratis sirve por 7 días.
+Guarda el `bookmark` del primero, que es la base como está ahora, y el id de la
+versión del segundo, que es la tienda como está ahora. Si después repites la
+publicación, conserva estos dos: los nuevos ya no sirven para volver. En el plan
+gratis, el de la base vale por 7 días.
 
 ## 4. Publica
 
@@ -71,17 +78,32 @@ El comando crea la cuenta, si no existe, y muestra un enlace de activación. Con
 ## 6. Compruébalo
 
 1. Abre la tienda: se ven los productos con sus fotos.
-2. Entra a `/admin` y crea un producto de prueba con una foto.
-3. Muéstralo y míralo en la tienda. Si la foto se ve, el almacén funciona.
-4. Elimínalo.
+2. La administradora entra a `/admin` y crea un producto de prueba con una foto.
+3. Lo muestra y lo mira en la tienda. Si la foto se ve, el almacén funciona.
+4. Lo elimina.
 
-Si algo sale mal, devuelve la base y la versión de la tienda, las dos: la
-versión anterior no funciona con la base nueva. Se pierde lo que se haya
-guardado después de publicar.
+## Si algo sale mal
+
+La versión anterior de la tienda no funciona con la base nueva, y la nueva no
+funciona con la anterior: las dos tienen que ir a la par. Mira cuál está en vivo
+con `npx wrangler deployments status`.
+
+- **Sigue la versión que anotaste:** `publicar` falló antes de desplegar. Si el
+  error se puede arreglar pronto, arréglalo y repite `npm run publicar`. Si no,
+  devuelve la base.
+- **Está la nueva y no funciona:** devuelve la tienda y la base.
+
+Devolver la tienda, con el id que anotaste:
+
+```bash
+npx wrangler rollback <id de la versión>
+```
+
+Devolver la base, con el `bookmark` que anotaste. Se pierde lo que se haya
+guardado después:
 
 ```bash
 npx wrangler d1 time-travel restore saray --bookmark=<bookmark>
-npx wrangler rollback
 ```
 
 ## La primera publicación

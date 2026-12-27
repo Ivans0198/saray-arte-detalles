@@ -13,7 +13,7 @@ const [{ width, height }] = VIEWPORTS;
 const ACTIVATION = `/admin/activar/${"f".repeat(64)}`;
 const PASSWORD = "doce-letras!";
 const KEYRING = "Llavero del recorrido";
-const FOUND = "Imán Guatapé lago y Peñol";
+const MAGNET = "Imán Guatapé del recorrido";
 const RED = [215, 38, 30] as const;
 const BLUE = [30, 80, 200] as const;
 
@@ -26,6 +26,8 @@ function photo(name: string, color: readonly [number, number, number]) {
 
 const row = (page: Page, name: string) =>
   page.getByRole("listitem").filter({ hasText: name });
+const photos = (page: Page) =>
+  page.getByRole("list", { name: "Fotos" }).getByRole("listitem");
 const press = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true }).click();
 
@@ -46,6 +48,17 @@ async function openKeyring(page: Page): Promise<void> {
   await expect(
     page.getByRole("heading", { name: "Editar producto" }),
   ).toBeVisible();
+}
+
+async function fillNew(
+  page: Page,
+  { name, price }: { name: string; price: string },
+): Promise<void> {
+  await page.getByRole("link", { name: "Nuevo producto" }).click();
+  await page.getByRole("textbox", { name: "Nombre" }).fill(name);
+  await page.getByLabel("Lugar").selectOption("Guatapé");
+  await page.getByLabel("Categoría").selectOption("Imanes");
+  await page.getByLabel("Precio (COP)").fill(price);
 }
 
 /** El color del centro de una foto: rojo, verde y azul. */
@@ -90,11 +103,7 @@ test(
 
     await test.step("2. a product is created, and a wrong discount refused", async () => {
       await waitForHydration(page);
-      await page.getByRole("link", { name: "Nuevo producto" }).click();
-      await page.getByRole("textbox", { name: "Nombre" }).fill(KEYRING);
-      await page.getByLabel("Lugar").selectOption("Guatapé");
-      await page.getByLabel("Categoría").selectOption("Imanes");
-      await page.getByLabel("Precio (COP)").fill("10.000");
+      await fillNew(page, { name: KEYRING, price: "10.000" });
       const discount = page.getByLabel("Precio con descuento");
       await discount.fill("10.000");
       await press(page, "Guardar");
@@ -108,18 +117,26 @@ test(
     });
 
     await test.step("3. a product is found and hidden", async () => {
-      await page.getByLabel("Buscar producto").fill("iman guatape");
-      await expect(page.locator(".admin-name")).toHaveText([FOUND]);
-      const toggle = page.getByRole("checkbox", { name: `tienda: ${FOUND}` });
+      await fillNew(page, { name: MAGNET, price: "18.000" });
+      await page.getByLabel("Subir foto").setInputFiles(photo("iman.png", RED));
+      await expect(photos(page)).toHaveCount(1);
+      await press(page, "Guardar");
+      const toggle = page.getByRole("checkbox", { name: `tienda: ${MAGNET}` });
       await toggle.click();
-      await expect(row(page, FOUND)).toContainText("Oculto");
+      await expect(row(page, MAGNET)).toContainText("Visible");
+
+      await page.getByLabel("Buscar producto").fill("iman guatape del");
+      await expect(page.locator(".admin-name")).toHaveText([MAGNET]);
       const store = await openStore(page);
-      await expect(store.getByText(FOUND)).toHaveCount(0);
+      await expect(store.getByText(MAGNET)).toBeVisible();
+
+      await toggle.click();
+      await expect(row(page, MAGNET)).toContainText("Oculto");
+      await store.reload();
+      await expect(store.getByText(MAGNET)).toHaveCount(0);
       await store.close();
       await expectGoodPage(page);
 
-      await toggle.click();
-      await expect(row(page, FOUND)).toContainText("Visible");
       await page.getByRole("link", { name: "Quitar los filtros" }).click();
     });
 
@@ -128,11 +145,8 @@ test(
       await page
         .getByLabel("Subir foto")
         .setInputFiles([photo("roja.png", RED), photo("azul.png", BLUE)]);
-      const photos = page
-        .getByRole("list", { name: "Fotos" })
-        .getByRole("listitem");
-      await expect(photos).toHaveCount(2);
-      await photos
+      await expect(photos(page)).toHaveCount(2);
+      await photos(page)
         .nth(1)
         .getByRole("button", { name: /^Mover antes/ })
         .click();
