@@ -6,6 +6,11 @@ import { ProductForm } from "../components/product-form";
 import { requireAdmin } from "../lib/auth.server";
 import { listCategories } from "../lib/categories.server";
 import { checkProduct } from "../lib/product-check.server";
+import {
+  listPhotos,
+  readPhotoChanges,
+  saveWithPhotos,
+} from "../lib/product-photos.server";
 import { readProductInput, toProductInput } from "../lib/product-input";
 import {
   type EditableProduct,
@@ -17,6 +22,9 @@ import {
   reject,
   submitKeepingDraft,
 } from "../lib/product-submit";
+
+const LAST_PHOTO =
+  "Este producto se ve en la tienda: deja al menos una foto, u ocúltalo primero.";
 
 export function meta() {
   return [
@@ -42,7 +50,7 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
   return {
     email,
     categories: await listCategories(context.env.DB),
-    photo: product.photo,
+    photos: await listPhotos(context.env.DB, product),
     version: product.version,
     saved: toProductInput(product),
     draft: null,
@@ -59,17 +67,30 @@ clientLoader.hydrate = true as const;
 
 export async function action({ request, params, context }: Route.ActionArgs) {
   await requireAdmin(context.env, request);
-  const db = context.env.DB;
-  const { id } = await requireProduct(db, params.id);
+  const { DB: db, FOTOS: bucket } = context.env;
+  const { id, isVisible } = await requireProduct(db, params.id);
   const form = await request.formData();
   const input = readProductInput(form);
   const checked = await checkProduct(db, input);
   if (!checked.ok) {
     return reject(400, { kind: "invalid", errors: checked.errors, input });
   }
+  const changes = await readPhotoChanges(form);
+  const isLastRemoved = changes.ok && changes.entries?.length === 0;
+  const photosError = changes.ok ? LAST_PHOTO : changes.error;
+  if (!changes.ok || (isLastRemoved && isVisible)) {
+    const errors = { photos: photosError };
+    return reject(400, { kind: "invalid", errors, input });
+  }
   // «Reemplazar» manda la versión que ya se le avisó, no la que leyó al abrir.
   const version = Number(form.get("replaceVersion") ?? form.get("version"));
-  if (!(await updateProduct(db, { id, version }, checked.values))) {
+  const isSaved = await saveWithPhotos(
+    { db, bucket },
+    { current: await listPhotos(db, { id }), entries: changes.entries },
+    (photos) =>
+      updateProduct(db, { id, version }, { ...checked.values, photos }),
+  );
+  if (!isSaved) {
     const current = await requireProduct(db, params.id);
     return reject(409, { kind: "stale", version: current.version, input });
   }
@@ -100,7 +121,7 @@ export default function AdminProductEdit({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
-  const { email, categories, photo, version, saved, draft } = loaderData;
+  const { email, categories, photos, version, saved, draft } = loaderData;
   return (
     <AdminShell email={email}>
       <ProductForm
@@ -109,7 +130,7 @@ export default function AdminProductEdit({
         title="Editar producto"
         saveLabel="Guardar cambios"
         saved={saved}
-        photo={photo}
+        photos={photos}
         categories={categories}
         receipt={{ name: "version", value: String(version) }}
         draft={draft}

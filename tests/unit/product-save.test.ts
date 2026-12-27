@@ -43,7 +43,7 @@ describe("createProduct", () => {
       ...MUG,
       id,
       version: 1,
-      photo: null,
+      isVisible: false,
     });
     expect(await listAllProducts(db)).toMatchObject([
       { slug: "pocillo-de-prueba", visible: false },
