@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import type { Route } from "./+types/admin-products";
 import { AdminShell } from "../components/admin-shell";
 import { Price } from "../components/price";
@@ -40,6 +41,9 @@ function ProductRow({ product }: { product: Product }) {
         {AVAILABILITY_LABELS[product.availability]}
       </span>
       <span className="admin-visibility">{visibilityText(product)}</span>
+      <Link to={`/admin/productos/${product.id}`} className="admin-edit">
+        Editar <span className="visually-hidden">{product.name}</span>
+      </Link>
     </li>
   );
 }
@@ -48,8 +52,15 @@ export default function AdminProducts({ loaderData }: Route.ComponentProps) {
   const { email, products } = loaderData;
   return (
     <AdminShell email={email}>
-      <h1>Productos</h1>
-      <p className="admin-lead">Lo que hay en el catálogo de la tienda.</p>
+      <div className="admin-title">
+        <div>
+          <h1>Productos</h1>
+          <p className="admin-lead">Lo que hay en el catálogo de la tienda.</p>
+        </div>
+        <Link to="/admin/productos/nuevo" className="button button-primary">
+          <span aria-hidden="true">+&nbsp;</span>Nuevo producto
+        </Link>
+      </div>
       {products.length === 0 ? (
         <p className="empty">Todavía no hay productos.</p>
       ) : (
@@ -61,6 +72,7 @@ export default function AdminProducts({ loaderData }: Route.ComponentProps) {
             <span>Precio</span>
             <span>Existencia</span>
             <span>Visible</span>
+            <span />
           </div>
           <ul className="admin-list">
             {products.map((product) => (

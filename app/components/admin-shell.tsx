@@ -1,6 +1,6 @@
 import "../styles/admin.css";
 import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
-import { Form, Link, NavLink } from "react-router";
+import { Form, Link, NavLink, useLocation } from "react-router";
 import { Logo } from "./logo";
 
 interface AdminShellProps {
@@ -11,6 +11,10 @@ interface AdminShellProps {
 /** El marco de cada pantalla del panel. En celular, el menú se despliega. */
 export function AdminShell({ email, children }: AdminShellProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const { pathname } = useLocation();
+  // Crear y editar un producto también es estar en Productos.
+  const isInProducts =
+    pathname === "/admin" || pathname.startsWith("/admin/productos/");
   const toggle = useRef<HTMLButtonElement>(null);
   const close = () => setIsOpen(false);
 
@@ -42,9 +46,13 @@ export function AdminShell({ email, children }: AdminShellProps) {
           className={isOpen ? "admin-menu is-open" : "admin-menu"}
         >
           <nav aria-label="Administración">
-            <NavLink to="/admin" end onClick={close}>
+            <Link
+              to="/admin"
+              aria-current={isInProducts ? "page" : undefined}
+              onClick={close}
+            >
               Productos
-            </NavLink>
+            </Link>
             <Link to="/tienda" className="admin-store-link">
               Ver la tienda<span aria-hidden="true">&nbsp;↗</span>
             </Link>

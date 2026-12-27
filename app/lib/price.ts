@@ -9,10 +9,15 @@ export interface PriceView {
   previous: string | null;
 }
 
-export function formatCop(pesos: number): string {
+/** Los pesos con puntos de miles: 18.000. */
+export function formatThousands(pesos: number): string {
   // A mano y no con Intl: el espacio y el separador que pone Intl cambian
   // entre versiones de ICU, y el servidor y el navegador no usan la misma.
-  return `$${String(pesos).replace(/\B(?=(\d{3})+$)/g, ".")}`;
+  return String(pesos).replace(/\B(?=(\d{3})+$)/g, ".");
+}
+
+export function formatCop(pesos: number): string {
+  return `$${formatThousands(pesos)}`;
 }
 
 export function priceView({ price, discountPrice }: Pricing): PriceView {

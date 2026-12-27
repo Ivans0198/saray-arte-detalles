@@ -3,6 +3,8 @@ import { defineConfig, devices } from "@playwright/test";
 const PORT = 3520;
 const APP_URL = process.env.APP_URL ?? `http://localhost:${PORT}`;
 
+const CHANGES_DATA = /@cambia/;
+
 export default defineConfig({
   testDir: "./tests",
   testMatch: "*.spec.ts",
@@ -15,6 +17,15 @@ export default defineConfig({
   // El Stop gate no compara las capturas propias: cada historia con UI las
   // cambia, y las revisa una persona en el job visual del PR.
   ignoreSnapshots: !!process.env.FABRICA_IGNORE_SNAPSHOTS,
+  // Los tests que cambian el catálogo corren al final, aunque otro falle: así
+  // no mueven las listas que los demás capturan. Sin nombre de proyecto en la
+  // ruta, cada captura conserva su nombre.
+  projects: [
+    { name: "mira", grepInvert: CHANGES_DATA, teardown: "cambia" },
+    { name: "cambia", grep: CHANGES_DATA },
+  ],
+  snapshotPathTemplate:
+    "{testDir}/{testFilePath}-snapshots/{arg}-{platform}{ext}",
   use: { ...devices["Desktop Chrome"], baseURL: APP_URL },
   // Con APP_URL se prueba un sitio ya publicado: no hay servidor que levantar.
   webServer: process.env.APP_URL

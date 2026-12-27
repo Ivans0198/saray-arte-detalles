@@ -1,5 +1,5 @@
 import type { Route } from "./+types/store";
-import { Price } from "../components/price";
+import { ProductCard } from "../components/product-card";
 import { listStoreProducts } from "../lib/products.server";
 
 export function meta() {
@@ -25,17 +25,8 @@ export default function Store({ loaderData }: Route.ComponentProps) {
       ) : (
         <ul className="product-grid">
           {products.map((product) => (
-            <li key={product.id} className="product-card">
-              {product.badge && <span className="badge">{product.badge}</span>}
-              <img src={product.photo} alt={product.name} loading="lazy" />
-              <p className="product-meta">
-                {product.category} · {product.place}
-              </p>
-              <h2>{product.name}</h2>
-              <Price
-                price={product.price}
-                discountPrice={product.discountPrice}
-              />
+            <li key={product.id}>
+              <ProductCard product={product} />
             </li>
           ))}
         </ul>

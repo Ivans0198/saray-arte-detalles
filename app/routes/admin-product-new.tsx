@@ -1,0 +1,83 @@
+import { redirect } from "react-router";
+import type { Route } from "./+types/admin-product-new";
+import { AdminShell } from "../components/admin-shell";
+import { ProductForm } from "../components/product-form";
+import { requireAdmin } from "../lib/auth.server";
+import { listCategories } from "../lib/categories.server";
+import { checkProduct } from "../lib/product-check.server";
+import { EMPTY_PRODUCT_INPUT, readProductInput } from "../lib/product-input";
+import { createProduct } from "../lib/product-save.server";
+import {
+  loadWithDraft,
+  reject,
+  submitKeepingDraft,
+} from "../lib/product-submit";
+
+export function meta() {
+  return [
+    { title: "Nuevo producto · Panel de Saray" },
+    { name: "robots", content: "noindex" },
+  ];
+}
+
+export async function loader({ request, context }: Route.LoaderArgs) {
+  const { email } = await requireAdmin(context.env, request);
+  return {
+    email,
+    categories: await listCategories(context.env.DB),
+    submissionId: crypto.randomUUID(),
+    draft: null,
+  };
+}
+
+export async function clientLoader({
+  request,
+  serverLoader,
+}: Route.ClientLoaderArgs) {
+  return loadWithDraft(request, () => serverLoader());
+}
+clientLoader.hydrate = true as const;
+
+export async function action({ request, context }: Route.ActionArgs) {
+  await requireAdmin(context.env, request);
+  const form = await request.formData();
+  const input = readProductInput(form);
+  const checked = await checkProduct(context.env.DB, input);
+  if (!checked.ok) {
+    return reject(400, { kind: "invalid", errors: checked.errors, input });
+  }
+  const submissionId = String(form.get("submissionId") || crypto.randomUUID());
+  await createProduct(context.env.DB, checked.values, submissionId);
+  throw redirect("/admin");
+}
+
+export async function clientAction({
+  request,
+  serverAction,
+}: Route.ClientActionArgs) {
+  return submitKeepingDraft(request, () => serverAction());
+}
+
+export default function AdminProductNew({
+  loaderData,
+  actionData,
+}: Route.ComponentProps) {
+  const { email, categories, submissionId, draft } = loaderData;
+  return (
+    <AdminShell email={email}>
+      <ProductForm
+        // El borrador llega cuando la página ya se pintó: los campos se rehacen.
+        key={draft ? "borrador" : "vacío"}
+        title="Nuevo producto"
+        lead="Se guarda oculto: todavía no sale en la tienda."
+        saveLabel="Guardar"
+        saved={EMPTY_PRODUCT_INPUT}
+        photo={null}
+        categories={categories}
+        receipt={{ name: "submissionId", value: submissionId }}
+        draft={draft}
+        problem={actionData}
+      />
+    </AdminShell>
+  );
+}

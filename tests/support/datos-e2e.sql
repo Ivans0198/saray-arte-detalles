@@ -6,3 +6,11 @@ INSERT INTO products (slug, name, place, category_id, availability, price, visib
 -- preparar-local.mjs guarda prueba.jpg en el almacén de fotos.
 INSERT INTO product_photos (product_id, path, position)
 SELECT id, '/media/prueba.jpg', 0 FROM products WHERE slug = 'prueba-oculto';
+
+-- Visibles en la tienda: uno agotado, con descuento y nombre largo, y otro por encargo.
+INSERT INTO products (slug, name, place, category_id, availability, badge, price, discount_price, visible) VALUES
+  ('prueba-agotado', 'Producto de prueba agotado, con un nombre que ocupa varias líneas en la tarjeta', 'Medellín', 2, 'sold_out', 'Nuevo', 1250000, 990000, 1),
+  ('prueba-por-encargo', 'Producto de prueba por encargo', 'Guatapé', 4, 'made_to_order', NULL, 60000, NULL, 1);
+
+INSERT INTO product_photos (product_id, path, position)
+SELECT id, '/media/prueba.jpg', 0 FROM products WHERE slug IN ('prueba-agotado', 'prueba-por-encargo');

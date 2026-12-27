@@ -240,6 +240,10 @@ svg {
   list-style: none;
 }
 
+.product-grid > li {
+  display: grid;
+}
+
 .product-card {
   position: relative;
   display: flex;
@@ -257,6 +261,30 @@ svg {
   border-radius: var(--radius-photo);
   background: var(--sand);
   object-fit: cover;
+}
+
+.product-no-photo {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: var(--radius-photo);
+  background: var(--sand);
+  color: var(--text-soft);
+}
+
+.product-availability {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--sand);
+  color: var(--brown);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.product-availability.is-sold_out {
+  background: var(--brown);
+  color: var(--cream);
 }
 
 .product-card h2 {
@@ -330,6 +358,11 @@ svg {
   min-height: 100vh;
   padding: 24px 16px;
   background: var(--admin);
+}
+
+.login > h1,
+.login > p {
+  text-align: center;
 }
 
 .login-logo {

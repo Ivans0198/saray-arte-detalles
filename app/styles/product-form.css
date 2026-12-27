@@ -1,0 +1,173 @@
+.product-form {
+  display: grid;
+  gap: 24px;
+}
+
+.product-form-heading > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.product-form-notices:empty {
+  display: none;
+}
+
+.product-form-notices .notice {
+  margin-top: 0;
+}
+
+.product-form-notices .form-error {
+  max-width: 720px;
+  background: var(--surface);
+}
+
+.form-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 12px;
+}
+
+.form-error-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.product-form-columns {
+  display: grid;
+  align-items: start;
+  gap: 24px;
+}
+
+.form-card {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 24px 16px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.form-card h2 {
+  color: var(--text);
+  font: 700 18px/1.5 var(--font-body);
+}
+
+.form-pair {
+  display: grid;
+  gap: 16px;
+}
+
+.form-field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.form-field label {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-input);
+  background: #fff;
+  color: var(--text);
+  font: 16px/1.5 var(--font-body);
+  /* La barra de guardar no tapa el campo al que llega el foco. */
+  scroll-margin-block: 24px 120px;
+}
+
+.form-field textarea {
+  padding-block: 12px;
+  resize: vertical;
+}
+
+.form-field [aria-invalid="true"] {
+  border-color: var(--red);
+}
+
+.field-hint {
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+/* En celular y tablet, guardar queda siempre a la mano. */
+.product-form-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 12px;
+  margin-inline: -16px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--admin);
+}
+
+.product-form-actions .button {
+  flex: 1;
+  min-height: 48px;
+  padding-inline: 16px;
+}
+
+.preview-card {
+  max-width: 260px;
+  margin: 24px auto 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+
+@media (min-width: 700px) {
+  .form-card {
+    padding: 24px;
+  }
+
+  .form-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .product-form-actions {
+    margin-inline: -24px;
+    padding-inline: 24px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .product-form {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .product-form-notices,
+  .product-form-columns {
+    grid-column: 1 / -1;
+  }
+
+  .product-form-columns {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+  }
+
+  .product-form-actions {
+    position: static;
+    grid-area: 1 / 2;
+    align-self: end;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .product-form-actions .button {
+    flex: none;
+    padding-inline: 24px;
+  }
+}

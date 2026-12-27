@@ -100,6 +100,7 @@
 }
 
 .admin-account a {
+  justify-self: stretch;
   margin-inline: -12px;
   font-size: 16px;
 }
@@ -141,6 +142,18 @@
   color: var(--text-soft);
 }
 
+.admin-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.admin-title .button {
+  min-height: 48px;
+}
+
 .admin-table {
   margin-top: 24px;
 }
@@ -174,9 +187,20 @@
 }
 
 .admin-name,
-.admin-category,
-.admin-visibility {
+.admin-category {
   grid-column: 2 / -1;
+}
+
+.admin-visibility {
+  grid-column: 2;
+}
+
+.admin-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  font-weight: 700;
 }
 
 .admin-list img,
@@ -277,7 +301,10 @@
   .admin-main h1 {
     font-size: 36px;
   }
+}
 
+/* Antes no caben las columnas junto al menú. */
+@media (min-width: 1280px) {
   .admin-table {
     overflow: hidden;
     border-radius: 16px;
@@ -288,8 +315,8 @@
   .admin-list li {
     display: grid;
     grid-template-columns:
-      48px minmax(0, 3fr) minmax(0, 1.5fr) 160px
-      120px 130px;
+      48px minmax(0, 2fr) minmax(0, 1fr) 130px
+      110px 120px 52px;
     gap: 16px;
     padding: 12px 16px;
   }

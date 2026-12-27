@@ -16,10 +16,16 @@ export function meta() {
   ];
 }
 
+type LoginProblem = "limited" | "mismatch";
+
+function reject(status: number, problem: LoginProblem) {
+  return data({ problem }, { status });
+}
+
 export async function action({ request, context }: Route.ActionArgs) {
   // Antes de revisar la clave: eso es lo caro, y lo que se quiere frenar.
   if (await hasTooManyAttempts(context.env, request)) {
-    return data({ problem: "limited" }, { status: 429 });
+    return reject(429, "limited");
   }
 
   const form = await request.formData();
@@ -29,7 +35,7 @@ export async function action({ request, context }: Route.ActionArgs) {
     String(form.get("password") ?? ""),
   );
   if (!admin) {
-    return data({ problem: "mismatch" }, { status: 401 });
+    return reject(401, "mismatch");
   }
   const returnPath = new URL(request.url).searchParams.get("volver");
   return startSession(context.env, admin, safeReturnPath(returnPath));
