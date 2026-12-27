@@ -166,10 +166,10 @@ export function DeleteCategory({
             : `los ${productCount} productos que tiene.`}
         </p>
         <ModalActions>
+          <button className="button button-outline">Cerrar</button>
           <Link to={`/admin?categoria=${id}`} className="button button-primary">
             Ver sus productos
           </Link>
-          <button className="button button-outline">Cerrar</button>
         </ModalActions>
       </Modal>
     );

@@ -32,6 +32,33 @@ async function add(page: Page, name: string): Promise<void> {
   await expect(page.getByText(`Se agregó «${name}»`)).toBeVisible();
 }
 
+/** Envía la acción sobre otra categoría, como si esta cambiara en otro lado. */
+async function sendAs(page: Page, id: string): Promise<void> {
+  await page.route("**/admin/categorias.data*", async (route) => {
+    const sent = route.request().postData();
+    if (sent === null) return route.continue();
+    const form = new URLSearchParams(sent);
+    form.set("id", id);
+    return route.continue({ postData: form.toString() });
+  });
+}
+
+/** Entrega la página sin categorías: la base de los tests siempre tiene. */
+async function serveNoCategories(page: Page): Promise<void> {
+  await page.route("**/admin/categorias.data*", async (route) => {
+    const response = await route.fetch();
+    // Una lista plana donde cada clave y cada valor es la posición de otro.
+    const values = JSON.parse(await response.text()) as unknown[];
+    const key = `_${values.indexOf("categories")}`;
+    const owner = values.find(
+      (value): value is Record<string, number> =>
+        typeof value === "object" && value !== null && key in value,
+    );
+    values[owner?.[key] ?? -1] = [];
+    await route.fulfill({ response, body: `${JSON.stringify(values)}\n` });
+  });
+}
+
 test("categories need a session", async ({ page, request }) => {
   await page.goto("/admin/categorias");
   await expect(page).toHaveURL("/admin/ingresar?volver=%2Fadmin%2Fcategorias");
@@ -87,6 +114,10 @@ test(
       page.getByRole("button", { name: "Renombrar Llaveros y colgantes" }),
     ).toBeFocused();
     await expect(row(page, "Llaveros y colgantes")).toContainText("1 producto");
+
+    // La respuesta siguiente no vuelve a abrir el formulario.
+    await add(page, "Otra después de renombrar");
+    await expect(page.getByLabel("Nombre nuevo")).toHaveCount(0);
 
     await press(page, "Eliminar Llaveros y colgantes");
     await expect(page.getByRole("dialog")).toContainText(
@@ -235,6 +266,40 @@ for (const { name, width, height } of VIEWPORTS) {
       await press(page, "Guardar");
       await expect(page.getByText("Ahora se llama «Platos»")).toBeVisible();
       await expectGoodScreen(page, "categorias-guardada");
+    });
+
+    test("none", async ({ page }) => {
+      await signIn(page);
+      await page.goto("/admin/cuenta");
+      await waitForHydration(page);
+      await serveNoCategories(page);
+      const menu = page.getByRole("button", { name: "Menú" });
+      if (await menu.isVisible()) await menu.click();
+      await page.getByRole("link", { name: "Categorías" }).click();
+      await expect(page.getByText("Todavía no hay categorías")).toBeVisible();
+      await expectGoodScreen(page, "categorias-vacia");
+    });
+
+    test("one that got products on another device", async ({ page }) => {
+      await openCategories(page);
+      await sendAs(page, "1");
+      await press(page, `Eliminar ${EMPTY}`);
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "Eliminar" })
+        .click();
+      await expect(page.getByRole("alert")).toContainText(
+        "No se eliminó: tiene 5 productos",
+      );
+      await expectGoodScreen(page, "categorias-no-eliminada");
+    });
+
+    test("one deleted on another device", async ({ page }) => {
+      await openCategories(page);
+      await sendAs(page, "9999");
+      await press(page, "Bajar Imanes");
+      await expect(page.getByRole("alert")).toContainText("ya no existe");
+      await expectGoodScreen(page, "categorias-ya-no-existe");
     });
 
     test("without connection", async ({ page, context }) => {

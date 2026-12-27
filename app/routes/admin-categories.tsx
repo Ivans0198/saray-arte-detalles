@@ -102,7 +102,8 @@ async function remove(db: D1Database, id: number) {
   if (productCount === 0) {
     return answer(200, { kind: "deleted", text: "Se eliminó la categoría." });
   }
-  const text = `No se eliminó: tiene ${countText(productCount)}. Muévelos antes a otra categoría.`;
+  const move = productCount === 1 ? "Muévelo" : "Muévelos";
+  const text = `No se eliminó: tiene ${countText(productCount)}. ${move} antes a otra categoría.`;
   return answer(409, { kind: "problem", text });
 }
 
@@ -163,7 +164,7 @@ function Notice({
 }) {
   if (result?.kind === "problem" && !isSaving) {
     return (
-      <p role="alert" className="form-error category-problem">
+      <p role="alert" className="form-error category-notice">
         {result.text}
       </p>
     );
@@ -172,7 +173,10 @@ function Notice({
   const text = result && isDone ? result.text : "";
   const isQuiet = text === "" || result?.kind === "moved";
   return (
-    <p role="status" className={isQuiet ? "visually-hidden" : "notice"}>
+    <p
+      role="status"
+      className={isQuiet ? "visually-hidden" : "notice category-notice"}
+    >
       {text}
     </p>
   );
@@ -184,12 +188,16 @@ function useRenaming(result: CategoryResult | undefined) {
     id: number;
     after: CategoryResult | undefined;
   } | null>(null);
+  // Guardado, se cierra ya: si no, la respuesta siguiente lo abriría otra vez.
+  if (opened && opened.after !== result && result?.kind === "renamed") {
+    setOpened(null);
+  }
   function renameOf(id: number) {
     if (opened?.id !== id) return null;
     if (opened.after === result) return {};
     if (result?.kind === "invalid" && result.id === id) return result;
     // Con cualquier otra respuesta sigue abierta: lo escrito no se pierde.
-    return result?.kind === "renamed" ? null : {};
+    return {};
   }
   return {
     renameOf,
@@ -270,20 +278,27 @@ export default function AdminCategories({
         onSubmitCapture={beforeSubmit}
       >
         <NewCategory result={actionData} />
-        <ul className="category-list" aria-label="Categorías">
-          {categories.map((category, place) => (
-            <CategoryRow
-              key={category.id}
-              category={category}
-              place={place}
-              isLast={place === categories.length - 1}
-              rename={renameOf(category.id)}
-              onRename={() => open(category.id)}
-              onCancelRename={() => cancelRename(category.id)}
-              onDelete={() => setDeleting(category)}
-            />
-          ))}
-        </ul>
+        {categories.length === 0 ? (
+          <p className="empty">
+            Todavía no hay categorías. Agrega la primera para poder crear
+            productos.
+          </p>
+        ) : (
+          <ul className="category-list" aria-label="Categorías">
+            {categories.map((category, place) => (
+              <CategoryRow
+                key={category.id}
+                category={category}
+                place={place}
+                isLast={place === categories.length - 1}
+                rename={renameOf(category.id)}
+                onRename={() => open(category.id)}
+                onCancelRename={() => cancelRename(category.id)}
+                onDelete={() => setDeleting(category)}
+              />
+            ))}
+          </ul>
+        )}
       </fieldset>
       {deleting && (
         <DeleteCategory
