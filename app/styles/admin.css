@@ -246,18 +246,46 @@
     padding: 40px 48px;
   }
 
-  .admin-list {
-    gap: 0;
+  .admin-main h1 {
+    font-size: 36px;
+  }
+
+  .admin-table {
     overflow: hidden;
     border-radius: 16px;
+    background: var(--surface);
+  }
+
+  .admin-heading,
+  .admin-list li {
+    display: grid;
+    grid-template-columns:
+      48px minmax(0, 3fr) minmax(0, 1.5fr) 160px
+      120px 130px;
+    gap: 16px;
+    padding: 12px 16px;
+  }
+
+  .admin-heading {
+    border-bottom: 1px solid #efe6da;
+    color: var(--text-soft);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .admin-heading > :first-child {
+    grid-column: span 2;
+  }
+
+  .admin-heading > :nth-child(3) {
+    text-align: right;
+  }
+
+  .admin-list {
+    gap: 0;
   }
 
   .admin-list li {
-    grid-template-columns:
-      48px minmax(0, 3fr) minmax(0, 1.4fr)
-      150px 110px 130px;
-    gap: 16px;
-    padding: 14px 16px;
     border-radius: 0;
   }
 
