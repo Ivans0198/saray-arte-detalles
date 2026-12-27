@@ -80,3 +80,26 @@ for (const path of [
     }
   });
 }
+
+test("too many wrong passwords from one address are cut off", async ({
+  request,
+}) => {
+  const attempt = (ip: string) =>
+    request.post(`${URL_BASE}/admin/ingresar`, {
+      headers: {
+        Host: HOST,
+        Origin: `https://${HOST}`,
+        "CF-Connecting-IP": ip,
+      },
+      form: { email: "admin@example.test", password: "clave equivocada" },
+      maxRedirects: 0,
+    });
+
+  const statuses = [];
+  for (let i = 0; i < 7; i++)
+    statuses.push((await attempt("203.0.113.7")).status());
+  expect(statuses[0]).toBe(401);
+  expect(statuses.at(-1)).toBe(429);
+  // Otra dirección no queda bloqueada por la primera.
+  expect((await attempt("203.0.113.8")).status()).toBe(401);
+});
