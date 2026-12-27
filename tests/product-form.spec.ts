@@ -31,7 +31,7 @@ async function openProduct(page: Page, name: string): Promise<void> {
 }
 
 async function fillRequired(page: Page, name: string): Promise<void> {
-  await page.getByLabel("Nombre").fill(name);
+  await page.getByRole("textbox", { name: "Nombre" }).fill(name);
   await page.getByLabel("Lugar").selectOption("Guatapé");
   await page.getByLabel("Precio (COP)").fill("18.000");
   await page.getByLabel("Categoría").selectOption("Platos");

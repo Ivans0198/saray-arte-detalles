@@ -14,3 +14,7 @@ INSERT INTO products (slug, name, place, category_id, availability, badge, price
 
 INSERT INTO product_photos (product_id, path, position)
 SELECT id, '/media/prueba.jpg', 0 FROM products WHERE slug IN ('prueba-agotado', 'prueba-por-encargo');
+
+-- No se puede mostrar en la tienda: le falta una foto.
+INSERT INTO products (slug, name, place, category_id, price, visible) VALUES
+  ('prueba-oculto-sin-foto', 'Producto de prueba oculto y sin foto', 'Medellín', 4, 15000, 0);

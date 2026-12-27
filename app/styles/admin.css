@@ -172,7 +172,7 @@
 
 .admin-list li {
   display: grid;
-  grid-template-columns: 48px repeat(2, minmax(0, 1fr));
+  grid-template-columns: 48px minmax(0, 1.3fr) minmax(0, 1fr);
   align-items: center;
   gap: 4px 12px;
   padding: 12px;
@@ -191,13 +191,10 @@
   grid-column: 2 / -1;
 }
 
-.admin-visibility {
-  grid-column: 2;
-}
-
 .admin-edit {
   display: inline-flex;
   align-items: center;
+  align-self: start;
   justify-self: start;
   min-height: 44px;
   font-weight: 700;
