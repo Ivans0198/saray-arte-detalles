@@ -25,7 +25,7 @@ export type PhotoChanges =
   /** `entries` nulo: el formulario no cambió las fotos. */
   { ok: true; entries: PhotoEntry[] | null } | { ok: false; error: string };
 
-interface PhotoStore {
+export interface PhotoStore {
   db: D1Database;
   bucket: R2Bucket;
 }
@@ -133,7 +133,7 @@ export function findMissingPhotos(
 }
 
 /** Borra de R2 las que ya no usa ningún producto. Las de la app no se tocan. */
-async function deleteUnused(
+export async function deleteUnused(
   { db, bucket }: PhotoStore,
   paths: string[],
 ): Promise<void> {

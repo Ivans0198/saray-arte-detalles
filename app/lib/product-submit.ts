@@ -38,14 +38,16 @@ async function textFields(request: Request): Promise<Draft> {
  * guardado para después de ingresar. Si no hay conexión o el servidor falla, el
  * formulario sigue ahí y lo dice.
  */
-export async function submitKeepingDraft(
+export async function submitKeepingDraft<T>(
   request: Request,
-  send: () => Promise<ProductProblem>,
-): Promise<ProductProblem | Rejection> {
+  send: () => Promise<T>,
+): Promise<T | ProductProblem | ReturnType<typeof data<T | ProductProblem>>> {
   const path = new URL(request.url).pathname;
   saveDraft(sessionStorage, path, await textFields(request));
   try {
-    const problem = await sendOrFail(send, { kind: "failed" });
+    const problem = await sendOrFail<T | ProductProblem>(send, {
+      kind: "failed",
+    });
     clearDraft(sessionStorage, path);
     return problem;
   } catch (thrown) {

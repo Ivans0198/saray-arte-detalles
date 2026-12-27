@@ -1,0 +1,25 @@
+.delete-product {
+  display: grid;
+  gap: 12px;
+}
+
+.delete-product [role="status"]:empty {
+  display: none;
+}
+
+.delete-button {
+  min-height: 48px;
+  border-color: var(--red);
+  background: transparent;
+  color: var(--red-dark);
+}
+
+.delete-button:hover,
+.delete-button:active {
+  background: var(--surface);
+}
+
+.delete-button[aria-disabled="true"] {
+  opacity: 0.8;
+  cursor: progress;
+}

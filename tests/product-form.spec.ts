@@ -4,6 +4,7 @@ import {
   expectAccessible,
   expectNoOverflow,
   expectScreen,
+  goOffline,
   randomIpHeader,
   signIn,
   waitForHydration,
@@ -241,7 +242,7 @@ test(
   async ({ page, context }) => {
     await openNew(page);
     await fillRequired(page, "Plato sin conexión");
-    await context.setOffline(true);
+    await goOffline(page);
     await save(page);
     await expect(page.getByRole("alert")).toContainText(
       "Puede que no se haya guardado",
@@ -485,10 +486,10 @@ for (const { name, width, height } of VIEWPORTS) {
       await expectGoodScreen(page, "producto-cambiado");
     });
 
-    test("without connection", async ({ page, context }) => {
+    test("without connection", async ({ page }) => {
       await openNew(page);
       await fillRequired(page, "Plato nuevo");
-      await context.setOffline(true);
+      await goOffline(page);
       await save(page);
       await expect(page.getByRole("alert")).toBeVisible();
       await expectGoodScreen(page, "producto-sin-conexion");

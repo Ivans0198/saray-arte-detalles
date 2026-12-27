@@ -2,8 +2,10 @@ import { type Page, expect, test } from "@playwright/test";
 import {
   VIEWPORTS,
   expectAccessible,
+  expectDialogScreen,
   expectNoOverflow,
   expectScreen,
+  goOffline,
   signIn,
   waitForHydration,
 } from "./support/panel";
@@ -192,17 +194,16 @@ for (const { name, width, height } of VIEWPORTS) {
   test.describe(`categories @ ${name}`, () => {
     test.use({ viewport: { width, height } });
 
-    async function expectGoodScreen(
-      page: Page,
-      screen: string,
-      options?: { fullPage: boolean },
-    ) {
+    async function expectGoodScreen(page: Page, screen: string) {
       await expectNoOverflow(page);
       await expectAccessible(page);
-      await expectScreen(page, `${screen}-${name}`, options);
+      await expectScreen(page, `${screen}-${name}`);
     }
-    const expectGoodView = (page: Page, screen: string) =>
-      expectGoodScreen(page, screen, { fullPage: false });
+    async function expectGoodDialog(page: Page, screen: string) {
+      await expectNoOverflow(page);
+      await expectAccessible(page);
+      await expectDialogScreen(page, `${screen}-${name}`);
+    }
 
     test("list", async ({ page }) => {
       await openCategories(page);
@@ -232,14 +233,14 @@ for (const { name, width, height } of VIEWPORTS) {
       await openCategories(page);
       await press(page, `Eliminar ${EMPTY}`);
       await expect(page.getByRole("dialog")).toBeVisible();
-      await expectGoodView(page, "categorias-eliminar");
+      await expectGoodDialog(page, "categorias-eliminar");
     });
 
     test("one with products", async ({ page }) => {
       await openCategories(page);
       await press(page, "Eliminar Tazas y pocillos");
       await expect(page.getByRole("dialog")).toContainText("los 5 productos");
-      await expectGoodView(page, "categorias-con-productos");
+      await expectGoodDialog(page, "categorias-con-productos");
     });
 
     test("saving, a second press does nothing", async ({ page }) => {
@@ -302,10 +303,10 @@ for (const { name, width, height } of VIEWPORTS) {
       await expectGoodScreen(page, "categorias-ya-no-existe");
     });
 
-    test("without connection", async ({ page, context }) => {
+    test("without connection", async ({ page }) => {
       await openCategories(page);
       await newName(page).fill("Llaveros");
-      await context.setOffline(true);
+      await goOffline(page);
       await press(page, "Agregar");
       await expect(page.getByRole("alert")).toContainText(
         "Puede que no se haya guardado",

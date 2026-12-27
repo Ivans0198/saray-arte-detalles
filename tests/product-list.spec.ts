@@ -4,6 +4,7 @@ import {
   expectAccessible,
   expectNoOverflow,
   expectScreen,
+  goOffline,
   signIn,
   waitForHydration,
 } from "./support/panel";
@@ -35,9 +36,9 @@ test("searching ignores accents and capitals", async ({ page }) => {
   await expect(page.getByLabel("Buscar producto")).toBeFocused();
 });
 
-test("searching works without connection", async ({ page, context }) => {
+test("searching works without connection", async ({ page }) => {
   await openList(page);
-  await context.setOffline(true);
+  await goOffline(page);
   await page.getByLabel("Buscar producto").fill("chiva");
   await expect
     .poll(() => names(page))
@@ -196,9 +197,9 @@ for (const { name, width, height } of VIEWPORTS) {
       expect(sent).toBe(1);
     });
 
-    test("without connection", async ({ page, context }) => {
+    test("without connection", async ({ page }) => {
       await openList(page, "?q=chiva");
-      await context.setOffline(true);
+      await goOffline(page);
       await page.getByRole("checkbox").click();
       await expect(page.getByRole("alert")).toContainText(
         "Puede que no haya cambiado",
