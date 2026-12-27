@@ -12,12 +12,14 @@ export function newPasswordErrors(
   password: string,
   repeated: string,
 ): NewPasswordErrors {
-  if (password.length < MIN_PASSWORD_LENGTH) {
-    return { password: `Usa ${MIN_PASSWORD_LENGTH} caracteres o más.` };
-  }
-  return password === repeated
-    ? {}
-    : { repeated: "Las dos contraseñas no coinciden." };
+  return {
+    ...(password.length < MIN_PASSWORD_LENGTH && {
+      password: `Usa ${MIN_PASSWORD_LENGTH} caracteres o más.`,
+    }),
+    ...(password !== repeated && {
+      repeated: "Las dos contraseñas no coinciden.",
+    }),
+  };
 }
 
 const USABLE_LINK = "token_hash = ? AND used_at IS NULL AND expires_at > ?";
@@ -71,11 +73,15 @@ export async function changePassword(
   { current, next }: { current: string; next: string },
 ): Promise<Admin | null> {
   if (!(await findAdminByLogin(db, admin.email, current))) return null;
-  // La versión evita pisar un cambio hecho a la vez en otro dispositivo.
-  return db
-    .prepare(
-      `${SET_PASSWORD} WHERE id = ? AND session_version = ? ${RETURN_ADMIN}`,
-    )
-    .bind(await hashPassword(next), admin.id, admin.sessionVersion)
-    .first<Admin>();
+  const [updated] = await db.batch<Admin>([
+    // La versión evita pisar un cambio hecho a la vez en otro dispositivo.
+    db
+      .prepare(
+        `${SET_PASSWORD} WHERE id = ? AND session_version = ? ${RETURN_ADMIN}`,
+      )
+      .bind(await hashPassword(next), admin.id, admin.sessionVersion),
+    // Un enlace pendiente dejaría entrar a quien lo tenga.
+    db.prepare("DELETE FROM admin_links WHERE admin_id = ?").bind(admin.id),
+  ]);
+  return updated?.results[0] ?? null;
 }

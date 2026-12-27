@@ -17,6 +17,7 @@ const LINKS = {
   recover: linkFor("b"),
   view: linkFor("c"),
   expired: linkFor("d"),
+  withoutJs: linkFor("e"),
 };
 const E2E_PASSWORD = "clave-solo-de-e2e";
 const NEW_PASSWORD = "una clave nueva de e2e";
@@ -35,6 +36,19 @@ async function choosePassword(
 ) {
   await page.getByLabel("Contraseña nueva", { exact: true }).fill(password);
   await page.getByLabel("Repite la contraseña").fill(repeated);
+}
+
+/** Gasta los intentos de una IP y devuelve su encabezado, para seguir con ella. */
+async function useUpAttempts(page: Page, path: string) {
+  const headers = randomIpHeader();
+  for (let attempt = 1; attempt <= LOGIN_ATTEMPTS; attempt += 1) {
+    const response = await page.request.post(path, {
+      form: { password: "corta", repeated: "corta" },
+      headers,
+    });
+    expect(response.status()).toBe(400);
+  }
+  return headers;
 }
 
 async function openAccount(browser: Browser, email: string) {
@@ -59,6 +73,20 @@ test("a new admin activates the account, and the link works only once", async ({
   await expect(
     page.getByRole("heading", { name: "Este enlace ya no sirve" }),
   ).toBeVisible();
+});
+
+test.describe("before the page finishes loading", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the activation form already works", async ({ page }) => {
+    await page.setExtraHTTPHeaders(randomIpHeader());
+    await page.goto(LINKS.withoutJs);
+    await choosePassword(page, NEW_PASSWORD);
+    await page.getByRole("button", { name: "Guardar y entrar" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Productos" }),
+    ).toBeVisible();
+  });
 });
 
 test("recovering an account closes the sessions that were open", async ({
@@ -90,6 +118,26 @@ test("changing the password keeps this session and closes the others", async ({
   await expect(page.getByRole("heading", { name: "Productos" })).toBeVisible();
   await other.goto("/admin");
   await expect(other).toHaveURL(/\/admin\/ingresar/);
+});
+
+test("leaving the account page does not say it is saving", async ({
+  browser,
+}) => {
+  const page = await openAccount(browser, "admin@example.test");
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(/\/admin\.data/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.getByRole("link", { name: "Productos" }).click();
+  await expect(
+    page.getByRole("button", { name: "Cambiar contraseña" }),
+  ).toBeEnabled();
+  release();
+  await expect(page.getByRole("heading", { name: "Productos" })).toBeVisible();
 });
 
 test("the account page needs a session", async ({ page }) => {
@@ -145,15 +193,7 @@ for (const { name, width, height } of VIEWPORTS) {
     });
 
     test("too many attempts with a link are stopped", async ({ page }) => {
-      const headers = randomIpHeader();
-      for (let attempt = 1; attempt <= LOGIN_ATTEMPTS; attempt += 1) {
-        const response = await page.request.post(LINKS.view, {
-          form: { password: "corta", repeated: "corta" },
-          headers,
-        });
-        expect(response.status()).toBe(400);
-      }
-
+      const headers = await useUpAttempts(page, LINKS.view);
       await page.setExtraHTTPHeaders(headers);
       await page.goto(LINKS.view);
       await waitForHydration(page);
@@ -163,6 +203,23 @@ for (const { name, width, height } of VIEWPORTS) {
         "Demasiados intentos",
       );
       await expectGoodScreen(page, "activar-limite");
+    });
+
+    test("too many attempts to change the password are stopped", async ({
+      page,
+    }) => {
+      await signIn(page);
+      const headers = await useUpAttempts(page, "/admin/cuenta");
+      await page.setExtraHTTPHeaders(headers);
+      await page.goto("/admin/cuenta");
+      await waitForHydration(page);
+      await page.getByLabel("Contraseña actual").fill(E2E_PASSWORD);
+      await choosePassword(page, NEW_PASSWORD);
+      await page.getByRole("button", { name: "Cambiar contraseña" }).click();
+      await expect(page.getByRole("alert")).toContainText(
+        "Demasiados intentos",
+      );
+      await expectGoodScreen(page, "cuenta-limite");
     });
 
     test("an expired link says to ask for another", async ({ page }) => {

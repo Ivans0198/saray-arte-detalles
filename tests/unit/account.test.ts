@@ -149,6 +149,13 @@ describe("newPasswordErrors", () => {
       repeated: "Las dos contraseñas no coinciden.",
     });
   });
+
+  it("reports both problems at once", () => {
+    expect(Object.keys(newPasswordErrors("corta", "otra"))).toEqual([
+      "password",
+      "repeated",
+    ]);
+  });
 });
 
 describe("changePassword", () => {
@@ -172,6 +179,13 @@ describe("changePassword", () => {
     expect(await findAdminByLogin(db, EMAIL, PASSWORD)).toBeNull();
     expect(await findSessionAdmin(db, before)).toBeNull();
     expect(after && (await findSessionAdmin(db, after))).toEqual(after);
+  });
+
+  it("cancels a link that was still waiting to be used", async () => {
+    const admin = await activeAdmin();
+    const token = await createLink();
+    await changePassword(db, admin, { current: PASSWORD, next: NEW_PASSWORD });
+    expect(await findActivation(db, token, NOW)).toBeNull();
   });
 
   it("changes nothing when the current password is wrong", async () => {

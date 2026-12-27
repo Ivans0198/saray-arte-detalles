@@ -1,8 +1,9 @@
-import { Form, data, useNavigation } from "react-router";
+import { useEffect } from "react";
+import { Form, data } from "react-router";
 import type { Route } from "./+types/admin-account";
 import { AdminShell } from "../components/admin-shell";
 import { PasswordField } from "../components/password-field";
-import { TOO_MANY_ATTEMPTS } from "../lib/account-messages";
+import { TooManyAttempts } from "../components/too-many-attempts";
 import {
   type NewPasswordErrors,
   changePassword,
@@ -13,7 +14,9 @@ import {
   requireAdmin,
   sessionCookie,
 } from "../lib/auth.server";
+import { MIN_PASSWORD_LENGTH } from "../lib/password.js";
 import { useFocusFirstError } from "../lib/use-focus-first-error";
+import { useIsSaving } from "../lib/use-is-saving";
 
 export function meta() {
   return [
@@ -27,69 +30,69 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   return { email };
 }
 
-interface AccountResult {
-  isChanged?: boolean;
-  message?: string;
-  errors?: NewPasswordErrors & { current?: string };
-}
+type AccountResult =
+  | { kind: "changed" }
+  | { kind: "limited" }
+  | { kind: "invalid"; errors: NewPasswordErrors & { current?: string } };
 
-function problem(status: number, details: AccountResult) {
-  return data(details, { status });
+function respond(result: AccountResult, init: ResponseInit) {
+  return data(result, init);
 }
 
 export async function action({ request, context }: Route.ActionArgs) {
   const admin = await requireAdmin(context.env, request);
   if (await hasTooManyAttempts(context.env, request)) {
-    return problem(429, { message: TOO_MANY_ATTEMPTS });
+    return respond({ kind: "limited" }, { status: 429 });
   }
   const form = await request.formData();
   const next = String(form.get("password") ?? "");
   const errors = newPasswordErrors(next, String(form.get("repeated") ?? ""));
-  if (Object.keys(errors).length > 0) return problem(400, { errors });
+  if (Object.keys(errors).length > 0) {
+    return respond({ kind: "invalid", errors }, { status: 400 });
+  }
 
   const updated = await changePassword(context.env.DB, admin, {
     current: String(form.get("current") ?? ""),
     next,
   });
   if (!updated) {
-    return problem(400, {
-      errors: { current: "Esa no es tu contraseña actual." },
-    });
+    const wrong = { current: "Esa no es tu contraseña actual." };
+    return respond({ kind: "invalid", errors: wrong }, { status: 400 });
   }
   // El cambio cerró todas las sesiones: esta sigue con una cookie nueva.
-  const result: AccountResult = { isChanged: true };
-  return data(result, {
-    headers: { "Set-Cookie": await sessionCookie(context.env, updated) },
-  });
+  return respond(
+    { kind: "changed" },
+    { headers: { "Set-Cookie": await sessionCookie(context.env, updated) } },
+  );
 }
 
 function PasswordForm({ result }: { result: AccountResult | undefined }) {
-  const isBusy = useNavigation().state !== "idle";
+  const isBusy = useIsSaving();
   const form = useFocusFirstError(result);
+  useEffect(() => {
+    if (result?.kind === "changed") form.current?.reset();
+  }, [form, result]);
+  const errors = result?.kind === "invalid" ? result.errors : null;
   return (
     <Form method="post" className="account-form" ref={form}>
-      {result?.message && (
-        <p role="alert" className="form-error">
-          {result.message}
-        </p>
-      )}
+      {result?.kind === "limited" && <TooManyAttempts />}
       <PasswordField
         name="current"
         label="Contraseña actual"
         autoComplete="current-password"
-        error={result?.errors?.current}
+        error={errors?.current}
       />
       <PasswordField
         name="password"
         label="Contraseña nueva"
         autoComplete="new-password"
-        error={result?.errors?.password}
+        error={errors?.password}
       />
       <PasswordField
         name="repeated"
         label="Repite la contraseña"
         autoComplete="new-password"
-        error={result?.errors?.repeated}
+        error={errors?.repeated}
       />
       <button className="button button-primary" disabled={isBusy}>
         {isBusy ? "Guardando…" : "Cambiar contraseña"}
@@ -106,18 +109,15 @@ export default function AdminAccount({
     <AdminShell email={loaderData.email}>
       <h1>Cambiar contraseña</h1>
       <p className="admin-lead">
-        Usa 12 caracteres o más. Al cambiarla se cierran tus otras sesiones.
+        Usa {MIN_PASSWORD_LENGTH} caracteres o más. Al cambiarla se cierran tus
+        otras sesiones.
       </p>
-      {actionData?.isChanged ? (
+      {actionData?.kind === "changed" && (
         <p role="status" className="notice">
           Contraseña cambiada. Cerramos tus sesiones en otros dispositivos.
         </p>
-      ) : null}
-      {/* La llave vacía los campos cuando la contraseña ya cambió. */}
-      <PasswordForm
-        key={actionData?.isChanged ? "cambiada" : "formulario"}
-        result={actionData}
-      />
+      )}
+      <PasswordForm result={actionData} />
     </AdminShell>
   );
 }

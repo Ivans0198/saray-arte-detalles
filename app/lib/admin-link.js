@@ -3,7 +3,7 @@
 import { toHex } from "./password.js";
 
 const TOKEN_BYTES = 32;
-const LINK_HOURS = 24;
+export const LINK_HOURS = 24;
 const MS_PER_HOUR = 60 * 60 * 1000;
 // También impide comillas: el correo va dentro del SQL.
 const EMAIL_PATTERN = /^[^\s@']+@[^\s@']+\.[^\s@']+$/;

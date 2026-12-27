@@ -24,6 +24,7 @@ function links() {
     { email: "recuperar@example.test", letter: "b", createdAt: now },
     { email: "mirar@example.test", letter: "c", createdAt: now },
     { email: "vencido@example.test", letter: "d", createdAt: LONG_AGO },
+    { email: "sin-js@example.test", letter: "e", createdAt: now },
   ];
 }
 
