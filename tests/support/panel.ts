@@ -51,6 +51,18 @@ export async function goOffline(page: Page): Promise<void> {
 }
 
 /**
+ * Captura un diálogo con el principio de la página detrás. Pulsar el botón que
+ * lo abre desplaza la página, y no siempre hasta el mismo punto.
+ */
+export async function expectDialogScreen(
+  page: Page,
+  name: string,
+): Promise<void> {
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expectScreen(page, name, { fullPage: false });
+}
+
+/**
  * Captura la página completa, o solo lo que cabe en la pantalla. Es blanda: una
  * diferencia no tapa a las demás.
  */

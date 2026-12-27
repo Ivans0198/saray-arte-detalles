@@ -2,6 +2,7 @@ import { type Page, expect, test } from "@playwright/test";
 import {
   VIEWPORTS,
   expectAccessible,
+  expectDialogScreen,
   expectNoOverflow,
   expectScreen,
   goOffline,
@@ -199,10 +200,10 @@ for (const { name, width, height } of VIEWPORTS) {
       await expectAccessible(page);
       await expectScreen(page, `${screen}-${name}`);
     }
-    async function expectGoodView(page: Page, screen: string) {
+    async function expectGoodDialog(page: Page, screen: string) {
       await expectNoOverflow(page);
       await expectAccessible(page);
-      await expectScreen(page, `${screen}-${name}`, { fullPage: false });
+      await expectDialogScreen(page, `${screen}-${name}`);
     }
 
     test("question", async ({ page }) => {
@@ -210,7 +211,7 @@ for (const { name, width, height } of VIEWPORTS) {
       await openProduct(page, VISIBLE_PRODUCT);
       await press(page, "Eliminar producto");
       await expect(dialog(page)).toBeVisible();
-      await expectGoodView(page, "producto-eliminar");
+      await expectGoodDialog(page, "producto-eliminar");
     });
 
     test("question for a hidden product", async ({ page }) => {
@@ -221,7 +222,7 @@ for (const { name, width, height } of VIEWPORTS) {
       await expect(
         dialog(page).getByRole("button", { name: "Ocultar" }),
       ).toHaveCount(0);
-      await expectGoodView(page, "producto-eliminar-oculto");
+      await expectGoodDialog(page, "producto-eliminar-oculto");
     });
 
     test("deleting, a second press does nothing", async ({ page }) => {
