@@ -11,6 +11,7 @@
   --text: #2a211b;
   --text-soft: #5e5048;
   --text-meta: #6b5d52;
+  --stock: #0f7a40;
   --border: #d9cbb8;
   --footer: #2a211b;
   --font-title: "Lobster", cursive;
@@ -370,54 +371,6 @@ svg {
   color: var(--red-dark);
 }
 
-.admin-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.admin-bar p {
-  margin-right: auto;
-  overflow-wrap: anywhere;
-}
-
-.admin-bar a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-}
-
-.admin-list {
-  display: grid;
-  gap: 8px;
-  margin: 24px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.admin-list li {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  gap: 4px 16px;
-  padding: 12px;
-  border-radius: var(--radius-card);
-  background: var(--surface);
-}
-
-.admin-list img {
-  grid-row: span 3;
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-input);
-  object-fit: cover;
-}
-
-.admin-name {
-  font-weight: 500;
-}
-
 @media (min-width: 700px) {
   h1 {
     font-size: 46px;
@@ -467,20 +420,6 @@ svg {
   .badge {
     top: 24px;
     left: 24px;
-  }
-
-  .admin-list li {
-    grid-template-columns: 56px minmax(0, 1fr) 220px 180px;
-    align-items: center;
-  }
-
-  .admin-list img {
-    grid-row: auto;
-  }
-
-  .admin-list .price {
-    justify-content: flex-end;
-    margin: 0;
   }
 }
 

@@ -3,7 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { saveAdmin } from "./admin.mjs";
-import { STATE, d1 } from "./base-local.mjs";
+import { STATE, d1, putPhoto } from "./base-local.mjs";
 
 const isE2e = process.env.SARAY_E2E === "1";
 
@@ -22,7 +22,11 @@ const isNew = !existsSync(STATE);
 d1("migrations", "apply", "saray");
 if (isNew) d1("execute", "saray", "--file", "seeds/ejemplo.sql");
 
-// Cuenta ficticia, solo en la base de los e2e.
-if (isE2e) await saveAdmin("admin@example.test", "clave-solo-de-e2e");
+// Cuenta y productos ficticios, solo en la base de los e2e.
+if (isE2e) {
+  d1("execute", "saray", "--file", "tests/support/datos-e2e.sql");
+  putPhoto("prueba.jpg", "public/fotos/iman-chiva.jpg", "image/jpeg");
+  await saveAdmin("admin@example.test", "clave-solo-de-e2e");
+}
 
 console.log(`Base local lista en ${STATE}`);

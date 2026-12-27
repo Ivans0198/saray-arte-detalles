@@ -55,6 +55,39 @@ describe("products", () => {
     ]);
   });
 
+  it("gives each product the current name of its category", async () => {
+    await insert("iman", 12000, null);
+    await db
+      .prepare("UPDATE categories SET name = 'Imanes de nevera' WHERE id = 1")
+      .run();
+    expect(await listStoreProducts(db)).toMatchObject([
+      { category: "Imanes de nevera", availability: "in_stock" },
+    ]);
+  });
+
+  it("uses the photo in position 0, not the first one uploaded", async () => {
+    await insert("iman", 12000, null);
+    await db.batch([
+      db.prepare("UPDATE product_photos SET position = 1"),
+      db.prepare(
+        "INSERT INTO product_photos (product_id, path, position) VALUES (1, '/media/nueva.jpg', 0)",
+      ),
+    ]);
+    expect(await listStoreProducts(db)).toMatchObject([
+      { photo: "/media/nueva.jpg" },
+    ]);
+    expect(await listAllProducts(db)).toHaveLength(1);
+  });
+
+  it("keeps a visible product without photos out of the store only", async () => {
+    await insert("sin-foto", 12000, null);
+    await db.prepare("DELETE FROM product_photos").run();
+    expect(await listStoreProducts(db)).toEqual([]);
+    expect(await listAllProducts(db)).toMatchObject([
+      { slug: "sin-foto", visible: true, photo: null },
+    ]);
+  });
+
   it("refuses a discount that is not lower than the price", async () => {
     await expect(insert("mal", 12000, 12000)).rejects.toThrow(/CHECK/);
   });

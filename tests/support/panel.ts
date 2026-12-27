@@ -1,0 +1,76 @@
+import { randomInt } from "node:crypto";
+import AxeBuilder from "@axe-core/playwright";
+import { type Page, expect } from "@playwright/test";
+
+export const VIEWPORTS = [
+  { name: "mobile", width: 375, height: 812 },
+  { name: "tablet", width: 768, height: 1024 },
+  { name: "desktop", width: 1440, height: 900 },
+] as const;
+
+const E2E_EMAIL = "admin@example.test";
+const E2E_PASSWORD = "clave-solo-de-e2e";
+const MAX_DIFF_PIXELS = 20;
+
+/** Una IP distinta por sesión: el límite de intentos es por IP. */
+export function randomIpHeader(): Record<string, string> {
+  return {
+    "CF-Connecting-IP": `198.18.${randomInt(256)}.${randomInt(256)}`,
+  };
+}
+
+/** Entra al panel sin pasar por la pantalla de ingreso, que tiene sus tests. */
+export async function signIn(
+  page: Page,
+  { email = E2E_EMAIL, password = E2E_PASSWORD } = {},
+): Promise<void> {
+  const response = await page.request.post("/admin/ingresar", {
+    form: { email, password },
+    headers: randomIpHeader(),
+    maxRedirects: 0,
+  });
+  expect(response.status(), "no se pudo iniciar sesión").toBe(302);
+}
+
+/** Espera a que React atienda los eventos: antes, un clic se pierde. */
+export async function waitForHydration(page: Page): Promise<void> {
+  await page.waitForFunction(() =>
+    Object.keys(document.querySelector("main") ?? {}).some((key) =>
+      key.startsWith("__reactFiber"),
+    ),
+  );
+}
+
+/** Captura la página completa. Es blanda: una diferencia no tapa a las demás. */
+export async function expectScreen(page: Page, name: string): Promise<void> {
+  await page.evaluate(async () => {
+    const images = Array.from(document.images);
+    for (const image of images) image.loading = "eager";
+    await Promise.all(
+      images.map((image) => image.decode().catch(() => undefined)),
+    );
+    await document.fonts.ready;
+  });
+  await expect.soft(page).toHaveScreenshot(`${name}.png`, {
+    animations: "disabled",
+    caret: "hide",
+    fullPage: true,
+    maxDiffPixels: MAX_DIFF_PIXELS,
+  });
+}
+
+export async function expectNoOverflow(page: Page): Promise<void> {
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow, "la página se desplaza a los lados").toBeLessThanOrEqual(0);
+}
+
+export async function expectAccessible(page: Page): Promise<void> {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa"])
+    .analyze();
+  expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
+}

@@ -1,0 +1,61 @@
+import "../styles/admin.css";
+import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
+import { Form, Link, NavLink } from "react-router";
+import { Logo } from "./logo";
+
+interface AdminShellProps {
+  email: string;
+  children: ReactNode;
+}
+
+/** El marco de cada pantalla del panel. En celular, el menú se despliega. */
+export function AdminShell({ email, children }: AdminShellProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const close = () => setIsOpen(false);
+
+  function closeWithEscape(event: KeyboardEvent) {
+    if (event.key !== "Escape" || !isOpen) return;
+    close();
+    toggle.current?.focus();
+  }
+
+  return (
+    <div className="admin-shell">
+      <header className="admin-side" onKeyDown={closeWithEscape}>
+        <div className="admin-brand">
+          <Logo />
+          <p>Panel de administración</p>
+        </div>
+        <button
+          ref={toggle}
+          type="button"
+          className="admin-toggle"
+          aria-expanded={isOpen}
+          aria-controls="admin-menu"
+          onClick={() => setIsOpen(!isOpen)}
+        >
+          Menú
+        </button>
+        <div
+          id="admin-menu"
+          className={isOpen ? "admin-menu is-open" : "admin-menu"}
+        >
+          <nav aria-label="Administración">
+            <NavLink to="/admin" end onClick={close}>
+              Productos
+            </NavLink>
+            <Link to="/tienda" className="admin-store-link">
+              Ver la tienda<span aria-hidden="true">&nbsp;↗</span>
+            </Link>
+          </nav>
+          <Form method="post" action="/admin/salir" className="admin-account">
+            <p>{email}</p>
+            <button>Cerrar sesión</button>
+          </Form>
+        </div>
+      </header>
+      <main className="admin-main">{children}</main>
+    </div>
+  );
+}
