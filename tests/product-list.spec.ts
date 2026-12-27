@@ -191,6 +191,7 @@ for (const { name, width, height } of VIEWPORTS) {
       await expect(toggle).toHaveAttribute("aria-disabled", "true");
       await toggle.dispatchEvent("click");
       await expect(toggle).not.toBeChecked();
+      await expect(toggle).toHaveText("Ocultando…");
       await expectGoodScreen(page, "productos-guardando");
       expect(sent).toBe(1);
     });

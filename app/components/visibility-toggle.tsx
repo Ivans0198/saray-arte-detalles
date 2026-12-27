@@ -19,6 +19,10 @@ function visibilityText(isVisible: boolean, photo: string | null): string {
   return photo === null ? "Sin foto: no sale en la tienda" : "Visible";
 }
 
+function savingText(isVisible: boolean): string {
+  return isVisible ? "Mostrando…" : "Ocultando…";
+}
+
 /** A la misma lista, con sus filtros: sin JavaScript la página se recarga. */
 function useListAction(): string {
   const query = new URLSearchParams(useLocation().search);
@@ -64,7 +68,9 @@ export function VisibilityToggle({ product }: { product: Product }) {
           value={isVisible ? "0" : "1"}
         >
           <span aria-hidden="true" className="visibility-box" />
-          {visibilityText(isVisible, product.photo)}
+          {isSaving
+            ? savingText(isVisible)
+            : visibilityText(isVisible, product.photo)}
         </button>
       </fetcher.Form>
       {problem && (
