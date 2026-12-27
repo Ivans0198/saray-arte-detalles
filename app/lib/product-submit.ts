@@ -1,6 +1,7 @@
-import { data, isRouteErrorResponse } from "react-router";
+import { data } from "react-router";
 import { type Draft, clearDraft, saveDraft, takeDraft } from "./product-draft";
 import type { ProductErrors, ProductInput } from "./product-rules";
+import { sendOrFail } from "./send-or-fail";
 
 /** Por qué no se guardó un producto. Si se guarda, se vuelve a la lista. */
 export type ProductProblem =
@@ -9,7 +10,6 @@ export type ProductProblem =
   | { kind: "failed" };
 
 const LOGIN_PATH = "/admin/ingresar";
-const UNAVAILABLE = 503;
 
 type Rejection = ReturnType<typeof data<ProductProblem>>;
 
@@ -22,10 +22,6 @@ function isLoginRedirect(thrown: unknown): boolean {
     thrown instanceof Response &&
     !!thrown.headers.get("Location")?.startsWith(LOGIN_PATH)
   );
-}
-
-function isMissingProduct(thrown: unknown): boolean {
-  return isRouteErrorResponse(thrown) && thrown.status === 404;
 }
 
 async function textFields(request: Request): Promise<Draft> {
@@ -49,14 +45,12 @@ export async function submitKeepingDraft(
   const path = new URL(request.url).pathname;
   saveDraft(sessionStorage, path, await textFields(request));
   try {
-    const problem = await send();
+    const problem = await sendOrFail(send, { kind: "failed" });
     clearDraft(sessionStorage, path);
     return problem;
   } catch (thrown) {
     if (!isLoginRedirect(thrown)) clearDraft(sessionStorage, path);
-    if (thrown instanceof Response || isMissingProduct(thrown)) throw thrown;
-    console.error("No se guardó el producto", thrown);
-    return reject(UNAVAILABLE, { kind: "failed" });
+    throw thrown;
   }
 }
 

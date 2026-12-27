@@ -6,6 +6,7 @@ export interface Product extends Pricing {
   slug: string;
   name: string;
   category: string;
+  categoryId: number;
   place: string;
   availability: Availability;
   badge: string | null;
@@ -25,7 +26,8 @@ type ProductRow<P extends Product> = Omit<P, "discountPrice" | "visible"> & {
 };
 
 const PRODUCTS = `
-  SELECT p.id, p.slug, p.name, c.name AS category, p.place, p.availability,
+  SELECT p.id, p.slug, p.name, c.name AS category,
+         p.category_id AS categoryId, p.place, p.availability,
          p.price, p.discount_price, p.badge, f.path AS photo, p.visible
   FROM products p
   JOIN categories c ON c.id = p.category_id

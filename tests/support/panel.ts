@@ -50,6 +50,8 @@ export async function expectScreen(
   name: string,
   { fullPage = true } = {},
 ): Promise<void> {
+  // El ratón sigue donde fue el último clic: resaltaría lo que quede debajo.
+  await page.mouse.move(0, 0);
   await page.evaluate(async () => {
     const images = Array.from(document.images);
     for (const image of images) image.loading = "eager";

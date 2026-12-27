@@ -1,0 +1,161 @@
+.product-counters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.product-counters div {
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.product-counters dt {
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+.product-counters dd {
+  margin: 4px 0 0;
+  font-family: var(--font-title);
+  font-size: 30px;
+  line-height: 1.2;
+}
+
+.product-filters {
+  display: grid;
+  gap: 12px;
+}
+
+.product-filters label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.product-filters input,
+.product-filters select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-input);
+  background: #fff;
+  color: var(--text);
+  font: 16px var(--font-body);
+}
+
+.product-filters-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  margin-top: 16px;
+}
+
+.product-filters-status a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.product-filters + .admin-table,
+.product-filters-status + .admin-table {
+  margin-top: 16px;
+}
+
+.product-no-results {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+/* El aviso va en su propia fila de la tarjeta, después de «Editar». */
+.visibility {
+  display: contents;
+}
+
+.visibility form {
+  grid-column: 2;
+}
+
+.visibility .field-error {
+  grid-column: 2 / -1;
+  order: 1;
+}
+
+.visibility button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 16px/1.5 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+.visibility-box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--text-soft);
+  border-radius: 4px;
+  background: #fff;
+}
+
+.visibility button:hover .visibility-box {
+  border-color: var(--brown);
+}
+
+.visibility button:active .visibility-box {
+  background: var(--sand);
+}
+
+.visibility [aria-checked="true"] .visibility-box {
+  border-color: var(--brown);
+  background: var(--brown);
+}
+
+.visibility [aria-checked="true"] .visibility-box::after {
+  width: 6px;
+  height: 11px;
+  margin-top: -3px;
+  border: solid #fff;
+  border-width: 0 2.5px 2.5px 0;
+  content: "";
+  transform: rotate(45deg);
+}
+
+.visibility [aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+@media (min-width: 700px) {
+  .product-counters {
+    gap: 16px;
+  }
+
+  .product-counters div {
+    padding: 16px;
+  }
+
+  .product-filters {
+    grid-template-columns: minmax(0, 1fr) 220px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .visibility {
+    display: block;
+  }
+}

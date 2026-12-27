@@ -1,10 +1,24 @@
-import { Link } from "react-router";
+import {
+  Link,
+  type ShouldRevalidateFunctionArgs,
+  data,
+  useSearchParams,
+} from "react-router";
 import type { Route } from "./+types/admin-products";
 import { AdminShell } from "../components/admin-shell";
 import { Price } from "../components/price";
+import { ProductCounters, ProductFilters } from "../components/product-filters";
+import {
+  type VisibilityResult,
+  VisibilityToggle,
+} from "../components/visibility-toggle";
 import { requireAdmin } from "../lib/auth.server";
+import { listCategories } from "../lib/categories.server";
+import { filterProducts, readProductFilter } from "../lib/product-filter";
+import { countProducts, setVisibility } from "../lib/product-list.server";
 import { AVAILABILITY_LABELS } from "../lib/product-rules";
 import { type Product, listAllProducts } from "../lib/products.server";
+import { sendOrFail } from "../lib/send-or-fail";
 
 export function meta() {
   return [
@@ -14,16 +28,51 @@ export function meta() {
 }
 
 export async function loader({ request, context }: Route.LoaderArgs) {
-  const admin = await requireAdmin(context.env, request);
-  return {
-    email: admin.email,
-    products: await listAllProducts(context.env.DB),
-  };
+  const { email } = await requireAdmin(context.env, request);
+  const [products, categories] = await Promise.all([
+    listAllProducts(context.env.DB),
+    listCategories(context.env.DB),
+  ]);
+  return { email, categories, counts: countProducts(products), products };
 }
 
-function visibilityText({ visible, photo }: Product): string {
-  if (!visible) return "Oculto";
-  return photo === null ? "Sin foto: no sale en la tienda" : "Visible";
+/** Buscar no vuelve a pedir la lista: se filtra la que ya está cargada. */
+export function shouldRevalidate({
+  currentUrl,
+  nextUrl,
+  formMethod,
+  defaultShouldRevalidate,
+}: ShouldRevalidateFunctionArgs): boolean {
+  const isSearching =
+    formMethod !== "POST" &&
+    currentUrl.pathname === nextUrl.pathname &&
+    currentUrl.search !== nextUrl.search;
+  return isSearching ? false : defaultShouldRevalidate;
+}
+
+export async function action({ request, context }: Route.ActionArgs) {
+  await requireAdmin(context.env, request);
+  const form = await request.formData();
+  const visible = form.get("visible");
+  if (visible !== "0" && visible !== "1") throw data(null, { status: 400 });
+  const id = Number(form.get("id"));
+  const change = Number.isInteger(id)
+    ? await setVisibility(context.env.DB, id, visible === "1")
+    : "missing";
+  if (change === "missing") throw data(null, { status: 404 });
+  const result: VisibilityResult = { id, outcome: change };
+  return data(result, { status: change === "saved" ? 200 : 409 });
+}
+
+export async function clientAction({
+  request,
+  serverAction,
+}: Route.ClientActionArgs) {
+  const id = Number((await request.clone().formData()).get("id"));
+  return sendOrFail<VisibilityResult>(() => serverAction(), {
+    id,
+    outcome: "failed",
+  });
 }
 
 function ProductRow({ product }: { product: Product }) {
@@ -40,7 +89,7 @@ function ProductRow({ product }: { product: Product }) {
       <span className={`availability availability-${product.availability}`}>
         {AVAILABILITY_LABELS[product.availability]}
       </span>
-      <span className="admin-visibility">{visibilityText(product)}</span>
+      <VisibilityToggle product={product} />
       <Link to={`/admin/productos/${product.id}`} className="admin-edit">
         Editar <span className="visually-hidden">{product.name}</span>
       </Link>
@@ -48,8 +97,53 @@ function ProductRow({ product }: { product: Product }) {
   );
 }
 
+function ProductTable({ products }: { products: Product[] }) {
+  return (
+    <div className="admin-table">
+      {/* Para la vista: cada fila ya se entiende sola al leerla en voz alta. */}
+      <div aria-hidden="true" className="admin-heading">
+        <span>Producto</span>
+        <span>Categoría</span>
+        <span>Precio</span>
+        <span>Existencia</span>
+        <span>Visible</span>
+        <span />
+      </div>
+      <ul className="admin-list">
+        {products.map((product) => (
+          <ProductRow key={product.id} product={product} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function FilterStatus({ shown, total }: { shown: number; total: number }) {
+  if (shown === 0) {
+    return (
+      <div className="empty product-no-results">
+        <p role="status">Ningún producto coincide con los filtros.</p>
+        <Link to="/admin" className="button button-outline">
+          Quitar los filtros
+        </Link>
+      </div>
+    );
+  }
+  return (
+    <div className="product-filters-status">
+      <p role="status">{`Ves ${shown} de ${total} productos.`}</p>
+      <Link to="/admin">Quitar los filtros</Link>
+    </div>
+  );
+}
+
 export default function AdminProducts({ loaderData }: Route.ComponentProps) {
-  const { email, products } = loaderData;
+  const { email, categories, counts, products } = loaderData;
+  const [query] = useSearchParams();
+  const filter = readProductFilter(query);
+  const shown = filterProducts(products, filter);
+  const total = products.length;
+  const isFiltered = filter.search.trim() !== "" || filter.categoryId !== null;
   return (
     <AdminShell email={email}>
       <div className="admin-title">
@@ -61,26 +155,13 @@ export default function AdminProducts({ loaderData }: Route.ComponentProps) {
           <span aria-hidden="true">+&nbsp;</span>Nuevo producto
         </Link>
       </div>
-      {products.length === 0 ? (
-        <p className="empty">Todavía no hay productos.</p>
-      ) : (
-        <div className="admin-table">
-          {/* Para la vista: cada fila ya se entiende sola al leerla en voz alta. */}
-          <div aria-hidden="true" className="admin-heading">
-            <span>Producto</span>
-            <span>Categoría</span>
-            <span>Precio</span>
-            <span>Existencia</span>
-            <span>Visible</span>
-            <span />
-          </div>
-          <ul className="admin-list">
-            {products.map((product) => (
-              <ProductRow key={product.id} product={product} />
-            ))}
-          </ul>
-        </div>
+      <ProductCounters counts={counts} />
+      <ProductFilters filter={filter} categories={categories} />
+      {isFiltered && total > 0 && (
+        <FilterStatus shown={shown.length} total={total} />
       )}
+      {total === 0 && <p className="empty">Todavía no hay productos.</p>}
+      {shown.length > 0 && <ProductTable products={shown} />}
     </AdminShell>
   );
 }
