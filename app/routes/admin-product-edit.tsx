@@ -1,10 +1,17 @@
-import { Link, data, isRouteErrorResponse, redirect } from "react-router";
+import {
+  Link,
+  type ShouldRevalidateFunctionArgs,
+  data,
+  isRouteErrorResponse,
+  redirect,
+} from "react-router";
 import type { Route } from "./+types/admin-product-edit";
 import { AdminShell } from "../components/admin-shell";
 import { AuthPage } from "../components/auth-page";
 import {
   DeleteProduct,
   DeleteQuestion,
+  type ProductHidden,
   useProductDeletion,
 } from "../components/delete-product";
 import { ProductForm } from "../components/product-form";
@@ -20,6 +27,7 @@ import {
   saveWithPhotos,
 } from "../lib/product-photos.server";
 import { deleteProduct } from "../lib/product-delete.server";
+import { setVisibility } from "../lib/product-list.server";
 import { readProductInput, toProductInput } from "../lib/product-input";
 import type { ProductValues } from "../lib/product-rules";
 import {
@@ -76,11 +84,7 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
     categories: await listCategories(context.env.DB),
     photos: await listPhotos(context.env.DB, product),
     version: product.version,
-    product: {
-      id: product.id,
-      name: product.name,
-      isVisible: product.isVisible,
-    },
+    product: { name: product.name, isVisible: product.isVisible },
     saved: toProductInput(product),
     draft: null,
   };
@@ -93,6 +97,17 @@ export async function clientLoader({
   return loadWithDraft(request, () => serverLoader());
 }
 clientLoader.hydrate = true as const;
+
+/**
+ * Ocultar no vuelve a pedir el producto: llegaría la versión nueva y guardar
+ * taparía un cambio de otro dispositivo, o se perdería un borrador recuperado.
+ */
+export function shouldRevalidate({
+  formData,
+  defaultShouldRevalidate,
+}: ShouldRevalidateFunctionArgs): boolean {
+  return formData?.get("intent") === "hide" ? false : defaultShouldRevalidate;
+}
 
 type SaveResult = "saved" | "stale" | { photosError: string };
 
@@ -121,17 +136,31 @@ async function saveProduct(
   return isSaved ? "saved" : "stale";
 }
 
+async function removeProduct(
+  { DB: db, FOTOS: bucket }: Env,
+  { id }: EditableProduct,
+): Promise<never> {
+  const existed = await deleteProduct({ db, bucket }, id);
+  throw existed ? redirect("/admin") : data(null, { status: 404 });
+}
+
+async function hideProduct(
+  db: D1Database,
+  { id }: EditableProduct,
+): Promise<ProductHidden> {
+  const change = await setVisibility(db, id, false);
+  if (change === "missing") throw data(null, { status: 404 });
+  return { kind: "hidden" };
+}
+
 export async function action({ request, params, context }: Route.ActionArgs) {
   await requireAdmin(context.env, request);
   const db = context.env.DB;
   const product = await requireProduct(db, params.id);
   const form = await request.formData();
-  if (form.get("intent") === "delete") {
-    const { DB, FOTOS } = context.env;
-    const existed = await deleteProduct({ db: DB, bucket: FOTOS }, product.id);
-    if (!existed) throw data(null, { status: 404 });
-    throw redirect("/admin");
-  }
+  const intent = form.get("intent");
+  if (intent === "delete") return removeProduct(context.env, product);
+  if (intent === "hide") return hideProduct(db, product);
   const input = readProductInput(form);
   const checked = await checkProduct(db, input);
   if (!checked.ok) {
@@ -153,8 +182,8 @@ export async function clientAction({
   serverAction,
 }: Route.ClientActionArgs) {
   const form = await request.clone().formData();
-  // Al eliminar no se envía lo escrito: no hay borrador que guardar.
-  return form.get("intent") === "delete"
+  // Al eliminar u ocultar no se envía lo escrito: no hay borrador que guardar.
+  return form.has("intent")
     ? sendOrFail(() => serverAction(), { kind: "failed" })
     : submitKeepingDraft(request, () => serverAction());
 }
@@ -190,7 +219,7 @@ export default function AdminProductEdit({
         categories={categories}
         receipt={{ name: "version", value: String(version) }}
         draft={draft}
-        problem={actionData}
+        problem={actionData?.kind === "hidden" ? undefined : actionData}
         aside={<DeleteProduct {...deletion} />}
       />
       {/* Fuera del formulario: la pregunta tiene el suyo. */}

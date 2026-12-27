@@ -131,6 +131,65 @@ test("one deleted on another device says so", CHANGES, async ({ page }) => {
   await expect(page.getByText("Este producto ya no existe")).toBeVisible();
 });
 
+test(
+  "hiding does not cover up a change from another device",
+  CHANGES,
+  async ({ page }) => {
+    await openNewVisible(page, "Plato oculto en dos dispositivos");
+    await page.getByLabel("Material").fill("Desde este");
+    const other = await page.context().newPage();
+    await other.goto(page.url());
+    await waitForHydration(other);
+    await other.getByLabel("Precio (COP)").fill("25.000");
+    await press(other, "Guardar cambios");
+    await expect(other).toHaveURL("/admin");
+
+    await press(page, "Eliminar producto");
+    await pressInDialog(page, "Ocultar");
+    await expect(page.getByText("Ya no se ve en la tienda")).toBeVisible();
+    await press(page, "Guardar cambios");
+    await expect(page.getByRole("alert")).toContainText(
+      "cambió mientras lo editabas",
+    );
+  },
+);
+
+test(
+  "hiding keeps what was recovered after signing in",
+  CHANGES,
+  async ({ page }) => {
+    await openNewVisible(page, "Plato recuperado y oculto");
+    await page.getByLabel("Material").fill("Barro");
+    await page.context().clearCookies();
+    await press(page, "Guardar cambios");
+    await expect(page).toHaveURL(/\/admin\/ingresar\?volver=/);
+    await signIn(page);
+    await page.goto(
+      new URL(page.url()).searchParams.get("volver") ?? "/no-volver",
+    );
+    await expect(page.getByText("Recuperamos lo que")).toBeVisible();
+
+    await press(page, "Eliminar producto");
+    await pressInDialog(page, "Ocultar");
+    await expect(page.getByText("Ya no se ve en la tienda")).toBeVisible();
+    await expect(page.getByLabel("Material")).toHaveValue("Barro");
+    // Ya oculto, la pregunta no lo vuelve a ofrecer.
+    await press(page, "Eliminar producto");
+    await expect(dialog(page)).toContainText("Ya está oculto");
+  },
+);
+
+test("hiding without connection says so", async ({ page }) => {
+  await signIn(page);
+  await openProduct(page, VISIBLE_PRODUCT);
+  await goOffline(page);
+  await press(page, "Eliminar producto");
+  await pressInDialog(page, "Ocultar");
+  await expect(page.getByRole("alert")).toContainText(
+    "Puede que el producto siga igual",
+  );
+});
+
 for (const { name, width, height } of VIEWPORTS) {
   test.describe(`product delete @ ${name}`, () => {
     test.use({ viewport: { width, height } });
@@ -179,6 +238,17 @@ for (const { name, width, height } of VIEWPORTS) {
       await expectGoodScreen(page, "producto-eliminando");
     });
 
+    test("hiding", async ({ page }) => {
+      await signIn(page);
+      await openProduct(page, VISIBLE_PRODUCT);
+      // Se queda sin respuesta: sigue ocultando.
+      await page.route("**/admin/productos/*.data*", () => {});
+      await press(page, "Eliminar producto");
+      await pressInDialog(page, "Ocultar");
+      await expect(page.getByText("Ocultando…")).toBeVisible();
+      await expectGoodScreen(page, "producto-ocultando");
+    });
+
     test("without connection", async ({ page }) => {
       await signIn(page);
       await openProduct(page, VISIBLE_PRODUCT);
@@ -186,7 +256,7 @@ for (const { name, width, height } of VIEWPORTS) {
       await press(page, "Eliminar producto");
       await pressInDialog(page, "Eliminar");
       await expect(page.getByRole("alert")).toContainText(
-        "Puede que no haya cambiado",
+        "Puede que el producto siga igual",
       );
       await expectGoodScreen(page, "producto-eliminar-sin-conexion");
     });

@@ -3,14 +3,15 @@ import { useState } from "react";
 import { useFetcher } from "react-router";
 import type { ProductProblem } from "../lib/product-submit";
 import { Modal, ModalActions } from "./modal";
-import type { VisibilityResult } from "./visibility-toggle";
-
-const LIST_ACTION = "/admin?index";
 
 interface DeletableProduct {
-  id: number;
   name: string;
   isVisible: boolean;
+}
+
+/** La respuesta al ocultar. Al eliminar, se vuelve a la lista. */
+export interface ProductHidden {
+  kind: "hidden";
 }
 
 type Status = "idle" | "deleting" | "hiding" | "hidden" | "failed";
@@ -35,42 +36,34 @@ export interface ProductDeletion {
  * en el formulario.
  */
 export function useProductDeletion(product: DeletableProduct): ProductDeletion {
-  const deletion = useFetcher<ProductProblem>();
-  const hiding = useFetcher<VisibilityResult>();
+  const { state, formData, data, submit } = useFetcher<
+    ProductProblem | ProductHidden
+  >();
   const [isAsking, setIsAsking] = useState(false);
-  // De los dos envíos, el que se hizo de último es el que se cuenta.
-  const [last, setLast] = useState<"delete" | "hide" | null>(null);
+  // La página no se vuelve a pedir al ocultar: aquí se recuerda.
+  const [isHidden, setIsHidden] = useState(false);
+  if (data?.kind === "hidden" && !isHidden) setIsHidden(true);
 
+  const isBusy = state !== "idle";
   function findStatus(): Status {
-    if (deletion.state !== "idle") return "deleting";
-    if (hiding.state !== "idle") return "hiding";
-    if (last === "delete" && deletion.data) return "failed";
-    if (last !== "hide" || !hiding.data) return "idle";
-    if (hiding.data.outcome !== "saved") return "failed";
-    // Pudo volver a mostrarse en otro dispositivo.
-    return product.isVisible ? "idle" : "hidden";
+    if (isBusy) {
+      return formData?.get("intent") === "hide" ? "hiding" : "deleting";
+    }
+    if (data && data.kind !== "hidden") return "failed";
+    return isHidden ? "hidden" : "idle";
   }
-  const status = findStatus();
-  const isBusy = status === "deleting" || status === "hiding";
+  const send = (intent: "delete" | "hide") =>
+    void submit({ intent }, { method: "post" });
   return {
-    product,
-    status,
+    product: { ...product, isVisible: product.isVisible && !isHidden },
+    status: findStatus(),
     isAsking,
     ask: () => {
       if (!isBusy) setIsAsking(true);
     },
     cancel: () => setIsAsking(false),
-    remove: () => {
-      setLast("delete");
-      void deletion.submit({ intent: "delete" }, { method: "post" });
-    },
-    hide: () => {
-      setLast("hide");
-      void hiding.submit(
-        { id: product.id, visible: "0" },
-        { method: "post", action: LIST_ACTION },
-      );
-    },
+    remove: () => send("delete"),
+    hide: () => send("hide"),
   };
 }
 
@@ -81,7 +74,8 @@ export function DeleteProduct({ status, ask }: ProductDeletion) {
     <div className="delete-product">
       {status === "failed" && (
         <p role="alert" className="field-error">
-          Puede que no haya cambiado. Revisa tu conexión y prueba de nuevo.
+          Puede que el producto siga igual. Revisa tu conexión y prueba de
+          nuevo.
         </p>
       )}
       <p role="status">
