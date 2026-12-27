@@ -35,7 +35,9 @@ export interface ProductValues extends Pricing {
 
 /** Lo que llega del formulario: todo es texto. */
 export type ProductInput = Record<keyof ProductValues, string>;
-export type ProductErrors = Partial<Record<keyof ProductValues, string>>;
+export type ProductErrors = Partial<
+  Record<keyof ProductValues | "photos", string>
+>;
 export type ProductValidation =
   { ok: true; values: ProductValues } | { ok: false; errors: ProductErrors };
 

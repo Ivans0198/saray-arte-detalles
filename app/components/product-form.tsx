@@ -4,6 +4,7 @@ import { Form, Link, useLocation } from "react-router";
 import type { Category } from "../lib/categories.server";
 import type { Draft } from "../lib/product-draft";
 import { isSameInput, readProductInput } from "../lib/product-input";
+import type { SavedPhoto } from "../lib/product-photos.server";
 import {
   type ProductErrors,
   type ProductInput,
@@ -13,8 +14,10 @@ import {
 import type { ProductProblem } from "../lib/product-submit";
 import { useFocusFirstError } from "../lib/use-focus-first-error";
 import { useIsSaving } from "../lib/use-is-saving";
+import { usePhotos } from "../lib/use-photos";
 import { useUnsavedChanges } from "../lib/use-unsaved-changes";
 import { Modal, ModalActions } from "./modal";
+import { PhotoFields } from "./photo-fields";
 import { ProductCard } from "./product-card";
 import { InformationFields, SaleFields } from "./product-fields";
 
@@ -24,7 +27,7 @@ interface ProductFormProps {
   lead?: string;
   saveLabel: string;
   saved: ProductInput;
-  photo: string | null;
+  photos: SavedPhoto[];
   categories: Category[];
   /** Con qué se reconoce este envío: el del producto nuevo o la versión leída. */
   receipt: { name: "submissionId" | "version"; value: string };
@@ -45,11 +48,11 @@ function Problem({ children }: { children: ReactNode }) {
 
 function StaleProblem({
   version,
-  isSaving,
+  isBusy,
   onDiscard,
 }: {
   version: number;
-  isSaving: boolean;
+  isBusy: boolean;
   onDiscard: () => void;
 }) {
   const { pathname } = useLocation();
@@ -64,7 +67,7 @@ function StaleProblem({
           className="button button-outline"
           name="replaceVersion"
           value={version}
-          disabled={isSaving}
+          disabled={isBusy}
         >
           Reemplazar con lo mío
         </button>
@@ -87,21 +90,26 @@ function Heading({ title, lead }: { title: string; lead: string | undefined }) {
 }
 
 function Notices({
-  isRecovered,
+  draft,
   problem,
   isSaving,
+  isPreparing,
   onDiscard,
 }: {
-  isRecovered: boolean;
+  draft: Draft | null;
   problem: ProductProblem | undefined;
   isSaving: boolean;
+  isPreparing: boolean;
   onDiscard: () => void;
 }) {
   return (
     <div className="product-form-notices">
-      {isRecovered && !problem && (
+      {draft && !problem && (
         <p role="status" className="notice">
-          Recuperamos lo que habías escrito. Revísalo y guarda.
+          {/* El orden solo se envía si se tocaron las fotos. */}
+          {"photoOrder" in draft
+            ? "Recuperamos lo que habías escrito, menos los cambios en las fotos. Hazlos de nuevo y guarda."
+            : "Recuperamos lo que habías escrito. Revísalo y guarda."}
         </p>
       )}
       {problem?.kind === "failed" && !isSaving && (
@@ -112,7 +120,7 @@ function Notices({
       {problem?.kind === "stale" && (
         <StaleProblem
           version={problem.version}
-          isSaving={isSaving}
+          isBusy={isSaving || isPreparing}
           onDiscard={onDiscard}
         />
       )}
@@ -123,10 +131,12 @@ function Notices({
 function Actions({
   saveLabel,
   isSaving,
+  isPreparing,
   onPreview,
 }: {
   saveLabel: string;
   isSaving: boolean;
+  isPreparing: boolean;
   onPreview: () => void;
 }) {
   return (
@@ -138,7 +148,10 @@ function Actions({
       >
         Vista previa
       </button>
-      <button className="button button-primary" disabled={isSaving}>
+      <button
+        className="button button-primary"
+        disabled={isSaving || isPreparing}
+      >
         {isSaving ? "Guardando…" : saveLabel}
       </button>
     </div>
@@ -216,7 +229,7 @@ export function ProductForm({
   lead,
   saveLabel,
   saved,
-  photo,
+  photos: savedPhotos,
   categories,
   receipt,
   draft,
@@ -225,7 +238,10 @@ export function ProductForm({
   const typed = draft && readProductInput(new Map(Object.entries(draft)));
   const answered = problem && "input" in problem ? problem.input : null;
   const initial = answered ?? typed ?? saved;
-  const [hasChanges, setHasChanges] = useState(!isSameInput(initial, saved));
+  const [hasTyped, setHasTyped] = useState(!isSameInput(initial, saved));
+  const photosState = usePhotos(savedPhotos);
+  const { photos, isPreparing } = photosState;
+  const hasChanges = hasTyped || photosState.hasChanges || isPreparing;
   const [preview, setPreview] = useState<ProductValues | null>(null);
   const { errors, showErrors } = useErrors(problem);
   const { blocker, allowUnload } = useUnsavedChanges(hasChanges);
@@ -244,22 +260,24 @@ export function ProductForm({
     <>
       <Form
         method="post"
+        encType="multipart/form-data"
         ref={form}
         className="product-form"
         // Los errores los dice la app, en español y junto a cada campo.
         noValidate
         onChange={(event) => {
           const input = readProductInput(new FormData(event.currentTarget));
-          setHasChanges(!isSameInput(input, saved));
+          setHasTyped(!isSameInput(input, saved));
         }}
       >
         {/* Enter en un campo usa el primer botón: que no sea «Reemplazar». */}
-        <button hidden disabled={isSaving} />
+        <button hidden disabled={isSaving || isPreparing} />
         <Heading title={title} lead={lead} />
         <Notices
-          isRecovered={draft !== null}
+          draft={draft}
           problem={problem}
           isSaving={isSaving}
+          isPreparing={isPreparing}
           onDiscard={allowUnload}
         />
         <input
@@ -268,7 +286,10 @@ export function ProductForm({
           defaultValue={draft?.[receipt.name] ?? receipt.value}
         />
         <div className="product-form-columns">
-          <InformationFields initial={initial} errors={errors ?? {}} />
+          <div className="product-form-main">
+            <InformationFields initial={initial} errors={errors ?? {}} />
+            <PhotoFields state={photosState} error={errors?.photos} />
+          </div>
           <SaleFields
             initial={initial}
             errors={errors ?? {}}
@@ -278,6 +299,7 @@ export function ProductForm({
         <Actions
           saveLabel={saveLabel}
           isSaving={isSaving}
+          isPreparing={isPreparing}
           onPreview={openPreview}
         />
       </Form>
@@ -287,7 +309,7 @@ export function ProductForm({
           category={
             categories.find(({ id }) => id === preview.categoryId)?.name ?? ""
           }
-          photo={photo}
+          photo={photos[0]?.src ?? null}
           onClose={() => setPreview(null)}
         />
       )}

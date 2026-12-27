@@ -52,14 +52,25 @@ export async function expectScreen(
 ): Promise<void> {
   // El ratón sigue donde fue el último clic: resaltaría lo que quede debajo.
   await page.mouse.move(0, 0);
-  await page.evaluate(async () => {
+  await page.evaluate(async (isFullPage) => {
     const images = Array.from(document.images);
     for (const image of images) image.loading = "eager";
     await Promise.all(
       images.map((image) => image.decode().catch(() => undefined)),
     );
     await document.fonts.ready;
-  });
+    // Una lista medida antes de llegar la fuente deja su texto un píxel corrido.
+    for (const select of document.querySelectorAll("select")) {
+      select.style.display = "none";
+      select.getBoundingClientRect();
+      select.style.display = "";
+    }
+    // Siempre desde el mismo punto: la captura cambia con el desplazamiento, y
+    // al final de la página la barra de guardar no tapa nada.
+    if (isFullPage) {
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" });
+    }
+  }, fullPage);
   await expect.soft(page).toHaveScreenshot(`${name}.png`, {
     animations: "disabled",
     caret: "hide",

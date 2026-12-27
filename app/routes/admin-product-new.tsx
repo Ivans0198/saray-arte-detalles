@@ -6,12 +6,20 @@ import { requireAdmin } from "../lib/auth.server";
 import { listCategories } from "../lib/categories.server";
 import { checkProduct } from "../lib/product-check.server";
 import { EMPTY_PRODUCT_INPUT, readProductInput } from "../lib/product-input";
+import {
+  type SavedPhoto,
+  listPhotos,
+  readPhotoChanges,
+  saveWithPhotos,
+} from "../lib/product-photos.server";
 import { createProduct } from "../lib/product-save.server";
 import {
   loadWithDraft,
   reject,
   submitKeepingDraft,
 } from "../lib/product-submit";
+
+const NO_PHOTOS: SavedPhoto[] = [];
 
 export function meta() {
   return [
@@ -42,12 +50,23 @@ export async function action({ request, context }: Route.ActionArgs) {
   await requireAdmin(context.env, request);
   const form = await request.formData();
   const input = readProductInput(form);
-  const checked = await checkProduct(context.env.DB, input);
+  const { DB: db, FOTOS: bucket } = context.env;
+  const checked = await checkProduct(db, input);
   if (!checked.ok) {
     return reject(400, { kind: "invalid", errors: checked.errors, input });
   }
+  const changes = await readPhotoChanges(form);
+  if (!changes.ok) {
+    const errors = { photos: changes.error };
+    return reject(400, { kind: "invalid", errors, input });
+  }
   const submissionId = String(form.get("submissionId") || crypto.randomUUID());
-  await createProduct(context.env.DB, checked.values, submissionId);
+  const current = await listPhotos(db, { submissionId });
+  await saveWithPhotos(
+    { db, bucket },
+    { current, entries: changes.entries },
+    (photos) => createProduct(db, { ...checked.values, photos }, submissionId),
+  );
   throw redirect("/admin");
 }
 
@@ -72,7 +91,7 @@ export default function AdminProductNew({
         lead="Se guarda oculto: todavía no sale en la tienda."
         saveLabel="Guardar"
         saved={EMPTY_PRODUCT_INPUT}
-        photo={null}
+        photos={NO_PHOTOS}
         categories={categories}
         receipt={{ name: "submissionId", value: submissionId }}
         draft={draft}

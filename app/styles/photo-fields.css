@@ -1,0 +1,137 @@
+.photo-grid,
+.photo-grid ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 16px 12px;
+}
+
+.photo-grid ul {
+  display: contents;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo-frame {
+  position: relative;
+}
+
+.photo-frame img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-photo);
+  background: var(--sand);
+  object-fit: cover;
+}
+
+.photo-grid li:first-child img {
+  outline: 2px solid var(--brown);
+  outline-offset: -2px;
+}
+
+.photo-main {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  padding: 4px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--brown);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.photo-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.photo-actions button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-input);
+  background: none;
+  color: var(--brown);
+  font: 700 18px/1 var(--font-body);
+  cursor: pointer;
+}
+
+.photo-actions button:hover:not(:disabled) {
+  background: var(--cream);
+}
+
+.photo-actions button:active:not(:disabled) {
+  background: var(--sand);
+}
+
+.photo-actions button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.photo-picker {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-content: center;
+  grid-auto-flow: column;
+  align-self: start;
+  aspect-ratio: 1;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-photo);
+  background: var(--cream);
+  color: var(--text-soft);
+  font-family: var(--font-title);
+}
+
+/* Encima de todo el cuadro: se pulsa, y también se sueltan archivos en él. */
+.photo-picker input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.photo-picker:hover:not(:has(:disabled)) {
+  background: var(--sand);
+}
+
+.photo-picker:active:not(:has(:disabled)) {
+  background: var(--border);
+}
+
+.photo-picker input:disabled {
+  cursor: default;
+}
+
+.photo-picker:focus-within {
+  outline: 3px solid var(--brown);
+  outline-offset: 2px;
+}
+
+.photo-picker:has(:disabled) {
+  opacity: 0.6;
+}
+
+.photo-picker:has([aria-invalid="true"]) {
+  border-color: var(--red);
+}
+
+.photo-preparing {
+  font-weight: 500;
+}
+
+.photo-problems ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 24px;
+}
+
+.photo-problems li {
+  overflow-wrap: anywhere;
+}
