@@ -93,6 +93,16 @@ test("a discount shows the previous price struck through", async ({ page }) => {
   await expect(info.getByRole("strong")).toHaveText("$15.000");
 });
 
+test("it says when a product is sold out or made to order", async ({
+  page,
+}) => {
+  const info = page.locator(".product-info");
+  await page.goto(SOLD_OUT);
+  await expect(info).toContainText("Agotado");
+  await page.goto(MADE_TO_ORDER);
+  await expect(info).toContainText("Por encargo");
+});
+
 test("a missing detail and a single photo leave no gap", async ({ page }) => {
   await page.goto(DISCOUNTED);
   await expect(title(page)).toBeVisible();

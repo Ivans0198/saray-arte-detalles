@@ -1,10 +1,12 @@
 .product {
   display: grid;
-  gap: 16px;
+  gap: 32px;
   padding-top: 16px;
 }
 
 .breadcrumb {
+  /* Más cerca de la foto que un bloque del otro. */
+  margin-bottom: -16px;
   color: var(--text-meta);
   font-size: 14px;
 }
@@ -13,6 +15,9 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  /* Más ancho para el dedo, sin separar las palabras. */
+  margin-inline: -8px;
+  padding-inline: 8px;
 }
 
 .gallery,
@@ -98,6 +103,7 @@
 .product-text {
   color: var(--text-soft);
   font-size: 18px;
+  line-height: 1.7;
   /* Los renglones que escribió la administradora. */
   white-space: pre-line;
 }
@@ -153,6 +159,18 @@
 }
 
 @media (min-width: 700px) {
+  .product {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  }
+
+  .breadcrumb {
+    grid-column: 1 / -1;
+  }
+
+  .product-info h1 {
+    font-size: 36px;
+  }
+
   .suggestions h2 {
     font-size: 36px;
   }
@@ -164,11 +182,10 @@
 
 @media (min-width: 900px) {
   .product {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-    gap: 16px 48px;
+    gap: 32px 48px;
   }
 
-  .breadcrumb {
-    grid-column: 1 / -1;
+  .product-info h1 {
+    font-size: 46px;
   }
 }
