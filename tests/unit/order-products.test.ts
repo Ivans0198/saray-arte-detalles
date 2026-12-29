@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { getContact } from "../../app/lib/contact.server";
 import {
   listOrderProducts,
   parseProductIds,
 } from "../../app/lib/order-products.server";
+import { loader } from "../../app/routes/order-products";
 import { createTestDb } from "../support/test-db";
 
 describe("the ids of an order", () => {
@@ -76,6 +76,15 @@ describe("the products of an order", () => {
   });
 
   it("come with no number while the store has no WhatsApp", async () => {
-    expect((await getContact(db)).whatsapp).toBeNull();
+    await insert(1);
+    const request = new Request("https://tienda.test/pedido/productos?ids=1");
+    const response = await loader({
+      request,
+      context: { env: { DB: db } },
+    } as unknown as Parameters<typeof loader>[0]);
+    expect(await response.json()).toMatchObject({
+      whatsapp: null,
+      products: [{ id: 1 }],
+    });
   });
 });

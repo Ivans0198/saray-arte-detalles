@@ -4,6 +4,8 @@ import type { Availability, Place } from "./product-rules";
 export const MAX_QUANTITY = 99;
 /** El tamaño del catálogo: un pedido no puede tener más productos. */
 export const MAX_ORDER_LINES = 300;
+/** Un id más largo no es de un producto. */
+export const MAX_ID_DIGITS = 9;
 
 /** Un producto del pedido, como lo vio el cliente. */
 export interface OrderLine {
@@ -67,7 +69,10 @@ function isOrderLine(value: unknown): value is OrderLine {
   if (typeof value !== "object" || value === null) return false;
   const { id, name, quantity, price } = value as Record<string, unknown>;
   return (
+    typeof id === "number" &&
     Number.isInteger(id) &&
+    id > 0 &&
+    id < 10 ** MAX_ID_DIGITS &&
     typeof name === "string" &&
     typeof quantity === "number" &&
     Number.isInteger(quantity) &&

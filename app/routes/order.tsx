@@ -1,5 +1,5 @@
 import "../styles/order.css";
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Link, useRevalidator } from "react-router";
 import type { Route } from "./+types/order";
 import { OrderLine } from "../components/order-line";
@@ -65,6 +65,23 @@ function EmptyOrder() {
       </Link>
     </div>
   );
+}
+
+/**
+ * Los avisos de precio siguen mientras la pantalla esté abierta: al volver a
+ * consultar, lo guardado ya tiene el precio nuevo y no habría de qué avisar.
+ */
+function useShownPrices(
+  latest: Record<number, number>,
+): Record<number, number> {
+  const [seen, setSeen] = useState(latest);
+  const [shown, setShown] = useState(latest);
+  if (latest !== seen) {
+    setSeen(latest);
+    // Se queda el primero que vio.
+    setShown({ ...latest, ...shown });
+  }
+  return shown;
 }
 
 function Unchecked({ order }: { order: OrderLines }) {
@@ -134,7 +151,8 @@ function CheckedLines({
 }
 
 export default function Order({ loaderData }: Route.ComponentProps) {
-  const { checkedIds, products, previousPrices } = loaderData;
+  const { checkedIds, products } = loaderData;
+  const previousPrices = useShownPrices(loaderData.previousPrices);
   const order = useOrder();
   const { revalidate } = useRevalidator();
   // Los que se agregaron después, en otra pestaña, esperan su precio.

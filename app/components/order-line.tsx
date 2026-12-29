@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import type { ReviewedLine } from "../lib/order";
-import { formatCop } from "../lib/price";
+import { currentPrice, formatCop } from "../lib/price";
 import { AVAILABILITY_LABELS } from "../lib/product-rules";
 import { QuantityField } from "./quantity-field";
 
@@ -34,11 +34,12 @@ function Description({
         {product.availability === "made_to_order" &&
           ` · ${AVAILABILITY_LABELS.made_to_order}`}
       </p>
-      {previousPrice !== undefined && (
-        <p className="order-line-notice">
-          Cambió de precio. Antes costaba {formatCop(previousPrice)}.
-        </p>
-      )}
+      {previousPrice !== undefined &&
+        previousPrice !== currentPrice(product) && (
+          <p className="order-line-notice">
+            Cambió de precio. Antes costaba {formatCop(previousPrice)}.
+          </p>
+        )}
     </>
   );
 }

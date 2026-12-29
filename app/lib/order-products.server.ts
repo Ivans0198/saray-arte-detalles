@@ -1,9 +1,12 @@
-import { MAX_ORDER_LINES, type OrderProduct } from "./order";
+import { MAX_ID_DIGITS, MAX_ORDER_LINES, type OrderProduct } from "./order";
 import { selectStoreProducts } from "./products.server";
+
+const ID = `\\d{1,${MAX_ID_DIGITS}}`;
+const IDS = new RegExp(`^${ID}(,${ID})*$`);
 
 /** Los ids de `?ids=1,2`, o null si no son números o son demasiados. */
 export function parseProductIds(text: string | null): number[] | null {
-  if (text === null || !/^\d{1,9}(,\d{1,9})*$/.test(text)) return null;
+  if (text === null || !IDS.test(text)) return null;
   const ids = text.split(",").map(Number);
   return ids.length > MAX_ORDER_LINES ? null : ids;
 }

@@ -1,4 +1,9 @@
-import { Link, NavLink, Outlet } from "react-router";
+import {
+  Link,
+  NavLink,
+  Outlet,
+  type ShouldRevalidateFunctionArgs,
+} from "react-router";
 import type { Route } from "./+types/store-layout";
 import { Logo } from "../components/logo";
 import { StoreContact } from "../components/store-contact";
@@ -7,6 +12,18 @@ import { getContact } from "../lib/contact.server";
 
 export async function loader({ context }: Route.LoaderArgs) {
   return { contact: await getContact(context.env.DB) };
+}
+
+/**
+ * Volver a consultar los precios de la misma página no pide el contacto otra
+ * vez: sin conexión, esa solicitud cambiaría toda la página por un error.
+ */
+export function shouldRevalidate({
+  currentUrl,
+  nextUrl,
+  defaultShouldRevalidate,
+}: ShouldRevalidateFunctionArgs): boolean {
+  return currentUrl.href !== nextUrl.href && defaultShouldRevalidate;
 }
 
 export default function StoreLayout({ loaderData }: Route.ComponentProps) {

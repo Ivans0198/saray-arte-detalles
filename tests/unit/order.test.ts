@@ -78,13 +78,17 @@ describe("the saved order", () => {
     ["a quantity of zero", JSON.stringify([line({ quantity: 0 })])],
     ["half a unit", JSON.stringify([line({ quantity: 1.5 })])],
     ["a quantity over 99", JSON.stringify([line({ quantity: 100 })])],
+    ["an id the store refuses", JSON.stringify([line({ id: -1 })])],
+    ["an id that is too long", JSON.stringify([line({ id: 1e9 })])],
     ["a repeated product", JSON.stringify([line(), line()])],
   ])("is empty with %s", (_case, text) => {
     expect(parseOrder(text)).toEqual([]);
   });
 
   it("never has more products than the catalogue", () => {
-    const lines = Array.from({ length: 301 }, (_, id) => line({ id }));
+    const lines = Array.from({ length: 301 }, (_, index) =>
+      line({ id: index + 1 }),
+    );
     expect(parseOrder(JSON.stringify(lines))).toHaveLength(300);
   });
 });

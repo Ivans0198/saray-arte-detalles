@@ -5,6 +5,7 @@ import {
   expectAccessible,
   expectNoOverflow,
   expectScreen,
+  goOffline,
   waitForHydration,
 } from "./support/panel";
 
@@ -206,6 +207,34 @@ test("without connection the order stays and can be retried", async ({
   await expect(summary(page)).toContainText("$24.000");
 });
 
+test("trying again without connection keeps the order on the screen", async ({
+  page,
+}) => {
+  await add(page, "iman-chiva", 2);
+  await page.route("**/pedido/productos*", (route) => route.abort());
+  await openOrder(page);
+  await goOffline(page);
+  const retry = page.getByRole("button", { name: "Intentar de nuevo" });
+  await retry.click();
+  await expect(retry).toBeEnabled();
+  await expect(line(page, `2 × ${CHIVA}`)).toBeVisible();
+  await expect(page.getByRole("alert")).toContainText("Revisa tu conexión");
+});
+
+test("a new price is still told after adding in another tab", async ({
+  page,
+  context,
+}) => {
+  await add(page, "iman-chiva");
+  await changeSaved(page, { price: 10_000 });
+  await openOrder(page);
+  await expect(line(page, CHIVA)).toContainText("Antes costaba $10.000");
+  const other = await context.newPage();
+  await add(other, "pocillo-con-plato-medellin");
+  await expect(line(page, POCILLO)).toContainText("$30.000");
+  await expect(line(page, CHIVA)).toContainText("Antes costaba $10.000");
+});
+
 test("a list of products that is not one is refused", async ({ request }) => {
   const response = await request.get("/pedido/productos?ids=uno");
   expect(response.status()).toBe(400);
@@ -269,6 +298,25 @@ for (const { name, width, height } of VIEWPORTS) {
       await openOrder(page);
       await expect(page.getByRole("alert")).toBeVisible();
       await expectGoodScreen(page, "pedido-sin-conexion");
+    });
+
+    test("trying again", async ({ page }) => {
+      await add(page, "iman-chiva", 2);
+      await page.route("**/pedido/productos*", (route) => route.abort());
+      await openOrder(page);
+      await page.unroute("**/pedido/productos*");
+      await page.route("**/pedido/productos*", () => undefined);
+      await page.getByRole("button", { name: "Intentar de nuevo" }).click();
+      await expect(page.getByText("Consultando…")).toBeVisible();
+      await expectGoodScreen(page, "pedido-reintentando");
+    });
+
+    test("the most of a product", async ({ page }) => {
+      await add(page, "pocillo-con-plato-medellin");
+      await changeSaved(page, { quantity: 99 });
+      await add(page, "pocillo-con-plato-medellin");
+      await expect(addedNotice(page)).toContainText("el máximo por producto");
+      await expectGoodScreen(page, "detalle-maximo");
     });
 
     test("loading", async ({ page }) => {

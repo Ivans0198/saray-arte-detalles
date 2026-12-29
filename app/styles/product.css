@@ -152,7 +152,8 @@
 }
 
 .add-to-order .button {
-  flex: 1 1 200px;
+  flex: 1 1 160px;
+  padding-inline: 16px;
 }
 
 .add-to-order [role="status"] {
