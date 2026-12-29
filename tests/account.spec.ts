@@ -7,6 +7,7 @@ import {
   randomIpHeader,
   signIn,
   waitForHydration,
+  waitForSaved,
 } from "./support/panel";
 
 // Las cuentas y los enlaces los crea scripts/datos-e2e.mjs. Cada test que
@@ -272,6 +273,7 @@ for (const { name, width, height } of VIEWPORTS) {
       await choosePassword(page, NEW_PASSWORD);
       await page.getByRole("button", { name: "Cambiar contraseña" }).click();
       await expect(page.getByRole("status")).toBeVisible();
+      await waitForSaved(page);
       await expectGoodScreen(page, "cuenta-lista");
     });
   });

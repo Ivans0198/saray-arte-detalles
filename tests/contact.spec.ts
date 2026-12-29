@@ -7,6 +7,7 @@ import {
   goOffline,
   signIn,
   waitForHydration,
+  waitForSaved,
 } from "./support/panel";
 
 // El contacto es uno solo y lo ven todas las pantallas: estos tests van en
@@ -257,6 +258,7 @@ for (const { name, width, height } of VIEWPORTS) {
       // Con los mismos datos: guarda sin cambiar la tienda.
       await save(page);
       await expect(page.getByText("Guardamos el contacto")).toBeVisible();
+      await waitForSaved(page);
       await expectGoodScreen(page, `contacto-guardado-${name}`);
     });
 

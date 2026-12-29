@@ -8,6 +8,7 @@ import {
   goOffline,
   signIn,
   waitForHydration,
+  waitForSaved,
 } from "./support/panel";
 
 // Los que cambian categorías llevan @cambia, y cada uno crea las suyas.
@@ -266,6 +267,7 @@ for (const { name, width, height } of VIEWPORTS) {
       await press(page, "Renombrar Platos");
       await press(page, "Guardar");
       await expect(page.getByText("Ahora se llama «Platos»")).toBeVisible();
+      await waitForSaved(page);
       await expectGoodScreen(page, "categorias-guardada");
     });
 

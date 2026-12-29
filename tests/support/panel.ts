@@ -42,6 +42,14 @@ export async function waitForHydration(page: Page): Promise<void> {
 }
 
 /**
+ * Espera a que el panel termine de guardar: el aviso de que quedó guardado sale
+ * un momento antes, con los botones todavía ocupados.
+ */
+export async function waitForSaved(page: Page): Promise<void> {
+  await expect(page.getByText(/^(Guardando|Ocultando)…$/)).toHaveCount(0);
+}
+
+/**
  * Corta la conexión cuando la página terminó de cargar: React Router todavía
  * pide la lista de rutas después de pintarla.
  */
