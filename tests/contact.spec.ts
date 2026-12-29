@@ -48,6 +48,14 @@ async function fill(page: Page, contact: Partial<Contact>): Promise<void> {
   }
 }
 
+/** Deja un producto que ningún otro test cambia en el pedido de este navegador. */
+async function addToOrder(page: Page): Promise<void> {
+  await page.goto("/tienda/imanes-guitarra-medellin");
+  await waitForHydration(page);
+  await page.getByRole("button", { name: "Agregar al pedido" }).click();
+  await expect(page.getByRole("link", { name: "Ver mi pedido" })).toBeVisible();
+}
+
 /** Deja el contacto así sin pasar por la pantalla. */
 async function setContact(page: Page, contact: Contact): Promise<void> {
   await signIn(page);
@@ -199,7 +207,68 @@ test.describe("changing the contact", CHANGES, () => {
     await expect(page.getByText(PROMISE)).toBeVisible();
   });
 
+  /** Los números a los que se abrió un chat, sin salir a WhatsApp. */
+  async function openReadyOrder(page: Page): Promise<string[]> {
+    const chats: string[] = [];
+    await page.route("https://wa.me/**", async (route) => {
+      chats.push(new URL(route.request().url()).pathname);
+      await route.fulfill({ status: 204 });
+    });
+    await addToOrder(page);
+    await page.goto("/pedido");
+    await page.getByLabel("Nombre").fill("Ana");
+    await page.getByLabel("Ciudad").fill("Cali");
+    return chats;
+  }
+  const send = (page: Page) =>
+    page.getByRole("button", { name: "Enviar pedido" });
+
+  test("an open order goes to the number that was just saved", async ({
+    page,
+  }) => {
+    const chats = await openReadyOrder(page);
+    await setContact(page, { ...SAVED, whatsapp: "311 000 0000" });
+    await send(page).click();
+    await expect.poll(() => chats).toEqual(["/573110000000"]);
+  });
+
+  test("an open order is not sent when the number was just erased", async ({
+    page,
+  }) => {
+    const chats = await openReadyOrder(page);
+    await setContact(page, EMPTY);
+    await send(page).click();
+    await expect(page.getByText("no recibe pedidos")).toBeVisible();
+    await expect(send(page)).toHaveCount(0);
+    expect(chats).toEqual([]);
+  });
+
   for (const { name, width, height } of VIEWPORTS) {
+    test(`an order without WhatsApp @ ${name}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await setContact(page, { ...SAVED, whatsapp: "" });
+      await addToOrder(page);
+      await expect(page.getByText("no recibe pedidos")).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Pedir ahora" }),
+      ).toHaveCount(0);
+      await expectNoOverflow(page);
+      await expectAccessible(page);
+      await page.mouse.move(0, 0);
+      // Los demás tests cambian las sugerencias: solo se captura el producto.
+      await expect
+        .soft(page.locator(".product"))
+        .toHaveScreenshot(`detalle-sin-whatsapp-${name}.png`, {
+          caret: "hide",
+          maxDiffPixels: 20,
+        });
+
+      await page.goto("/pedido");
+      await expect(page.getByText("no recibe pedidos")).toBeVisible();
+      await expect(page.getByLabel("Nombre")).toHaveCount(0);
+      await expectGoodScreen(page, `pedido-sin-whatsapp-${name}`);
+    });
+
     test(`missing WhatsApp and empty contact @ ${name}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await setContact(page, { ...EMPTY, email: SAVED.email });

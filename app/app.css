@@ -142,6 +142,36 @@ svg {
   color: #fff;
 }
 
+.button-whatsapp {
+  gap: 10px;
+  background: var(--stock);
+  color: #fff;
+}
+
+.button-whatsapp:hover,
+.button-whatsapp:active,
+.button-whatsapp[aria-disabled="true"] {
+  background: #0b5f31;
+  color: #fff;
+}
+
+.button-whatsapp[aria-disabled="true"],
+.button-yellow[aria-disabled="true"] {
+  cursor: progress;
+}
+
+.button-yellow {
+  gap: 10px;
+  background: var(--yellow);
+  color: var(--text);
+}
+
+.button-yellow:hover,
+.button-yellow:active,
+.button-yellow[aria-disabled="true"] {
+  background: #dd9f1b;
+}
+
 .button-outline {
   min-height: 44px;
   border-color: var(--brown);

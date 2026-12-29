@@ -160,6 +160,29 @@
   flex-basis: 100%;
 }
 
+.add-to-order > .product-notice {
+  flex-basis: 100%;
+}
+
+.order-now {
+  display: grid;
+  flex-basis: 100%;
+  gap: 12px;
+}
+
+.order-now [role="alert"]:empty {
+  display: none;
+}
+
+.order-now-note {
+  color: var(--text-meta);
+  font-size: 14px;
+}
+
+.add-to-order [role="status"]:empty {
+  display: none;
+}
+
 .product-notice {
   display: flex;
   flex-wrap: wrap;
@@ -173,7 +196,7 @@
 }
 
 .product-notice:has(a) {
-  padding-block: 4px;
+  padding-block: 8px;
   border-color: var(--stock);
 }
 

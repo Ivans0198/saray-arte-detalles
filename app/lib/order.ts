@@ -109,6 +109,22 @@ export function reviewOrder(
   });
 }
 
+/** Si el cliente vería lo mismo: disponibilidad, nombre y valor de cada uno. */
+export function isSameReview(
+  one: readonly ReviewedLine[],
+  other: readonly ReviewedLine[],
+): boolean {
+  const seen = (lines: readonly ReviewedLine[]) =>
+    JSON.stringify(
+      lines.map(({ product, amount }) => [
+        product?.name,
+        product?.availability,
+        amount,
+      ]),
+    );
+  return seen(one) === seen(other);
+}
+
 /** Lo que se puede pedir hoy. */
 export function orderTotals(lines: readonly ReviewedLine[]): {
   units: number;
