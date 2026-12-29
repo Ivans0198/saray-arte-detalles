@@ -131,6 +131,17 @@ svg {
   color: #fff;
 }
 
+.button-brown {
+  background: var(--brown);
+  color: #fff;
+}
+
+.button-brown:hover,
+.button-brown:active {
+  background: var(--footer);
+  color: #fff;
+}
+
 .button-outline {
   min-height: 44px;
   border-color: var(--brown);
@@ -166,7 +177,10 @@ svg {
 
 .nav {
   display: flex;
-  gap: 24px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 24px;
 }
 
 .nav a {
@@ -175,6 +189,17 @@ svg {
   min-height: 44px;
   font-weight: 500;
   text-decoration: none;
+}
+
+.nav .nav-order {
+  gap: 8px;
+  padding: 0 16px;
+  border: 1.5px solid var(--brown);
+  border-radius: var(--radius-pill);
+}
+
+.nav .nav-order[aria-current="page"] {
+  border-color: var(--red);
 }
 
 .nav a[aria-current="page"] {

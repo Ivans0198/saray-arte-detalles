@@ -145,6 +145,45 @@
   color: var(--red-dark);
 }
 
+.add-to-order {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.add-to-order .button {
+  flex: 1 1 160px;
+  padding-inline: 16px;
+}
+
+.add-to-order [role="status"] {
+  flex-basis: 100%;
+}
+
+.product-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+}
+
+.product-notice:has(a) {
+  padding-block: 4px;
+  border-color: var(--stock);
+}
+
+.product-notice a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+
 .suggestions {
   background: var(--sand);
 }

@@ -1,6 +1,7 @@
 import "../styles/product.css";
 import { Link, data, isRouteErrorResponse } from "react-router";
 import type { Route } from "./+types/product";
+import { AddToOrder } from "../components/add-to-order";
 import { Price } from "../components/price";
 import { ProductCard } from "../components/product-card";
 import { ProductGallery } from "../components/product-gallery";
@@ -100,6 +101,7 @@ export default function Product({ loaderData }: Route.ComponentProps) {
           <Price price={product.price} discountPrice={product.discountPrice} />
           {description && <p className="product-text">{description}</p>}
           <Details product={product} />
+          <AddToOrder key={id} product={product} />
         </div>
       </div>
       <Suggestions products={suggestions} />

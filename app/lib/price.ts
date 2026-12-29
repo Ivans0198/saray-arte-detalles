@@ -20,6 +20,11 @@ export function formatCop(pesos: number): string {
   return `$${formatThousands(pesos)}`;
 }
 
+/** Lo que paga el cliente hoy. */
+export function currentPrice({ price, discountPrice }: Pricing): number {
+  return discountPrice ?? price;
+}
+
 export function priceView({ price, discountPrice }: Pricing): PriceView {
   if (discountPrice === null) {
     return { current: formatCop(price), previous: null };
