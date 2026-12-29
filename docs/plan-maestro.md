@@ -9,7 +9,7 @@ por spec, plan, tareas y tickets antes de escribir código.
 | ----- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ---------- | ------------------------------------ |
 | 1     | Administrar el catálogo      | Cuenta de la administradora. Lista de productos con buscar y filtrar. Crear, editar, ocultar y eliminar productos. Precio y precio con descuento. Existencia, etiqueta, fotos. Categorías.             | L      | La cáscara | `specs/2-administrar-catalogo/` (#2) |
 | 2     | Pedir por WhatsApp           | WhatsApp, Instagram y correo editables desde el panel. Detalle de producto. Carrito con cantidades. Datos de envío. Mensaje de WhatsApp con el pedido y el total.                                      | L      | 1          | `specs/22-pedir-por-whatsapp/` (#22) |
-| 3     | Portada y recorrer la tienda | Portada completa: categorías, los más pedidos, pieza de la semana, cómo comprar y nosotros, con textos editables. Buscar, filtrar, ordenar y paginar la tienda. Formulario de contacto y sus mensajes. | L      | 1          | Pendiente                            |
+| 3     | Portada y recorrer la tienda | Portada completa: categorías, los más pedidos, pieza de la semana, cómo comprar y nosotros, con textos editables. Buscar, filtrar, ordenar y paginar la tienda. Formulario de contacto y sus mensajes. | L      | 1          | `specs/36-portada-y-tienda/` (#36)   |
 
 ## Orden y carriles
 
