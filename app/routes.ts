@@ -10,6 +10,7 @@ export default [
   layout("routes/store-layout.tsx", [
     index("routes/home.tsx"),
     route("tienda", "routes/store.tsx"),
+    route("tienda/:slug", "routes/product.tsx"),
   ]),
   route("media/:key", "routes/media.ts"),
   ...prefix("admin", [

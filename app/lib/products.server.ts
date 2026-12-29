@@ -1,5 +1,5 @@
 import type { Pricing } from "./price";
-import type { Availability } from "./product-rules";
+import type { Availability, Place } from "./product-rules";
 
 export interface Product extends Pricing {
   id: number;
@@ -7,7 +7,7 @@ export interface Product extends Pricing {
   name: string;
   category: string;
   categoryId: number;
-  place: string;
+  place: Place;
   availability: Availability;
   badge: string | null;
   /** La foto principal, o null si todavía no tiene. */
@@ -41,16 +41,29 @@ function toProduct<P extends Product>({
   return { ...row, discountPrice: discount_price, visible: visible === 1 };
 }
 
-/** Lo que ve el cliente: solo los productos visibles que tienen foto. */
-export async function listStoreProducts(
+interface Selection {
+  /** Lo que sigue a las condiciones de la tienda: `AND`, `ORDER BY`, `LIMIT`. */
+  clauses: string;
+  values?: unknown[];
+}
+
+/** La tienda no muestra lo oculto ni lo que todavía no tiene foto. */
+export async function selectStoreProducts(
   db: D1Database,
+  { clauses, values = [] }: Selection,
 ): Promise<StoreProduct[]> {
   const { results } = await db
     .prepare(
-      `${PRODUCTS} WHERE p.visible = 1 AND f.path IS NOT NULL ORDER BY p.id`,
+      `${PRODUCTS} WHERE p.visible = 1 AND f.path IS NOT NULL ${clauses}`,
     )
+    .bind(...values)
     .all<ProductRow<StoreProduct>>();
   return results.map(toProduct);
+}
+
+/** Lo que ve el cliente: solo los productos visibles que tienen foto. */
+export function listStoreProducts(db: D1Database): Promise<StoreProduct[]> {
+  return selectStoreProducts(db, { clauses: "ORDER BY p.id" });
 }
 
 /** Lo que ve la administradora: también los ocultos y los que no tienen foto. */

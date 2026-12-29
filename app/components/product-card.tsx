@@ -1,8 +1,9 @@
+import { Link } from "react-router";
 import type { Pricing } from "../lib/price";
 import { AVAILABILITY_LABELS, type Availability } from "../lib/product-rules";
 import { Price } from "./price";
 
-interface ProductCardProps extends Pricing {
+interface CardProduct extends Pricing {
   name: string;
   category: string;
   place: string;
@@ -11,8 +12,20 @@ interface ProductCardProps extends Pricing {
   photo: string | null;
 }
 
+interface ProductCardProps {
+  product: CardProduct;
+  /** La dirección del detalle. Sin ella, la tarjeta no lleva enlace. */
+  to?: string;
+  /** El nivel de su título en la página. */
+  heading?: "h2" | "h3";
+}
+
 /** La tarjeta de la tienda. La vista previa del panel usa esta misma. */
-export function ProductCard({ product }: { product: ProductCardProps }) {
+export function ProductCard({
+  product,
+  to,
+  heading: Heading = "h2",
+}: ProductCardProps) {
   const { availability, badge, photo } = product;
   return (
     <article className="product-card">
@@ -25,7 +38,9 @@ export function ProductCard({ product }: { product: ProductCardProps }) {
       <p className="product-meta">
         {product.category} · {product.place}
       </p>
-      <h2>{product.name}</h2>
+      <Heading>
+        {to ? <Link to={to}>{product.name}</Link> : product.name}
+      </Heading>
       {availability !== "in_stock" && (
         <p className={`product-availability is-${availability}`}>
           {AVAILABILITY_LABELS[availability]}

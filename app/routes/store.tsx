@@ -26,7 +26,7 @@ export default function Store({ loaderData }: Route.ComponentProps) {
         <ul className="product-grid">
           {products.map((product) => (
             <li key={product.id}>
-              <ProductCard product={product} />
+              <ProductCard product={product} to={`/tienda/${product.slug}`} />
             </li>
           ))}
         </ul>
