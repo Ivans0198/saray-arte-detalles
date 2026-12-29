@@ -31,4 +31,4 @@
 
 ## Notes
 
-- La persona aprobó las aclaraciones el 2026-12-29.
+- Las aclaraciones son propuestas del agente. Falta que la persona las apruebe.
