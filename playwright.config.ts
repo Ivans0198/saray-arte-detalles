@@ -22,7 +22,8 @@ export default defineConfig({
   // ruta, cada captura conserva su nombre.
   projects: [
     { name: "mira", grepInvert: CHANGES_DATA, teardown: "cambia" },
-    { name: "cambia", grep: CHANGES_DATA },
+    // De uno en uno: el contacto es el mismo para todos los tests.
+    { name: "cambia", grep: CHANGES_DATA, workers: 1 },
   ],
   snapshotPathTemplate:
     "{testDir}/{testFilePath}-snapshots/{arg}-{platform}{ext}",

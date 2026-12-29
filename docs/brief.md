@@ -35,11 +35,15 @@ en `docs/mockups/`.
 - Las pantallas de admin que el diseño no trae (ingreso, categorías, textos,
   mensajes, contacto) siguen el estilo de las dos que sí.
 
-## Lo que ya hace la cáscara
+## Lo que ya hace la tienda
 
 - `/`: la primera sección de la portada.
-- `/tienda`: los productos visibles desde la base, con su descuento.
-- `/admin`: ingreso, lista de productos en solo lectura y cierre de sesión.
+- `/tienda` y `/tienda/<producto>`: los productos visibles, con su descuento, y
+  el detalle de cada uno.
+- `/pedido`: el pedido, que se guarda en el navegador del cliente y sale por
+  WhatsApp.
+- `/admin`: productos con sus fotos, categorías, contacto y cuenta. Entra una
+  sola administradora.
 
 ## Lo que falta
 
@@ -47,14 +51,10 @@ en `docs/mockups/`.
 | ---------------------------------------- | ------------------------------------------- |
 | Portada completa y formulario            | `inicio`, `inicio-tablet`, `inicio-celular` |
 | Tienda: buscar, filtrar, ordenar, página | `tienda`, `tienda-tablet`, `tienda-celular` |
-| Detalle de producto                      | `producto`, `producto-celular`              |
-| Carrito y envío por WhatsApp             | `pedido`, `pedido-celular`                  |
-| Admin: lista de productos                | `admin-productos`                           |
-| Admin: crear, editar, quitar, fotos      | `admin-editar`                              |
-| Admin: categorías, textos y mensajes     | sin mockup                                  |
-| Admin: WhatsApp, Instagram y correo      | sin mockup                                  |
+| Admin: textos y mensajes                 | sin mockup                                  |
 
 ## Por decidir
 
+- El WhatsApp, el Instagram y el correo de la tienda. Se escriben en el panel.
 - Los precios reales. El descuento del imán de Guatapé ($18.000 a $15.000) es
   un ejemplo para ver el precio tachado.
