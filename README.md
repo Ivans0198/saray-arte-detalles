@@ -15,8 +15,10 @@ npm run dev  # http://localhost:3520, con los productos de ejemplo
 npm run admin:enlace -- tu-correo@example.com
 ```
 
-Para publicarla en tu dominio desde tu computador:
-[`docs/DEMO.md`](docs/DEMO.md).
+Para recibir pedidos, escribe el WhatsApp de la tienda en `/admin/contacto`.
+
+Para publicarla en Cloudflare: [`docs/PUBLICAR.md`](docs/PUBLICAR.md). Para
+mostrarla en tu dominio desde tu computador: [`docs/DEMO.md`](docs/DEMO.md).
 
 ## Comprobarla
 

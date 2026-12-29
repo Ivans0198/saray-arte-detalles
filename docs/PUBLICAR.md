@@ -75,12 +75,26 @@ El comando crea la cuenta, si no existe, y muestra un enlace de activación. Con
 - Si olvida la contraseña, genera otro. Al usarlo, la anterior deja de servir y
   se cierran las sesiones abiertas.
 
-## 6. Compruébalo
+## 6. Pon el contacto de la tienda
+
+Sin un WhatsApp guardado, la tienda no recibe pedidos. La administradora lo pone
+desde el panel:
+
+1. Entra a `/admin` y abre **Contacto**.
+2. Escribe el WhatsApp de la tienda, con o sin el 57. Ahí llegan los pedidos.
+3. Escribe el Instagram y el correo, si los tiene. Son opcionales.
+4. Pulsa **Guardar**. El pie de la tienda enlaza a los que escribió.
+
+Se puede cambiar cuando quiera: los pedidos siguientes van al número nuevo.
+
+## 7. Compruébalo
 
 1. Abre la tienda: se ven los productos con sus fotos.
 2. La administradora entra a `/admin` y crea un producto de prueba con una foto.
 3. Lo muestra y lo mira en la tienda. Si la foto se ve, el almacén funciona.
 4. Lo elimina.
+5. Desde un celular, agrega un producto a **Mi pedido** y envíalo. WhatsApp se
+   abre con el número de la tienda y el mensaje escrito.
 
 ## Si algo sale mal
 
