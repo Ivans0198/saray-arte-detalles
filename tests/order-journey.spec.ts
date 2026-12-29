@@ -6,12 +6,15 @@ import {
   signIn,
   waitForHydration,
 } from "./support/panel";
+import { createPng } from "./support/photo-file";
 
 // El recorrido de specs/22-pedir-por-whatsapp/quickstart.md, en el celular. La
 // clienta y la administradora usan navegadores distintos.
 const [{ width, height }] = VIEWPORTS;
-const FIRST = "Imanes guitarra de Guatapé";
-const SECOND = "Producto de prueba por encargo";
+const FIRST = "Llavero del pedido";
+const SECOND = "Plato del pedido";
+const RED = [215, 38, 30] as const;
+const BLUE = [30, 80, 200] as const;
 const NEW_PRICE = 50_000;
 const PANEL_LINKS = 'a[href^="/admin"]';
 
@@ -68,8 +71,54 @@ async function openFromStore(shop: Page, name: string): Promise<void> {
   await expect(shop.getByRole("heading", { level: 1, name })).toBeVisible();
 }
 
-// El contacto es de todos: queda como estaba, aunque el recorrido falle.
+/** Crea un producto con sus fotos y lo muestra en la tienda. */
+async function createProduct(
+  admin: Page,
+  {
+    name,
+    photos,
+  }: { name: string; photos: (readonly [number, number, number])[] },
+): Promise<void> {
+  await admin.goto("/admin/productos/nuevo");
+  await waitForHydration(admin);
+  await admin.getByRole("textbox", { name: "Nombre" }).fill(name);
+  await admin.getByLabel("Lugar").selectOption("Guatapé");
+  await admin.getByLabel("Precio (COP)").fill("25.000");
+  await admin.getByLabel("Categoría").selectOption("Platos");
+  await admin.getByLabel("Subir foto").setInputFiles(
+    photos.map((color, index) => ({
+      name: `${index}.png`,
+      mimeType: "image/png",
+      buffer: createPng([60, 40], color),
+    })),
+  );
+  await expect(
+    admin.getByRole("list", { name: "Fotos" }).getByRole("listitem"),
+  ).toHaveCount(photos.length);
+  await press(admin, "Guardar");
+  await admin.getByRole("checkbox", { name: `tienda: ${name}` }).click();
+  await expect(
+    admin.getByRole("listitem").filter({ hasText: name }),
+  ).toContainText("Visible");
+}
+
+async function deleteProduct(admin: Page, name: string): Promise<void> {
+  await admin.goto("/admin");
+  const links = admin.getByRole("link", { name: `Editar ${name}` });
+  // Si el recorrido falló antes de crearlo, no hay nada que eliminar.
+  for (const link of await links.all()) {
+    const path = (await link.getAttribute("href")) ?? "";
+    const response = await admin.request.post(path, {
+      form: { intent: "delete" },
+    });
+    expect(response.ok(), `no se eliminó ${name}`).toBe(true);
+  }
+}
+
+// Todo queda como estaba, aunque el recorrido falle: el contacto es de todos.
 test.afterEach(async ({ page }) => {
+  await deleteProduct(page, FIRST);
+  await deleteProduct(page, SECOND);
   const response = await page.request.post("/admin/contacto", {
     form: {
       whatsapp: "300 123 4567",
@@ -86,6 +135,8 @@ test(
   async ({ page: admin, browser, baseURL }) => {
     test.slow();
     await signIn(admin);
+    await createProduct(admin, { name: FIRST, photos: [RED, BLUE] });
+    await createProduct(admin, { name: SECOND, photos: [BLUE] });
     const customer = await browser.newContext({
       baseURL,
       viewport: { width, height },
@@ -122,6 +173,10 @@ test(
       await openFromStore(shop, FIRST);
       await expect(
         shop.getByRole("heading", { name: "También te puede gustar" }),
+      ).toBeVisible();
+      await press(shop, "Ver la foto 2 de 2");
+      await expect(
+        shop.getByRole("img", { name: `${FIRST}, foto 2 de 2` }),
       ).toBeVisible();
       await expectGoodPage(shop);
     });
