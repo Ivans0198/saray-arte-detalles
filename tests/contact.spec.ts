@@ -98,6 +98,7 @@ test("wrong data is not saved and stays written", async ({ page }) => {
   await expect(field(page, "whatsapp")).toBeFocused();
   await expect(field(page, "whatsapp")).toHaveValue("300 123");
   await expect(field(page, "instagram")).toHaveValue("@otra.tienda");
+  await expect(field(page, "email")).toHaveValue("sin arroba");
   await page.goto("/tienda");
   await expect(footer(page)).not.toContainText("otra.tienda");
 });
@@ -144,6 +145,25 @@ test.describe("changing the contact", CHANGES, () => {
     ).toHaveAttribute("href", "https://wa.me/573110000000");
     await expect(footer(page)).toContainText("@otra.tienda");
     await expect(footer(page)).toContainText("otra@example.test");
+  });
+
+  test("a recovered contact is saved without losing the place", async ({
+    page,
+  }) => {
+    await openContact(page);
+    await fill(page, { whatsapp: "311 000 0000" });
+    await page.context().clearCookies();
+    await save(page);
+    await expect(page).toHaveURL(/\/admin\/ingresar/);
+    await signIn(page);
+    await page.goto("/admin/contacto");
+    await expect(page.getByText("Recuperamos lo que habías")).toBeVisible();
+
+    await page.getByRole("button", { name: "Guardar" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Guardamos el contacto")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Guardar" })).toBeFocused();
+    await expect(field(page, "whatsapp")).toHaveValue("+57 311 000 0000");
   });
 
   test("an erased value leaves the store and the others stay", async ({

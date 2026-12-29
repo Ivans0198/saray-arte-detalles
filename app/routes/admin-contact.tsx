@@ -14,7 +14,7 @@ import {
 import { getContact, saveContact } from "../lib/contact.server";
 import { loadWithDraft, sendKeepingDraft } from "../lib/product-submit";
 import { UNAVAILABLE } from "../lib/send-or-fail";
-import { useFocusFirstError } from "../lib/use-focus-first-error";
+import { useFocusAfterSave } from "../lib/use-focus-after-save";
 import { useIsSaving } from "../lib/use-is-saving";
 
 export function meta() {
@@ -80,15 +80,16 @@ export async function clientAction({
 function ContactForm({
   values,
   result,
+  onSubmit,
 }: {
   values: ContactInput;
   result: ContactResult | undefined;
+  onSubmit: () => void;
 }) {
   const isSaving = useIsSaving();
-  const form = useFocusFirstError(result);
   const errors = result?.kind === "invalid" ? result.errors : null;
   return (
-    <Form method="post" className="account-form" ref={form} noValidate>
+    <Form method="post" className="account-form" noValidate onSubmit={onSubmit}>
       <FormField
         label="WhatsApp"
         hint="Aquí llegan los pedidos. Por ejemplo, 300 123 4567."
@@ -173,6 +174,7 @@ export default function AdminContact({
   actionData,
 }: Route.ComponentProps) {
   const { email, saved, draft } = loaderData;
+  const focusAfterSave = useFocusAfterSave();
   const typed = actionData?.kind === "invalid" ? actionData.input : draft;
   return (
     <AdminShell email={email}>
@@ -186,6 +188,13 @@ export default function AdminContact({
         key={draft ? "borrador" : "guardado"}
         values={{ ...saved, ...typed }}
         result={actionData}
+        // El botón se desactiva al guardar, y con eso pierde el foco.
+        onSubmit={() =>
+          focusAfterSave(
+            ".account-form [aria-invalid=true]",
+            ".account-form .button",
+          )
+        }
       />
     </AdminShell>
   );
