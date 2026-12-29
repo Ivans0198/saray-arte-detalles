@@ -2,19 +2,16 @@ import "../styles/order.css";
 import { type ReactNode, useEffect, useState } from "react";
 import { Link, useRevalidator } from "react-router";
 import type { Route } from "./+types/order";
-import { OrderLine } from "../components/order-line";
-import { OrderSummary } from "../components/order-summary";
+import { OrderReview } from "../components/order-review";
 import { fetchOrderProducts } from "../lib/fetch-order-products";
 import {
   type Order as OrderLines,
   type OrderProduct,
   changedPrices,
-  orderTotals,
-  removeFromOrder,
   reviewOrder,
-  setQuantity,
   withCurrentPrices,
 } from "../lib/order";
+import type { Customer } from "../lib/order-message";
 import { readOrder, updateOrder, useOrder } from "../lib/use-order";
 
 interface CheckedOrder {
@@ -23,7 +20,11 @@ interface CheckedOrder {
   /** Los que se ven hoy en la tienda; nulo si no hubo respuesta. */
   products: OrderProduct[] | null;
   previousPrices: Record<number, number>;
+  /** Nulo si la tienda no recibe pedidos. */
+  whatsapp: string | null;
 }
+
+const NOBODY: Customer = { name: "", city: "", notes: "" };
 
 export function meta() {
   return [{ title: "Mi pedido · Saray Arte & Detalles" }];
@@ -34,16 +35,16 @@ export async function clientLoader(): Promise<CheckedOrder> {
   const order = readOrder();
   const checkedIds = order.map(({ id }) => id);
   if (checkedIds.length === 0) {
-    return { checkedIds, products: [], previousPrices: {} };
+    return { checkedIds, products: [], previousPrices: {}, whatsapp: null };
   }
   const answer = await fetchOrderProducts(checkedIds);
   if (answer === null) {
-    return { checkedIds, products: null, previousPrices: {} };
+    return { checkedIds, products: null, previousPrices: {}, whatsapp: null };
   }
-  const { products } = answer;
+  const { whatsapp, products } = answer;
   const previousPrices = changedPrices(reviewOrder(order, products));
   updateOrder((current) => withCurrentPrices(current, products));
-  return { checkedIds, products, previousPrices };
+  return { checkedIds, products, previousPrices, whatsapp };
 }
 clientLoader.hydrate = true as const;
 
@@ -112,47 +113,11 @@ function Unchecked({ order }: { order: OrderLines }) {
   );
 }
 
-function CheckedLines({
-  order,
-  products,
-  previousPrices,
-}: {
-  order: OrderLines;
-  products: OrderProduct[];
-  previousPrices: Record<number, number>;
-}) {
-  const reviewed = reviewOrder(order, products);
-  const remove = (id: number) => {
-    updateOrder((current) => removeFromOrder(current, id));
-    // El botón que tenía el foco ya no está.
-    document.querySelector<HTMLElement>(".order h1")?.focus();
-  };
-  return (
-    <div className="order-columns">
-      <ul className="order-lines">
-        {reviewed.map((entry) => {
-          const { id } = entry.line;
-          return (
-            <OrderLine
-              key={id}
-              reviewed={entry}
-              previousPrice={previousPrices[id]}
-              onQuantity={(quantity) =>
-                updateOrder((current) => setQuantity(current, id, quantity))
-              }
-              onRemove={() => remove(id)}
-            />
-          );
-        })}
-      </ul>
-      <OrderSummary {...orderTotals(reviewed)} />
-    </div>
-  );
-}
-
 export default function Order({ loaderData }: Route.ComponentProps) {
-  const { checkedIds, products } = loaderData;
+  const { checkedIds, products, whatsapp } = loaderData;
   const previousPrices = useShownPrices(loaderData.previousPrices);
+  // Aquí y no en el formulario: sin conexión, el formulario no está.
+  const [customer, setCustomer] = useState(NOBODY);
   const order = useOrder();
   const { revalidate } = useRevalidator();
   // Los que se agregaron después, en otra pestaña, esperan su precio.
@@ -172,15 +137,20 @@ export default function Order({ loaderData }: Route.ComponentProps) {
   return (
     <Screen>
       <p className="lead">
-        Revisa tus productos y cuántos quieres de cada uno.
+        {whatsapp
+          ? "Revisa tus detalles y envía tu pedido a Saray Arte & Detalles por WhatsApp. Ahí coordinan el pago y el envío."
+          : "Revisa tus productos y cuántos quieres de cada uno."}
       </p>
       {products === null ? (
         <Unchecked order={order} />
       ) : (
-        <CheckedLines
+        <OrderReview
           order={checked}
           products={products}
           previousPrices={previousPrices}
+          whatsapp={whatsapp}
+          customer={customer}
+          onCustomer={setCustomer}
         />
       )}
     </Screen>

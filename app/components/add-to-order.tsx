@@ -1,17 +1,19 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { MAX_QUANTITY, addToOrder } from "../lib/order";
-import { type Pricing, currentPrice } from "../lib/price";
-import type { Availability } from "../lib/product-rules";
+import { MAX_QUANTITY, type OrderProduct, addToOrder } from "../lib/order";
+import { currentPrice } from "../lib/price";
 import { updateOrder, useOrder } from "../lib/use-order";
+import { OrderNow } from "./order-now";
 import { QuantityField } from "./quantity-field";
 
 interface AddToOrderProps {
-  product: Pricing & { id: number; name: string; availability: Availability };
+  product: OrderProduct;
+  /** Si la tienda tiene un WhatsApp al que pedirle. */
+  isOpen: boolean;
 }
 
 /** Cuántos lleva y el botón para agregarlos al pedido. */
-export function AddToOrder({ product }: AddToOrderProps) {
+export function AddToOrder({ product, isOpen }: AddToOrderProps) {
   const { id, name, availability } = product;
   const [quantity, setQuantity] = useState(1);
   const [wasAdded, setWasAdded] = useState(false);
@@ -46,6 +48,13 @@ export function AddToOrder({ product }: AddToOrderProps) {
           </p>
         )}
       </div>
+      {isOpen ? (
+        <OrderNow product={product} quantity={quantity} />
+      ) : (
+        <p className="product-notice">
+          Por ahora la tienda no recibe pedidos. Puedes ir armando el tuyo.
+        </p>
+      )}
     </div>
   );
 }

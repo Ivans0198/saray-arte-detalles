@@ -1,0 +1,414 @@
+import { type Page, expect, test } from "@playwright/test";
+import {
+  VIEWPORTS,
+  expectAccessible,
+  expectNoOverflow,
+  expectScreen,
+  waitForHydration,
+} from "./support/panel";
+
+const CHIVA = "Imán chiva «Toma pues pa’ vos»";
+const POCILLO = "Pocillo con plato «Un detallito de Medellín»";
+const TO_ORDER = "Producto de prueba por encargo";
+const PRODUCTS = "**/pedido/productos*";
+const NOTES = "Es para mamá 🎁\n100% regalo & sorpresa";
+
+const summary = (page: Page) => page.getByRole("region", { name: "Resumen" });
+const preview = (page: Page) => page.locator(".message-text");
+const sendButton = (page: Page) =>
+  page.getByRole("button", { name: "Enviar pedido por WhatsApp" });
+const nowButton = (page: Page) =>
+  page.getByRole("button", { name: "Pedir ahora por WhatsApp" });
+
+/** Los chats que se abrieron. No sale a WhatsApp: responde una página vacía. */
+async function watchChats(page: Page): Promise<URL[]> {
+  const opened: URL[] = [];
+  await page.route("https://wa.me/**", async (route) => {
+    opened.push(new URL(route.request().url()));
+    await route.fulfill({
+      contentType: "text/html",
+      body: "<p>Chat abierto</p>",
+    });
+  });
+  return opened;
+}
+
+async function openProduct(page: Page, slug: string): Promise<void> {
+  await page.goto(`/tienda/${slug}`);
+  await waitForHydration(page);
+}
+
+async function add(page: Page, slug: string, quantity = 1): Promise<void> {
+  await openProduct(page, slug);
+  for (let count = 1; count < quantity; count++) {
+    await page.getByRole("button", { name: "Agregar uno" }).click();
+  }
+  await page.getByRole("button", { name: "Agregar al pedido" }).click();
+  await expect(page.getByRole("link", { name: "Ver mi pedido" })).toBeVisible();
+}
+
+async function openOrder(page: Page): Promise<void> {
+  await page.goto("/pedido");
+  await expect(summary(page)).toBeVisible();
+}
+
+async function fillCustomer(page: Page): Promise<void> {
+  await page.getByLabel("Nombre").fill("Ana");
+  await page.getByLabel("Ciudad").fill("Bogotá");
+}
+
+/** Desde ahora la tienda responde con otro precio para el imán. */
+async function changePrice(page: Page): Promise<void> {
+  await page.route(PRODUCTS, async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    await route.fulfill({
+      response,
+      body: body.replace('"price":12000', '"price":15000'),
+    });
+  });
+}
+
+test("the order opens WhatsApp with the message that was shown", async ({
+  page,
+}) => {
+  const chats = await watchChats(page);
+  const sent: string[] = [];
+  page.on("request", (request) => {
+    if (!request.url().startsWith("https://wa.me/")) {
+      sent.push(decodeURIComponent(request.url()), request.postData() ?? "");
+    }
+  });
+  await add(page, "iman-chiva", 2);
+  await add(page, "prueba-por-encargo");
+  await openOrder(page);
+  await fillCustomer(page);
+  await page.getByLabel("Notas").fill(NOTES);
+  const message = `¡Hola, Saray Arte & Detalles! Quiero hacer este pedido:
+• 2 × ${CHIVA}
+• 1 × ${TO_ORDER} (por encargo)
+Total: $84.000
+Nombre: Ana · Ciudad: Bogotá
+Notas: ${NOTES}`;
+  expect(await preview(page).textContent()).toBe(message);
+
+  await sendButton(page).click();
+  await expect(page.getByText("Chat abierto")).toBeVisible();
+  expect(chats).toHaveLength(1);
+  expect(chats[0]?.pathname).toBe("/573001234567");
+  expect(chats[0]?.searchParams.get("text")).toBe(message);
+  expect(sent.join("\n")).not.toMatch(/Ana|Bogotá|sorpresa/);
+
+  await page.goBack();
+  await expect(summary(page)).toContainText("$84.000");
+  await page.getByRole("button", { name: "Vaciar mi pedido" }).click();
+  await page.getByRole("button", { name: "Cancelar" }).click();
+  await expect(summary(page)).toContainText("$84.000");
+  await page.getByRole("button", { name: "Vaciar mi pedido" }).click();
+  await page.getByRole("button", { name: "Vaciar", exact: true }).click();
+  await expect(page.getByText("Tu pedido está vacío")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+});
+
+test("the message follows the quantities and the customer", async ({
+  page,
+}) => {
+  await add(page, "iman-chiva");
+  await openOrder(page);
+  await expect(preview(page)).toContainText("[tu nombre]");
+  await page.getByLabel("Nombre").fill("Ana");
+  await page.getByRole("button", { name: "Agregar uno" }).click();
+  await expect(preview(page)).toContainText(`• 2 × ${CHIVA}`);
+  await expect(preview(page)).toContainText("Total: $24.000");
+  await expect(preview(page)).toContainText(
+    "Nombre: Ana · Ciudad: [tu ciudad]",
+  );
+});
+
+test("without a name or a city nothing opens, and the field says so", async ({
+  page,
+}) => {
+  const chats = await watchChats(page);
+  await add(page, "iman-chiva");
+  await openOrder(page);
+  await sendButton(page).click();
+  const name = page.getByLabel("Nombre");
+  await expect(name).toBeFocused();
+  await expect(name).toHaveAccessibleDescription("Escribe tu nombre.");
+  await name.fill("Ana");
+  await expect(name).toHaveAccessibleDescription("");
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Ciudad")).toBeFocused();
+  await page.getByRole("button", { name: "Copiar mensaje" }).click();
+  await expect(page.getByLabel("Ciudad")).toBeFocused();
+  expect(chats).toEqual([]);
+});
+
+test("the message can be copied", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await add(page, "iman-chiva");
+  await openOrder(page);
+  await fillCustomer(page);
+  await page.getByRole("button", { name: "Copiar mensaje" }).click();
+  await expect(page.getByText("Mensaje copiado.")).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toBe(await preview(page).textContent());
+  await page.getByLabel("Nombre").fill("Luis");
+  await expect(page.getByText("Mensaje copiado.")).toHaveCount(0);
+});
+
+test("a price that changed is shown before opening WhatsApp", async ({
+  page,
+}) => {
+  const chats = await watchChats(page);
+  await add(page, "iman-chiva", 2);
+  await openOrder(page);
+  await fillCustomer(page);
+  await changePrice(page);
+  await sendButton(page).click();
+  await expect(page.getByRole("alert")).toContainText("Tu pedido cambió");
+  await expect(page.getByText("Antes costaba $12.000")).toBeVisible();
+  await expect(summary(page)).toContainText("$30.000");
+  expect(chats).toEqual([]);
+
+  await sendButton(page).click();
+  await expect(page.getByText("Chat abierto")).toBeVisible();
+  expect(chats[0]?.searchParams.get("text")).toContain("Total: $30.000");
+});
+
+test("one that sold out meanwhile is left out before opening WhatsApp", async ({
+  page,
+}) => {
+  const chats = await watchChats(page);
+  await add(page, "prueba-por-encargo");
+  await openOrder(page);
+  await fillCustomer(page);
+  await page.route(PRODUCTS, async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    await route.fulfill({
+      response,
+      body: body.replace("made_to_order", "sold_out"),
+    });
+  });
+  await sendButton(page).click();
+  await expect(page.getByText("Está agotado")).toBeVisible();
+  await expect(summary(page)).toContainText(
+    "Nada de tu pedido está disponible",
+  );
+  await expect(sendButton(page)).toHaveCount(0);
+  expect(chats).toEqual([]);
+});
+
+test("without connection it says so and can be sent later", async ({
+  page,
+}) => {
+  const chats = await watchChats(page);
+  await add(page, "iman-chiva");
+  await openOrder(page);
+  await fillCustomer(page);
+  await page.route(PRODUCTS, (route) => route.abort());
+  await sendButton(page).click();
+  await expect(page.getByRole("alert")).toContainText("Revisa tu conexión");
+  await expect(page.getByLabel("Nombre")).toHaveValue("Ana");
+  expect(chats).toEqual([]);
+  await page.unroute(PRODUCTS);
+  await sendButton(page).click();
+  await expect(page.getByText("Chat abierto")).toBeVisible();
+  expect(chats).toHaveLength(1);
+});
+
+test("what the customer wrote survives losing the connection", async ({
+  page,
+  context,
+}) => {
+  await add(page, "iman-chiva");
+  await openOrder(page);
+  await fillCustomer(page);
+  // Otra pestaña agrega un producto: hay que consultar su precio, y no se puede.
+  await page.route(PRODUCTS, (route) => route.abort());
+  await add(await context.newPage(), "pocillo-con-plato-medellin");
+  await expect(page.getByRole("alert")).toContainText("Revisa tu conexión");
+  await page.unroute(PRODUCTS);
+  await page.getByRole("button", { name: "Intentar de nuevo" }).click();
+  await expect(page.getByLabel("Nombre")).toHaveValue("Ana");
+  await expect(page.getByLabel("Ciudad")).toHaveValue("Bogotá");
+});
+
+test("one product is ordered from its page without touching the order", async ({
+  page,
+}) => {
+  const chats = await watchChats(page);
+  await add(page, "iman-chiva");
+  await openProduct(page, "pocillo-con-plato-medellin");
+  await page.getByRole("button", { name: "Agregar uno" }).click();
+  await nowButton(page).click();
+  await expect(page.getByText("Chat abierto")).toBeVisible();
+  expect(chats[0]?.searchParams.get("text")).toBe(
+    `¡Hola, Saray Arte & Detalles! Quiero hacer este pedido:
+• 2 × ${POCILLO}
+Total: $60.000`,
+  );
+  await page.goBack();
+  await expect(page.getByRole("link", { name: "Mi pedido (1)" })).toBeVisible();
+});
+
+test("the product page also checks before opening WhatsApp", async ({
+  page,
+}) => {
+  const chats = await watchChats(page);
+  await openProduct(page, "iman-chiva");
+  await page.route(PRODUCTS, (route) => route.abort());
+  await nowButton(page).click();
+  await expect(page.getByRole("alert")).toContainText("Revisa tu conexión");
+  await page.unroute(PRODUCTS);
+  await changePrice(page);
+  await nowButton(page).click();
+  await expect(page.getByRole("alert")).toContainText("acaba de cambiar");
+  expect(chats).toEqual([]);
+});
+
+test("a sold out product cannot be ordered from its page", async ({ page }) => {
+  await openProduct(page, "prueba-agotado");
+  await expect(nowButton(page)).toHaveCount(0);
+});
+
+for (const { name, width, height } of VIEWPORTS) {
+  test.describe(`sending @ ${name}`, () => {
+    test.use({ viewport: { width, height } });
+
+    async function expectGoodScreen(page: Page, screen: string) {
+      await expectNoOverflow(page);
+      await expectAccessible(page);
+      await expectScreen(page, `${screen}-${name}`);
+    }
+
+    async function openFilled(page: Page): Promise<void> {
+      await add(page, "iman-chiva", 2);
+      await openOrder(page);
+      await fillCustomer(page);
+    }
+
+    test("ready", async ({ page }) => {
+      await openFilled(page);
+      await page.getByLabel("Notas").fill(NOTES);
+      await expectGoodScreen(page, "envio-listo");
+    });
+
+    test("missing data", async ({ page }) => {
+      await add(page, "iman-chiva", 2);
+      await openOrder(page);
+      await sendButton(page).click();
+      await expect(page.getByText("Escribe tu ciudad.")).toBeVisible();
+      await expectGoodScreen(page, "envio-faltan-datos");
+    });
+
+    test("changed", async ({ page }) => {
+      await openFilled(page);
+      await changePrice(page);
+      await sendButton(page).click();
+      await expect(page.getByText("Tu pedido cambió")).toBeVisible();
+      await expectGoodScreen(page, "envio-cambio");
+    });
+
+    test("offline", async ({ page }) => {
+      await openFilled(page);
+      await page.route(PRODUCTS, (route) => route.abort());
+      await sendButton(page).click();
+      await expect(page.getByText("Revisa tu conexión")).toBeVisible();
+      await expectGoodScreen(page, "envio-sin-conexion");
+    });
+
+    test("checking", async ({ page }) => {
+      await openFilled(page);
+      await page.route(PRODUCTS, () => undefined);
+      await sendButton(page).click();
+      await expect(page.getByText("Comprobando…")).toBeVisible();
+      await expectGoodScreen(page, "envio-comprobando");
+    });
+
+    test("opened", async ({ page }) => {
+      await openFilled(page);
+      // Como en el celular: abre la aplicación y la página se queda.
+      await page.route("https://wa.me/**", (route) =>
+        route.fulfill({ status: 204 }),
+      );
+      await sendButton(page).click();
+      await expect(page.getByText("Abrimos WhatsApp")).toBeVisible();
+      await expectGoodScreen(page, "envio-abierto");
+    });
+
+    test("nothing available", async ({ page }) => {
+      await add(page, "iman-chiva");
+      await page.route(PRODUCTS, async (route) => {
+        const response = await route.fetch();
+        const body = await response.text();
+        await route.fulfill({
+          response,
+          body: body.replace("in_stock", "sold_out"),
+        });
+      });
+      await openOrder(page);
+      await expect(page.getByText("Nada de tu pedido")).toBeVisible();
+      await expectGoodScreen(page, "envio-nada-disponible");
+    });
+
+    test("emptying", async ({ page }) => {
+      await openFilled(page);
+      await page.getByRole("button", { name: "Vaciar mi pedido" }).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await expectAccessible(page);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expectScreen(page, `envio-vaciar-${name}`, { fullPage: false });
+    });
+
+    test("copied", async ({ page, context }) => {
+      await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+      await openFilled(page);
+      await page.getByRole("button", { name: "Copiar mensaje" }).click();
+      await expect(page.getByText("Mensaje copiado.")).toBeVisible();
+      await expectGoodScreen(page, "envio-copiado");
+    });
+
+    test("not copied", async ({ page }) => {
+      await page.addInitScript(() => {
+        navigator.clipboard.writeText = () => Promise.reject(new Error("No"));
+      });
+      await openFilled(page);
+      await page.getByRole("button", { name: "Copiar mensaje" }).click();
+      await expect(page.getByText("No se pudo copiar")).toBeVisible();
+      await expectGoodScreen(page, "envio-sin-copiar");
+    });
+
+    test("product checking", async ({ page }) => {
+      await openProduct(page, "iman-chiva");
+      await page.route(PRODUCTS, () => undefined);
+      await nowButton(page).click();
+      await expect(page.getByText("Comprobando…")).toBeVisible();
+      await expectGoodScreen(page, "detalle-comprobando");
+    });
+
+    test("product offline", async ({ page }) => {
+      await openProduct(page, "iman-chiva");
+      await page.route(PRODUCTS, (route) => route.abort());
+      await nowButton(page).click();
+      await expect(page.getByText("Revisa tu conexión")).toBeVisible();
+      await expectGoodScreen(page, "detalle-sin-conexion");
+    });
+
+    test("product changed", async ({ page }) => {
+      await openProduct(page, "iman-chiva");
+      await changePrice(page);
+      // La página también lo lee con su precio nuevo.
+      await page.route("**/*.data*", async (route) => {
+        const response = await route.fetch();
+        const body = await response.text();
+        await route.fulfill({ response, body: body.replace("12000", "15000") });
+      });
+      await nowButton(page).click();
+      await expect(page.getByText("acaba de cambiar")).toBeVisible();
+      await expect(page.locator(".product-info .price")).toHaveText("$15.000");
+      await expectGoodScreen(page, "detalle-cambio");
+    });
+  });
+}

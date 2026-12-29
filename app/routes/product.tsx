@@ -5,6 +5,7 @@ import { AddToOrder } from "../components/add-to-order";
 import { Price } from "../components/price";
 import { ProductCard } from "../components/product-card";
 import { ProductGallery } from "../components/product-gallery";
+import { getContact } from "../lib/contact.server";
 import {
   type ProductDetail,
   findStoreProduct,
@@ -25,10 +26,11 @@ export function meta({ loaderData }: Route.MetaArgs) {
 export async function loader({ params, context }: Route.LoaderArgs) {
   const product = await findStoreProduct(context.env.DB, params.slug);
   if (product === null) throw data(null, { status: 404 });
-  return {
-    product,
-    suggestions: await listSuggestions(context.env.DB, product),
-  };
+  const [suggestions, { whatsapp }] = await Promise.all([
+    listSuggestions(context.env.DB, product),
+    getContact(context.env.DB),
+  ]);
+  return { product, suggestions, isOpen: whatsapp !== null };
 }
 
 function Details({ product }: { product: ProductDetail }) {
@@ -84,7 +86,7 @@ function Suggestions({ products }: { products: StoreProduct[] }) {
 }
 
 export default function Product({ loaderData }: Route.ComponentProps) {
-  const { product, suggestions } = loaderData;
+  const { product, suggestions, isOpen } = loaderData;
   const { id, name, category, badge, description } = product;
   return (
     <>
@@ -101,7 +103,7 @@ export default function Product({ loaderData }: Route.ComponentProps) {
           <Price price={product.price} discountPrice={product.discountPrice} />
           {description && <p className="product-text">{description}</p>}
           <Details product={product} />
-          <AddToOrder key={id} product={product} />
+          <AddToOrder key={id} product={product} isOpen={isOpen} />
         </div>
       </div>
       <Suggestions products={suggestions} />
