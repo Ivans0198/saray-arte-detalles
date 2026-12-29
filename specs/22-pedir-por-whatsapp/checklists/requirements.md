@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Las aclaraciones las respondió el agente por delegación: falta que la persona las confirme en el pull request.
+- La persona aprobó las aclaraciones el 2026-12-29.

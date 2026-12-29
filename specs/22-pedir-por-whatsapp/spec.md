@@ -12,8 +12,7 @@
 
 ### Session 2026-12-29
 
-Respondidas por el agente por delegación de la persona, que las confirma o las
-cambia antes de unir este pull request.
+Propuestas por el agente y aprobadas por la persona el 2026-12-29.
 
 - Q: ¿El cliente necesita una cuenta para pedir? → A: No. Solo escribe su nombre y su ciudad.
 - Q: ¿La tienda guarda los pedidos o los datos del cliente? → A: No. El pedido vive en el dispositivo del cliente y llega por WhatsApp; el panel no tiene lista de pedidos.
