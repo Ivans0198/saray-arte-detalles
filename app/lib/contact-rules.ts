@@ -23,9 +23,12 @@ const COLOMBIAN_MOBILE = /^3\d{9}$/;
 const COLOMBIAN_WITH_CODE = /^57\d{10}$/;
 const INTERNATIONAL = /^[1-9]\d{7,14}$/;
 const INSTAGRAM_LINK = /^(?:https?:\/\/)?(?:www\.)?instagram\.com\//i;
+const LINK_ENDING = /\/?(?:[?#].*)?$/;
+// Direcciones de publicaciones, no de un perfil.
+const INSTAGRAM_PATHS = ["p", "reel", "reels", "stories", "explore"];
 const INSTAGRAM_USER = /^[a-z0-9._]{1,30}$/i;
-// Sin comas, «?» ni «&»: el correo va dentro de un enlace mailto.
-const EMAIL = /^[^\s@,;?&<>"]+@[^\s@,;?&<>"]+\.[^\s@,;?&<>"]+$/;
+// Sin comas, «?», «&» ni «#»: el correo va dentro de un enlace mailto.
+const EMAIL = /^[^\s@,;?&#<>"]+@[^\s@,;?&#<>"]+\.[^\s@,;?&#<>"]+$/;
 
 /** El número con su código de país, o null si no se entiende. */
 function readPhone(text: string): string | null {
@@ -53,8 +56,8 @@ function instagramField(text: string): Field {
   const value = text
     .replace(INSTAGRAM_LINK, "")
     .replace(/^@/, "")
-    .replace(/[/?#].*$/, "");
-  return INSTAGRAM_USER.test(value)
+    .replace(LINK_ENDING, "");
+  return INSTAGRAM_USER.test(value) && !INSTAGRAM_PATHS.includes(value)
     ? { value }
     : { error: "Escribe tu usuario de Instagram, por ejemplo @mitienda." };
 }

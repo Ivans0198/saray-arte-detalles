@@ -49,15 +49,22 @@ describe("contact rules", () => {
     });
   });
 
-  it.each(["saray arte", "a".repeat(31), "https://example.test/saray", "@"])(
-    "refuses the Instagram %s",
-    (instagram) => {
-      expect(validateContact({ ...EMPTY, instagram })).toEqual({
-        ok: false,
-        errors: { instagram: expect.any(String) },
-      });
-    },
-  );
+  it.each([
+    "saray arte",
+    "a".repeat(31),
+    "https://example.test/saray",
+    "@",
+    "https://www.instagram.com/p/C1a2b3/",
+    "instagram.com/reel/C1a2b3",
+    "https://www.instagram.com/p/",
+    "https://www.tiktok.com/@tienda",
+    "tiktok.com/@tienda",
+  ])("refuses the Instagram %s", (instagram) => {
+    expect(validateContact({ ...EMPTY, instagram })).toEqual({
+      ok: false,
+      errors: { instagram: expect.any(String) },
+    });
+  });
 
   it("reads an email without the spaces around it", () => {
     expect(
@@ -71,6 +78,7 @@ describe("contact rules", () => {
     "ho la@example.test",
     "a@example.test,b@example.test",
     "a?cc=b@example.test",
+    "a@example.test#x",
     `${"a".repeat(250)}@example.test`,
   ])("refuses the email %s", (email) => {
     expect(validateContact({ ...EMPTY, email })).toEqual({
