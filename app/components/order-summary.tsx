@@ -49,8 +49,8 @@ function Send({
         )}
       </div>
       <p className="order-summary-note">
-        No cobramos en la página: el pago se coordina por WhatsApp con Saray
-        Arte &amp; Detalles.
+        Todavía no cobramos en la página: el pago se coordina por WhatsApp con
+        Saray Arte &amp; Detalles.
       </p>
     </>
   );

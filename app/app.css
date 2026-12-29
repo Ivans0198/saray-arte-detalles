@@ -149,9 +149,15 @@ svg {
 }
 
 .button-whatsapp:hover,
-.button-whatsapp:active {
+.button-whatsapp:active,
+.button-whatsapp[aria-disabled="true"] {
   background: #0b5f31;
   color: #fff;
+}
+
+.button-whatsapp[aria-disabled="true"],
+.button-yellow[aria-disabled="true"] {
+  cursor: progress;
 }
 
 .button-yellow {
@@ -161,13 +167,9 @@ svg {
 }
 
 .button-yellow:hover,
-.button-yellow:active {
+.button-yellow:active,
+.button-yellow[aria-disabled="true"] {
   background: #dd9f1b;
-}
-
-.button[aria-disabled="true"] {
-  opacity: 0.6;
-  cursor: progress;
 }
 
 .button-outline {

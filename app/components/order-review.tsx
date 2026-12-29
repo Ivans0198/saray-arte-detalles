@@ -47,7 +47,11 @@ export function OrderReview({
   const formId = useId();
   const [attempts, setAttempts] = useState(0);
   const form = useFocusFirstError(attempts);
-  const { status, send } = useSendOrder();
+  const { status, send } = useSendOrder({
+    order,
+    shown: products,
+    customer,
+  });
   const reviewed = reviewOrder(order, products);
   const totals = orderTotals(reviewed);
   const isOpen = whatsapp !== null;
@@ -90,7 +94,7 @@ export function OrderReview({
             onSubmit={(event) => {
               event.preventDefault();
               if (status === "checking" || !check()) return;
-              void send({ order, shown: products, customer });
+              void send();
             }}
           >
             <CustomerFields

@@ -1,5 +1,6 @@
+import { useState } from "react";
 import type { OrderProduct } from "../lib/order";
-import { currentPrice } from "../lib/price";
+import { currentPrice, formatCop } from "../lib/price";
 import { useSendOrder } from "../lib/use-send-order";
 import { WhatsappIcon } from "./whatsapp-icon";
 
@@ -10,13 +11,18 @@ interface OrderNowProps {
 
 /** Pide un solo producto por WhatsApp, sin tocar «Mi pedido». */
 export function OrderNow({ product, quantity }: OrderNowProps) {
-  const { status, send } = useSendOrder();
-  const isChecking = status === "checking";
   const { id, name } = product;
+  const price = currentPrice(product);
+  const [askedPrice, setAskedPrice] = useState(price);
+  const { status, send } = useSendOrder({
+    order: [{ id, name, quantity, price }],
+    shown: [product],
+  });
+  const isChecking = status === "checking";
   const open = () => {
     if (isChecking) return;
-    const line = { id, name, quantity, price: currentPrice(product) };
-    void send({ order: [line], shown: [product] });
+    setAskedPrice(price);
+    void send();
   };
   return (
     <div className="order-now">
@@ -33,7 +39,9 @@ export function OrderNow({ product, quantity }: OrderNowProps) {
       <div role="alert">
         {status === "changed" && (
           <p className="product-notice">
-            Este producto acaba de cambiar. Revísalo y vuelve a pedirlo.
+            Este producto acaba de cambiar.{" "}
+            {askedPrice !== price && `Antes costaba ${formatCop(askedPrice)}. `}
+            Revísalo y vuelve a pedirlo.
           </p>
         )}
         {status === "offline" && (

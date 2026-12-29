@@ -57,6 +57,14 @@ function Screen({ children }: { children: ReactNode }) {
   );
 }
 
+function Loading() {
+  return (
+    <Screen>
+      <p className="lead">Cargando tu pedido…</p>
+    </Screen>
+  );
+}
+
 function EmptyOrder() {
   return (
     <div className="empty order-message">
@@ -127,6 +135,8 @@ export default function Order({ loaderData }: Route.ComponentProps) {
     if (hasNew) void revalidate();
   }, [hasNew, revalidate]);
 
+  // Todavía no hay respuesta sobre ninguno: ni sus precios ni el WhatsApp.
+  if (hasNew && checked.length === 0 && products !== null) return <Loading />;
   if (order.length === 0) {
     return (
       <Screen>
@@ -157,10 +167,4 @@ export default function Order({ loaderData }: Route.ComponentProps) {
   );
 }
 
-export function HydrateFallback() {
-  return (
-    <Screen>
-      <p className="lead">Cargando tu pedido…</p>
-    </Screen>
-  );
-}
+export { Loading as HydrateFallback };

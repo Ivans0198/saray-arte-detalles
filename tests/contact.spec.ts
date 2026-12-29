@@ -207,9 +207,8 @@ test.describe("changing the contact", CHANGES, () => {
     await expect(page.getByText(PROMISE)).toBeVisible();
   });
 
-  test("an open order goes to the number that was just saved", async ({
-    page,
-  }) => {
+  /** Los números a los que se abrió un chat, sin salir a WhatsApp. */
+  async function openReadyOrder(page: Page): Promise<string[]> {
     const chats: string[] = [];
     await page.route("https://wa.me/**", async (route) => {
       chats.push(new URL(route.request().url()).pathname);
@@ -219,17 +218,29 @@ test.describe("changing the contact", CHANGES, () => {
     await page.goto("/pedido");
     await page.getByLabel("Nombre").fill("Ana");
     await page.getByLabel("Ciudad").fill("Cali");
-    const send = page.getByRole("button", { name: "Enviar pedido" });
+    return chats;
+  }
+  const send = (page: Page) =>
+    page.getByRole("button", { name: "Enviar pedido" });
 
+  test("an open order goes to the number that was just saved", async ({
+    page,
+  }) => {
+    const chats = await openReadyOrder(page);
     await setContact(page, { ...SAVED, whatsapp: "311 000 0000" });
-    await send.click();
+    await send(page).click();
     await expect.poll(() => chats).toEqual(["/573110000000"]);
+  });
 
+  test("an open order is not sent when the number was just erased", async ({
+    page,
+  }) => {
+    const chats = await openReadyOrder(page);
     await setContact(page, EMPTY);
-    await send.click();
+    await send(page).click();
     await expect(page.getByText("no recibe pedidos")).toBeVisible();
-    await expect(send).toHaveCount(0);
-    expect(chats).toHaveLength(1);
+    await expect(send(page)).toHaveCount(0);
+    expect(chats).toEqual([]);
   });
 
   for (const { name, width, height } of VIEWPORTS) {
