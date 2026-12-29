@@ -18,6 +18,13 @@ export const AVAILABILITY_LABELS: Record<Availability, string> = {
   sold_out: "Agotado",
 };
 
+/** El lugar como se lee en el detalle, para quien no conoce la zona. */
+export const PLACE_ADDRESSES: Record<Place, string> = {
+  Medellín: "Medellín, Antioquia",
+  Guatapé: "Guatapé, Antioquia",
+  "Comuna 13": "Comuna 13, Medellín",
+};
+
 export const MAX_NAME_LENGTH = 120;
 export const MAX_DESCRIPTION_LENGTH = 1000;
 export const MAX_DETAIL_LENGTH = 120;

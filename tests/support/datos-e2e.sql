@@ -22,6 +22,17 @@ SELECT id, '/media/prueba.jpg', 0 FROM products WHERE slug IN ('prueba-agotado',
 INSERT INTO products (slug, name, place, category_id, price, visible) VALUES
   ('prueba-oculto-sin-foto', 'Producto de prueba oculto y sin foto', 'Medellín', 4, 15000, 0);
 
+-- Un producto con todos sus datos y varias fotos.
+UPDATE products
+SET description = 'Lo pintamos a mano, uno por uno, con las flores de Santa Elena.
+Ningún pocillo queda igual a otro.',
+    material = 'Barro cocido y esmalte', size = '9 × 12 cm'
+WHERE slug = 'pocillo-con-plato-medellin';
+INSERT INTO product_photos (product_id, path, position)
+SELECT id, '/fotos/pocillo-con-plato-medellin-2.jpg', 1 FROM products WHERE slug = 'pocillo-con-plato-medellin'
+UNION ALL
+SELECT id, '/fotos/pocillo-con-plato-medellin-3.jpg', 2 FROM products WHERE slug = 'pocillo-con-plato-medellin';
+
 -- Un contacto ficticio: con él la tienda recibe pedidos.
 UPDATE store_contact
 SET whatsapp = '573001234567', instagram = 'tienda.prueba', email = 'tienda@example.test';
