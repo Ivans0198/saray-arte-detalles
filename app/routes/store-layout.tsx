@@ -1,12 +1,21 @@
 import { Link, NavLink, Outlet } from "react-router";
+import type { Route } from "./+types/store-layout";
 import { Logo } from "../components/logo";
+import { StoreContact } from "../components/store-contact";
+import { getContact } from "../lib/contact.server";
 
-export default function StoreLayout() {
+export async function loader({ context }: Route.LoaderArgs) {
+  return { contact: await getContact(context.env.DB) };
+}
+
+export default function StoreLayout({ loaderData }: Route.ComponentProps) {
+  const { contact } = loaderData;
   return (
     <>
       <p className="announcement">
-        Envíos a toda Colombia · Pide fácil por WhatsApp · Hecho a mano en
-        Antioquia
+        Envíos a toda Colombia ·{" "}
+        {contact.whatsapp !== null && "Pide fácil por WhatsApp · "}
+        Hecho a mano en Antioquia
       </p>
       <header className="container header">
         <Link to="/" className="header-logo">
@@ -27,6 +36,7 @@ export default function StoreLayout() {
         <div aria-hidden="true" className="ribbon" />
         <div className="container footer-content">
           <Logo className="footer-logo" />
+          <StoreContact contact={contact} />
           <p>© 2026 Saray Arte &amp; Detalles · Medellín, Colombia</p>
         </div>
       </footer>

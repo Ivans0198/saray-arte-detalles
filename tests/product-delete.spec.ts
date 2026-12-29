@@ -8,6 +8,7 @@ import {
   goOffline,
   signIn,
   waitForHydration,
+  waitForSaved,
 } from "./support/panel";
 import { createPng } from "./support/photo-file";
 
@@ -270,6 +271,7 @@ for (const { name, width, height } of VIEWPORTS) {
       await pressInDialog(page, "Ocultar");
       await expect(page.getByText("Ya no se ve en la tienda")).toBeVisible();
       await expect(page.getByLabel("Material")).toHaveValue("Cerámica");
+      await waitForSaved(page);
       await expectGoodScreen(page, "producto-ocultado");
 
       await press(page, "Guardar cambios");
