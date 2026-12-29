@@ -55,28 +55,35 @@ export function useSendOrder(request: SendRequest): {
     status: "idle",
   });
   const { revalidate } = useRevalidator();
-  const setStatus = (status: SendStatus) => setResult({ choice, status });
+  // Si mientras tanto se envió otra elección, el resultado ya es de esa.
+  const finish = (status: SendStatus) =>
+    setResult((current) =>
+      current.choice === choice ? { choice, status } : current,
+    );
   const send = async () => {
     const { order, shown, customer } = request;
-    setStatus("checking");
+    setResult({ choice, status: "checking" });
     const answer = await fetchOrderProducts(order.map(({ id }) => id));
-    if (latest.current !== choice) return;
+    if (latest.current !== choice) {
+      finish("idle");
+      return;
+    }
     if (answer === null) {
-      setStatus("offline");
+      finish("offline");
       return;
     }
     const { whatsapp, products } = answer;
     const reviewed = reviewOrder(order, products);
     if (!whatsapp || !isSameReview(reviewed, reviewOrder(order, shown))) {
       await revalidate();
-      if (latest.current === choice) setStatus("changed");
+      finish(latest.current === choice ? "changed" : "idle");
       return;
     }
     // En la misma pestaña: Safari bloquea una nueva después de esperar.
     window.location.assign(
       whatsappUrl(whatsapp, orderMessage(reviewed, customer)),
     );
-    setStatus("opened");
+    finish("opened");
   };
   return { status: result.choice === choice ? result.status : "idle", send };
 }

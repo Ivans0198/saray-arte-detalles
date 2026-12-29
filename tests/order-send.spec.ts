@@ -175,6 +175,21 @@ test("changing the order while it is checked does not send the old one", async (
   expect(chats[0]?.searchParams.get("text")).toContain("Total: $36.000");
 });
 
+test("an order that changed and changed back can be sent", async ({ page }) => {
+  await watchChats(page);
+  await openReadyOrder(page);
+  const release = await holdAnswer(page);
+  await sendButton(page).click();
+  await page.getByRole("button", { name: "Agregar uno" }).click();
+  const answered = page.waitForResponse(PRODUCTS);
+  release();
+  await answered;
+  await page.getByRole("button", { name: "Quitar uno" }).click();
+  await expect(preview(page)).toContainText("Total: $24.000");
+  await sendButton(page).click();
+  await expect(page.getByText("Chat abierto")).toBeVisible();
+});
+
 test("leaving the screen while it is checked opens nothing", async ({
   page,
 }) => {
@@ -187,6 +202,9 @@ test("leaving the screen while it is checked opens nothing", async ({
   const answered = page.waitForResponse(PRODUCTS);
   release();
   await answered;
+  // Otra pantalla más: para entonces la respuesta ya se leyó.
+  await page.getByRole("link", { name: "Inicio", exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   expect(chats).toEqual([]);
 });
