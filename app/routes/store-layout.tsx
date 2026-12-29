@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet } from "react-router";
 import type { Route } from "./+types/store-layout";
 import { Logo } from "../components/logo";
 import { StoreContact } from "../components/store-contact";
+import { OrderLink } from "../components/order-link";
 import { getContact } from "../lib/contact.server";
 
 export async function loader({ context }: Route.LoaderArgs) {
@@ -26,6 +27,7 @@ export default function StoreLayout({ loaderData }: Route.ComponentProps) {
             Inicio
           </NavLink>
           <NavLink to="/tienda">Tienda</NavLink>
+          <OrderLink />
         </nav>
       </header>
       <div aria-hidden="true" className="ribbon" />
