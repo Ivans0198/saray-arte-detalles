@@ -21,3 +21,7 @@ SELECT id, '/media/prueba.jpg', 0 FROM products WHERE slug IN ('prueba-agotado',
 -- No se puede mostrar en la tienda: le falta una foto.
 INSERT INTO products (slug, name, place, category_id, price, visible) VALUES
   ('prueba-oculto-sin-foto', 'Producto de prueba oculto y sin foto', 'Medellín', 4, 15000, 0);
+
+-- Un contacto ficticio: con él la tienda recibe pedidos.
+UPDATE store_contact
+SET whatsapp = '573001234567', instagram = 'tienda.prueba', email = 'tienda@example.test';
