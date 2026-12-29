@@ -5,6 +5,7 @@ import {
   useSearchParams,
 } from "react-router";
 import type { Route } from "./+types/admin-products";
+import { ContactMissing } from "../components/contact-missing";
 import { AdminShell } from "../components/admin-shell";
 import { Price } from "../components/price";
 import { ProductCounters, ProductFilters } from "../components/product-filters";
@@ -14,6 +15,7 @@ import {
 } from "../components/visibility-toggle";
 import { requireAdmin } from "../lib/auth.server";
 import { listCategories } from "../lib/categories.server";
+import { getContact } from "../lib/contact.server";
 import { filterProducts, readProductFilter } from "../lib/product-filter";
 import { countProducts, setVisibility } from "../lib/product-list.server";
 import { AVAILABILITY_LABELS } from "../lib/product-rules";
@@ -29,11 +31,18 @@ export function meta() {
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const { email } = await requireAdmin(context.env, request);
-  const [products, categories] = await Promise.all([
+  const [products, categories, contact] = await Promise.all([
     listAllProducts(context.env.DB),
     listCategories(context.env.DB),
+    getContact(context.env.DB),
   ]);
-  return { email, categories, counts: countProducts(products), products };
+  return {
+    email,
+    categories,
+    counts: countProducts(products),
+    products,
+    canReceiveOrders: contact.whatsapp !== null,
+  };
 }
 
 /** Buscar no vuelve a pedir la lista: se filtra la que ya está cargada. */
@@ -138,7 +147,7 @@ function FilterStatus({ shown, total }: { shown: number; total: number }) {
 }
 
 export default function AdminProducts({ loaderData }: Route.ComponentProps) {
-  const { email, categories, counts, products } = loaderData;
+  const { email, categories, counts, products, canReceiveOrders } = loaderData;
   const [query] = useSearchParams();
   const filter = readProductFilter(query);
   const shown = filterProducts(products, filter);
@@ -155,6 +164,7 @@ export default function AdminProducts({ loaderData }: Route.ComponentProps) {
           <span aria-hidden="true">+&nbsp;</span>Nuevo producto
         </Link>
       </div>
+      {!canReceiveOrders && <ContactMissing />}
       <ProductCounters counts={counts} />
       <ProductFilters filter={filter} categories={categories} />
       {isFiltered && total > 0 && (

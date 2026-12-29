@@ -8,7 +8,9 @@ test("a visitor goes from the home page to the products", async ({ page }) => {
   await page.getByRole("link", { name: "Ver la tienda" }).click();
 
   await expect(page.getByRole("heading", { name: "La tienda" })).toBeVisible();
-  await expect(page.getByRole("listitem")).toHaveCount(VISIBLE_PRODUCTS);
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(
+    VISIBLE_PRODUCTS,
+  );
 });
 
 test("a discount shows the previous price struck through", async ({ page }) => {

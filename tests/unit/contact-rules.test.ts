@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   type ContactInput,
+  contactInput,
+  formatWhatsapp,
   validateContact,
 } from "../../app/lib/contact-rules";
 
@@ -107,5 +109,37 @@ describe("contact rules", () => {
       "instagram",
       "email",
     ]);
+  });
+});
+
+describe("the contact in the form", () => {
+  it("shows each value the way it is written", () => {
+    expect(
+      contactInput({
+        whatsapp: "573001234567",
+        instagram: "saray",
+        email: "hola@example.test",
+      }),
+    ).toEqual({
+      whatsapp: "+57 300 123 4567",
+      instagram: "@saray",
+      email: "hola@example.test",
+    });
+  });
+
+  it("shows a number from another country with its +", () => {
+    expect(formatWhatsapp("13055550100")).toBe("+13055550100");
+  });
+
+  it("saves the same contact when nothing was changed", () => {
+    const contact = {
+      whatsapp: "13055550100",
+      instagram: "saray",
+      email: null,
+    };
+    expect(validateContact(contactInput(contact))).toEqual({
+      ok: true,
+      contact,
+    });
   });
 });

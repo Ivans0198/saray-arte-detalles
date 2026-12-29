@@ -35,25 +35,34 @@ async function textFields(request: Request): Promise<Draft> {
 
 /**
  * Envía el formulario desde el navegador. Si la sesión venció, lo escrito queda
- * guardado para después de ingresar. Si no hay conexión o el servidor falla, el
- * formulario sigue ahí y lo dice.
+ * guardado para después de ingresar. Si no hay conexión o el servidor falla,
+ * devuelve `failure`: el formulario sigue ahí y lo dice.
  */
-export async function submitKeepingDraft<T>(
+export async function sendKeepingDraft<T>(
   request: Request,
   send: () => Promise<T>,
-): Promise<T | ProductProblem | ReturnType<typeof data<T | ProductProblem>>> {
+  failure: T,
+): Promise<T | ReturnType<typeof data<T>>> {
   const path = new URL(request.url).pathname;
   saveDraft(sessionStorage, path, await textFields(request));
   try {
-    const problem = await sendOrFail<T | ProductProblem>(send, {
-      kind: "failed",
-    });
+    const answer = await sendOrFail(send, failure);
     clearDraft(sessionStorage, path);
-    return problem;
+    return answer;
   } catch (thrown) {
     if (!isLoginRedirect(thrown)) clearDraft(sessionStorage, path);
     throw thrown;
   }
+}
+
+/** Envía un producto, o dice por qué no se guardó. */
+export function submitKeepingDraft<T>(
+  request: Request,
+  send: () => Promise<T>,
+): Promise<T | ProductProblem | ReturnType<typeof data<T | ProductProblem>>> {
+  return sendKeepingDraft<T | ProductProblem>(request, send, {
+    kind: "failed",
+  });
 }
 
 /** Los datos del servidor, con el borrador de esta pantalla si quedó uno. */

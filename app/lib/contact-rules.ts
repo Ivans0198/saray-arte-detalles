@@ -95,3 +95,27 @@ export function validateContact(input: ContactInput): ContactValidation {
   );
   return { ok: false, errors };
 }
+
+/** El número como se lee en Colombia: +57 300 123 4567. */
+export function formatWhatsapp(digits: string): string {
+  return `+${digits.replace(/^(57)(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3 $4")}`;
+}
+
+/** El contacto guardado, como se escribe en el formulario. */
+export function contactInput(contact: Contact): ContactInput {
+  const { whatsapp, instagram, email } = contact;
+  return {
+    whatsapp: whatsapp === null ? "" : formatWhatsapp(whatsapp),
+    instagram: instagram === null ? "" : `@${instagram}`,
+    email: email ?? "",
+  };
+}
+
+export function readContactInput(form: FormData): ContactInput {
+  const text = (name: keyof Contact) => String(form.get(name) ?? "");
+  return {
+    whatsapp: text("whatsapp"),
+    instagram: text("instagram"),
+    email: text("email"),
+  };
+}
