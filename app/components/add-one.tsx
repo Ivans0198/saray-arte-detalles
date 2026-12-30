@@ -18,8 +18,13 @@ export function AddOne({ product, onAdded }: AddOneProps) {
     onAdded(product);
   };
   return (
-    <button type="button" className="button button-brown add-one" onClick={add}>
-      Agregar <span className="visually-hidden">{name} al pedido</span>
+    <button
+      type="button"
+      className="button button-brown add-one"
+      aria-label={`Agregar ${name} al pedido`}
+      onClick={add}
+    >
+      Agregar
     </button>
   );
 }
@@ -33,8 +38,10 @@ export function AddedNotice({ product }: { product: OrderProduct | null }) {
       {product && inOrder > 0 && (
         <>
           <p>
-            Agregaste {product.name}. Llevas {inOrder} en tu pedido
-            {inOrder === MAX_QUANTITY && ", el máximo por producto"}.
+            {/* En el máximo, «Agregar» puede no haber sumado nada. */}
+            {inOrder === MAX_QUANTITY
+              ? `Ya llevas ${inOrder} de ${product.name}, el máximo por producto.`
+              : `Agregaste ${product.name}. Llevas ${inOrder} en tu pedido.`}
           </p>
           <Link to="/pedido">Ver mi pedido</Link>
         </>

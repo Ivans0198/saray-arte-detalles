@@ -24,6 +24,15 @@ async function openStore(page: Page, path = "/tienda?q=lago"): Promise<void> {
   await waitForHydration(page);
 }
 
+/** Cambia la cantidad del único producto guardado, como en otra pestaña. */
+async function setSavedQuantity(page: Page, quantity: number): Promise<void> {
+  await page.evaluate((units) => {
+    const key = "saray.pedido.v1";
+    const [line] = JSON.parse(localStorage.getItem(key) ?? "[]") as object[];
+    localStorage.setItem(key, JSON.stringify([{ ...line, quantity: units }]));
+  }, quantity);
+}
+
 test("adding from the card sums one unit and stays on the same list", async ({
   page,
 }) => {
@@ -70,6 +79,19 @@ test("a screen reader hears the notice without moving", async ({ page }) => {
   await expect(addButton(page, MAGNET)).toBeFocused();
 });
 
+test("at the most of a product it does not claim to have added one", async ({
+  page,
+}) => {
+  await openStore(page);
+  await addButton(page, MAGNET).click();
+  await setSavedQuantity(page, 99);
+  await addButton(page, MAGNET).click();
+  await expect(notice(page)).toContainText(
+    `Ya llevas 99 de ${MAGNET}, el máximo por producto.`,
+  );
+  await expect(orderLink(page)).toContainText("(99)");
+});
+
 test("a made-to-order product can be added", async ({ page }) => {
   await openStore(page, "/tienda?q=encargo");
   await addButton(page, "Producto de prueba por encargo").click();
@@ -105,6 +127,18 @@ for (const { name, ...viewport } of VIEWPORTS) {
       await expectAccessible(page);
       await expectNoOverflow(page);
       await expectScreen(page, `tienda-agregado-${name}`);
+    });
+
+    test("the most of a product looks right", async ({ page }) => {
+      await openStore(page);
+      await addButton(page, MAGNET).click();
+      await setSavedQuantity(page, 99);
+      await addButton(page, MAGNET).click();
+      await expect(notice(page)).toContainText("el máximo por producto");
+      await page.mouse.move(0, 0);
+      await expectAccessible(page);
+      await expectNoOverflow(page);
+      await expectScreen(page, `tienda-maximo-${name}`);
     });
   });
 }

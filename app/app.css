@@ -412,8 +412,10 @@ svg {
   position: relative;
   z-index: 1;
   /* Al llegar con el teclado, el aviso no lo tapa. */
-  scroll-margin-bottom: 112px;
+  scroll-margin-bottom: 180px;
   flex-grow: 1;
+  /* Si no cabe junto al precio, baja sin cambiar de lado. */
+  margin-left: auto;
   min-height: 44px;
   padding: 0 16px;
   font-size: 15px;
