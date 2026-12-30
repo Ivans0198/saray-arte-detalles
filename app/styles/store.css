@@ -251,8 +251,8 @@
 
 @media (max-width: 699px) {
   /* Aquí los productos van primero. */
-  .custom-request {
-    order: 1;
+  .custom-request-beside {
+    display: none;
   }
 
   .store-filters-toggle:not([open]) + .store-filters {
@@ -261,6 +261,10 @@
 }
 
 @media (min-width: 700px) {
+  .custom-request-after {
+    display: none;
+  }
+
   .store-filters-toggle {
     display: none;
   }

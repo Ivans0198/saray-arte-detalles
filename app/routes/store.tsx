@@ -1,4 +1,5 @@
 import "../styles/store.css";
+import { useId } from "react";
 import { Link, useNavigation } from "react-router";
 import type { Route } from "./+types/store";
 import { Pagination } from "../components/pagination";
@@ -50,10 +51,21 @@ function describeResults({ total, first, last, pageCount }: StorePage) {
     : `Mostrando ${first} a ${last} de ${products}`;
 }
 
-function CustomRequest({ whatsapp }: { whatsapp: string }) {
+interface CustomRequestProps {
+  whatsapp: string;
+  /** Con los filtros, o después de la lista en el celular. */
+  position: "beside" | "after";
+}
+
+/** Se pinta en los dos sitios y el CSS deja uno: así el teclado sigue lo que se ve. */
+function CustomRequest({ whatsapp, position }: CustomRequestProps) {
+  const titleId = useId();
   return (
-    <aside className="custom-request" aria-labelledby="custom-request">
-      <h2 id="custom-request">¿No encuentras lo que buscas?</h2>
+    <aside
+      className={`custom-request custom-request-${position}`}
+      aria-labelledby={titleId}
+    >
+      <h2 id={titleId}>¿No encuentras lo que buscas?</h2>
       <p>En Saray Arte &amp; Detalles hacemos detalles por encargo.</p>
       <a
         className="button button-whatsapp"
@@ -126,8 +138,13 @@ export default function Store({ loaderData }: Route.ComponentProps) {
       {hasProducts ? (
         <div className="store-browse">
           <StoreFilters query={query} facets={facets} />
-          {whatsapp !== null && <CustomRequest whatsapp={whatsapp} />}
+          {whatsapp !== null && (
+            <CustomRequest whatsapp={whatsapp} position="beside" />
+          )}
           <Results query={query} results={results} />
+          {whatsapp !== null && (
+            <CustomRequest whatsapp={whatsapp} position="after" />
+          )}
         </div>
       ) : (
         <p className="empty">

@@ -247,6 +247,21 @@ for (const { name, width, height } of VIEWPORTS) {
   });
 }
 
+test.describe("keyboard order on a phone", () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test("the custom request comes after the products", async ({ page }) => {
+    await openStore(page, "?q=lago");
+    await sort(page).focus();
+    await page.keyboard.press("Tab");
+    await expect(cards(page).getByRole("link")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(
+      page.getByRole("link", { name: "Preguntar por WhatsApp" }),
+    ).toBeFocused();
+  });
+});
+
 test.describe("open filters @ mobile", () => {
   test.use({ viewport: PHONE });
 
