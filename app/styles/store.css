@@ -269,5 +269,7 @@
   .custom-request {
     grid-column: 1;
     align-self: start;
+    /* Con más borde, su botón se parte en dos líneas. */
+    padding-inline: 16px;
   }
 }
