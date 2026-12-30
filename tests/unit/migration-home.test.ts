@@ -44,22 +44,20 @@ describe("home migration over the published data", () => {
   });
 
   it.each([
-    [
-      "products",
-      "SELECT id, slug, name, price, visible, version FROM products",
-    ],
-    ["photos", "SELECT * FROM product_photos"],
-    ["contact", "SELECT * FROM store_contact"],
-  ])("keeps the %s", async (_name, query) => {
+    ["products", "products"],
+    ["photos", "product_photos"],
+    ["contact", "store_contact"],
+  ])("keeps the %s", async (_name, table) => {
     await db
       .prepare("UPDATE store_contact SET whatsapp = '573001234567'")
       .run();
-    const before = await rows(query);
+    const before = await rows(`SELECT * FROM ${table}`);
 
     await runSqlFile(db, HOME_MIGRATION);
 
     expect(before).not.toEqual([]);
-    expect(await rows(query)).toEqual(before);
+    // Los productos ganan las dos columnas nuevas. Lo demás queda igual.
+    expect(await rows(`SELECT * FROM ${table}`)).toMatchObject(before);
   });
 
   it("marks the piece of the week of the design", async () => {
