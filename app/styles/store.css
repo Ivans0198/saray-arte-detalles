@@ -184,45 +184,6 @@
   margin-top: 16px;
 }
 
-.pagination ul {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin: 32px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pagination :is(a, span) {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-}
-
-.pagination a {
-  border: 1.5px solid var(--border);
-  color: var(--text);
-  text-decoration: none;
-}
-
-.pagination a:hover {
-  border-color: var(--brown);
-}
-
-.pagination a:active {
-  background: var(--sand);
-}
-
-.pagination a[aria-current="page"] {
-  border-color: var(--brown);
-  background: var(--brown);
-  color: #fff;
-  font-weight: 700;
-}
-
 .custom-request {
   display: grid;
   align-content: start;

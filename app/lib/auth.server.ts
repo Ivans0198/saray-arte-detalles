@@ -68,15 +68,30 @@ export function safeReturnPath(path: string | null): string {
   return pathname + search;
 }
 
-/** Cuenta un intento de contraseña. Devuelve si esta IP ya hizo demasiados. */
-export async function hasTooManyAttempts(
-  env: Env,
+async function isOverLimit(
+  limiter: RateLimit,
   request: Request,
 ): Promise<boolean> {
-  const { success } = await env.LOGIN_LIMITER.limit({
+  const { success } = await limiter.limit({
     key: request.headers.get("CF-Connecting-IP") ?? "local",
   });
   return !success;
+}
+
+/** Cuenta un intento de contraseña. Devuelve si esta IP ya hizo demasiados. */
+export function hasTooManyAttempts(
+  env: Env,
+  request: Request,
+): Promise<boolean> {
+  return isOverLimit(env.LOGIN_LIMITER, request);
+}
+
+/** Cuenta un mensaje de contacto. Devuelve si esta IP ya envió demasiados. */
+export function hasTooManyMessages(
+  env: Env,
+  request: Request,
+): Promise<boolean> {
+  return isOverLimit(env.MESSAGE_LIMITER, request);
 }
 
 function sessionStorage(env: Env) {

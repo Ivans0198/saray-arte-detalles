@@ -265,17 +265,22 @@ test.describe("home without contact", CHANGES, () => {
       await setContact(page, { ...CONTACT, whatsapp: "" });
       await openHome(page);
       await expect(heading(page, "Comprar es así de fácil")).toHaveCount(0);
-      await expect(page.getByText("WhatsApp")).toHaveCount(0);
+      await expect(page.getByRole("link", { name: /WhatsApp/ })).toHaveCount(0);
       await expect(heading(page, "Hablemos")).toBeVisible();
       await expectGoodScreen(page, `home-sin-whatsapp-${name}`);
     });
 
-    test(`it does not invite to write @ ${name}`, async ({ page }) => {
+    test(`the form is the only way to write @ ${name}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await setContact(page, { whatsapp: "", instagram: "", email: "" });
       await openHome(page);
       await expect(heading(page, "Hablemos")).toBeVisible();
-      await expect(page.getByText("Escríbenos")).toHaveCount(0);
+      await expect(
+        page.getByRole("button", { name: "Enviar mensaje" }),
+      ).toBeVisible();
+      await expect(page.locator("#contacto .contact-channels a")).toHaveCount(
+        0,
+      );
       await expectGoodScreen(page, `home-sin-contacto-${name}`);
     });
   }

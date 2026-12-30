@@ -1,3 +1,4 @@
+import "../styles/pagination.css";
 import { Link } from "react-router";
 import { pageNumbers } from "../lib/store-query";
 

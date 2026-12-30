@@ -1,6 +1,13 @@
 import "../styles/admin.css";
 import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
-import { Form, Link, NavLink, useLocation } from "react-router";
+import {
+  Form,
+  Link,
+  NavLink,
+  useLocation,
+  useRouteLoaderData,
+} from "react-router";
+import type { loader as layoutLoader } from "../routes/admin-layout";
 import { Logo } from "./logo";
 
 interface AdminShellProps {
@@ -8,10 +15,22 @@ interface AdminShellProps {
   children: ReactNode;
 }
 
+function Unread({ count }: { count: number }) {
+  if (count === 0) return null;
+  return (
+    <span className="admin-unread">
+      {count}
+      <span className="visually-hidden"> sin leer</span>
+    </span>
+  );
+}
+
 /** El marco de cada pantalla del panel. En celular, el menú se despliega. */
 export function AdminShell({ email, children }: AdminShellProps) {
   const [isOpen, setIsOpen] = useState(false);
   const { pathname } = useLocation();
+  const layout = useRouteLoaderData<typeof layoutLoader>("routes/admin-layout");
+  const unread = layout?.unread ?? 0;
   // Crear y editar un producto también es estar en Productos.
   const isInProducts =
     pathname === "/admin" || pathname.startsWith("/admin/productos/");
@@ -40,6 +59,7 @@ export function AdminShell({ email, children }: AdminShellProps) {
           onClick={() => setIsOpen(!isOpen)}
         >
           Menú
+          <Unread count={unread} />
         </button>
         <div
           id="admin-menu"
@@ -58,6 +78,10 @@ export function AdminShell({ email, children }: AdminShellProps) {
             </NavLink>
             <NavLink to="/admin/textos" onClick={close}>
               Portada y textos
+            </NavLink>
+            <NavLink to="/admin/mensajes" onClick={close}>
+              Mensajes
+              <Unread count={unread} />
             </NavLink>
             <NavLink to="/admin/contacto" onClick={close}>
               Contacto

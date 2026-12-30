@@ -31,7 +31,7 @@ const INSTAGRAM_USER = /^[a-z0-9._]{1,30}$/i;
 const EMAIL = /^[^\s@,;?&#<>"]+@[^\s@,;?&#<>"]+\.[^\s@,;?&#<>"]+$/;
 
 /** El número con su código de país, o null si no se entiende. */
-function readPhone(text: string): string | null {
+export function readPhone(text: string): string | null {
   const compact = text.replace(PHONE_SEPARATORS, "");
   if (COLOMBIAN_MOBILE.test(compact)) return COLOMBIA_CODE + compact;
   const digits = compact.replace(/^\+/, "");
@@ -62,8 +62,12 @@ function instagramField(text: string): Field {
     : { error: "Escribe tu usuario de Instagram, por ejemplo @mitienda." };
 }
 
+export function isEmail(text: string): boolean {
+  return EMAIL.test(text) && text.length <= MAX_EMAIL_LENGTH;
+}
+
 function emailField(text: string): Field {
-  return EMAIL.test(text) && text.length <= MAX_EMAIL_LENGTH
+  return isEmail(text)
     ? { value: text }
     : { error: "Escribe un correo como nombre@ejemplo.com." };
 }
