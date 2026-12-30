@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import type { Pricing } from "../lib/price";
 import { AVAILABILITY_LABELS, type Availability } from "../lib/product-rules";
@@ -18,6 +19,8 @@ interface ProductCardProps {
   to?: string;
   /** El nivel de su título en la página. */
   heading?: "h2" | "h3";
+  /** Va junto al precio. La vista previa del panel no lleva nada. */
+  action?: ReactNode;
 }
 
 /** La tarjeta de la tienda. La vista previa del panel usa esta misma. */
@@ -25,6 +28,7 @@ export function ProductCard({
   product,
   to,
   heading: Heading = "h2",
+  action,
 }: ProductCardProps) {
   const { availability, badge, photo } = product;
   return (
@@ -46,7 +50,10 @@ export function ProductCard({
           {AVAILABILITY_LABELS[availability]}
         </p>
       )}
-      <Price price={product.price} discountPrice={product.discountPrice} />
+      <div className="product-card-buy">
+        <Price price={product.price} discountPrice={product.discountPrice} />
+        {action}
+      </div>
     </article>
   );
 }

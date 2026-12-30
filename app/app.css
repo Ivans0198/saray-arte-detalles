@@ -398,12 +398,64 @@ svg {
   font-weight: 700;
 }
 
+.product-card-buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+
+/* Encima del enlace que cubre la tarjeta. */
+.add-one {
+  position: relative;
+  z-index: 1;
+  /* Al llegar con el teclado, el aviso no lo tapa. */
+  scroll-margin-bottom: 180px;
+  flex-grow: 1;
+  /* Si no cabe junto al precio, baja sin cambiar de lado. */
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 15px;
+}
+
+/* Se ve mientras se recorre la lista y descansa debajo de ella. */
+.added-notice {
+  position: sticky;
+  bottom: 16px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+  margin-top: 16px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--stock);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+}
+
+.added-notice:empty {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.added-notice a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+
 .price {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 8px;
-  margin-top: auto;
 }
 
 .price-current {
@@ -562,6 +614,10 @@ svg {
 
   .product-card {
     padding: 14px;
+  }
+
+  .add-one {
+    flex-grow: 0;
   }
 
   .product-card :is(h2, h3) {

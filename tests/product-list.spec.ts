@@ -96,7 +96,8 @@ test(
     await expect(visibility(page, name)).not.toBeChecked();
     await expect(visibility(page, name)).toBeEnabled();
     await expect(page).toHaveURL(/q=tacita/);
-    await store.goto("/tienda");
+    // Una búsqueda que también encuentra otros: caben en una página.
+    await store.goto("/tienda?q=detallito");
     await expect(store.getByRole("listitem").first()).toBeVisible();
     await expect(inStore).toHaveCount(0);
 

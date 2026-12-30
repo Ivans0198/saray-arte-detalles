@@ -11,7 +11,8 @@ import {
 const FIRST_PAGE = "Mostrando 1 a 12 de 14 productos";
 const PHONE = { width: 375, height: 812 };
 
-const status = (page: Page) => page.getByRole("status");
+const status = (page: Page) =>
+  page.locator(".store-status").getByRole("status");
 const cards = (page: Page) =>
   page.locator(".product-grid").getByRole("article");
 const names = (page: Page) => cards(page).getByRole("heading");
@@ -260,6 +261,8 @@ test.describe("keyboard order on a phone", () => {
     await sort(page).focus();
     await page.keyboard.press("Tab");
     await expect(cards(page).getByRole("link")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(cards(page).getByRole("button")).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(
       page.getByRole("link", { name: "Preguntar por WhatsApp" }),
