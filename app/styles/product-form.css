@@ -75,6 +75,33 @@
   gap: 16px;
 }
 
+.check-field label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.check-field input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--brown);
+  scroll-margin-block: 24px 120px;
+}
+
+.check-field input[aria-invalid="true"]:not(:focus-visible) {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+/* Bajo el texto, no bajo la casilla. */
+.check-field p {
+  margin-left: 36px;
+  overflow-wrap: anywhere;
+}
+
 /* En celular y tablet, guardar queda siempre a la mano. */
 .product-form-actions {
   position: sticky;

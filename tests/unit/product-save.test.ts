@@ -19,6 +19,8 @@ const MUG: ProductValues = {
   badge: "Nuevo",
   price: 18000,
   discountPrice: 15000,
+  isWeekly: false,
+  isTop: false,
 };
 
 let db: D1Database;

@@ -29,10 +29,11 @@ import {
 import { deleteProduct } from "../lib/product-delete.server";
 import { setVisibility } from "../lib/product-list.server";
 import { readProductInput, toProductInput } from "../lib/product-input";
-import type { ProductValues } from "../lib/product-rules";
+import type { ProductErrors, ProductValues } from "../lib/product-rules";
 import {
   type EditableProduct,
   findProductToEdit,
+  findTopError,
   updateProduct,
 } from "../lib/product-save.server";
 import {
@@ -109,7 +110,7 @@ export function shouldRevalidate({
   return formData?.get("intent") === "hide" ? false : defaultShouldRevalidate;
 }
 
-type SaveResult = "saved" | "stale" | { photosError: string };
+type SaveResult = "saved" | "stale" | { errors: ProductErrors };
 
 async function saveProduct(
   { DB: db, FOTOS: bucket }: Env,
@@ -120,20 +121,26 @@ async function saveProduct(
   // «Reemplazar» manda la versión que ya se le avisó, no la que leyó al abrir.
   const version = Number(form.get("replaceVersion") ?? form.get("version"));
   const changes = await readPhotoChanges(form);
-  if (!changes.ok) return { photosError: changes.error };
+  if (!changes.ok) return { errors: { photos: changes.error } };
   const { entries } = changes;
   const current = await listPhotos(db, { id });
   const photosError = findPhotosError(entries, current, product);
   if (photosError !== null) {
     // Con otra versión, primero se avisa que el producto cambió.
-    return version === product.version ? { photosError } : "stale";
+    return version === product.version
+      ? { errors: { photos: photosError } }
+      : "stale";
   }
   const isSaved = await saveWithPhotos(
     { db, bucket },
     { current, entries },
     (photos) => updateProduct(db, { id, version }, { ...values, photos }),
   );
-  return isSaved ? "saved" : "stale";
+  if (isSaved) return "saved";
+  const topError = await findTopError(db, values, id);
+  return version === product.version && topError !== null
+    ? { errors: { isTop: topError } }
+    : "stale";
 }
 
 async function removeProduct(
@@ -173,8 +180,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     const { version } = await requireProduct(db, params.id);
     return reject(409, { kind: "stale", version, input });
   }
-  const errors = { photos: result.photosError };
-  return reject(400, { kind: "invalid", errors, input });
+  return reject(400, { kind: "invalid", errors: result.errors, input });
 }
 
 export async function clientAction({
