@@ -41,6 +41,8 @@ const field = (page: Page, name: keyof Contact) =>
 const save = (page: Page) =>
   page.getByRole("button", { name: "Guardar" }).click();
 const footer = (page: Page) => page.getByRole("contentinfo");
+const footerContact = (page: Page) =>
+  footer(page).getByRole("list", { name: "Contacto" });
 
 async function fill(page: Page, contact: Partial<Contact>): Promise<void> {
   for (const [name, value] of Object.entries(contact)) {
@@ -183,7 +185,7 @@ test.describe("changing the contact", CHANGES, () => {
     await save(page);
     await expect(page.getByText("Guardamos el contacto")).toBeVisible();
     await page.goto("/tienda");
-    await expect(footer(page).getByRole("link")).toHaveCount(2);
+    await expect(footerContact(page).getByRole("link")).toHaveCount(2);
     await expect(footer(page)).not.toContainText("Instagram");
   });
 
@@ -283,12 +285,15 @@ test.describe("changing the contact", CHANGES, () => {
     test(`missing WhatsApp and empty contact @ ${name}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await setContact(page, { ...EMPTY, email: SAVED.email });
-      await page.goto("/");
+      // Una pantalla sin productos: los demás tests los cambian.
+      await page.goto("/pedido");
+      await expect(page.getByText("Tu pedido está vacío")).toBeVisible();
       await expectGoodScreen(page, `contacto-pie-solo-correo-${name}`);
 
       await setContact(page, EMPTY);
-      await page.goto("/");
-      await expect(footer(page).getByRole("link")).toHaveCount(0);
+      await page.goto("/pedido");
+      await expect(page.getByText("Tu pedido está vacío")).toBeVisible();
+      await expect(footerContact(page)).toHaveCount(0);
       await expectGoodScreen(page, `contacto-pie-vacio-${name}`);
 
       await page.goto("/admin/contacto");

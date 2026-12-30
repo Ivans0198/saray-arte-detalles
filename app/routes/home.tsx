@@ -1,4 +1,17 @@
-import { Link } from "react-router";
+import "../styles/home.css";
+import type { Route } from "./+types/home";
+import { HomeCategories, TopProducts } from "../components/home-products";
+import {
+  About,
+  Advantages,
+  ContactSection,
+  HowToBuy,
+} from "../components/home-story";
+import { Welcome } from "../components/home-welcome";
+import { getContact } from "../lib/contact.server";
+import { getHighlights } from "../lib/highlights.server";
+import { getHomeCategories } from "../lib/home-categories.server";
+import { getStoreTexts } from "../lib/store-texts.server";
 
 export function meta() {
   return [
@@ -11,27 +24,33 @@ export function meta() {
   ];
 }
 
-export default function Home() {
+export async function loader({ context }: Route.LoaderArgs) {
+  const db = context.env.DB;
+  const [texts, highlights, categories, contact] = await Promise.all([
+    getStoreTexts(db),
+    getHighlights(db),
+    getHomeCategories(db),
+    getContact(db),
+  ]);
+  return { texts, highlights, categories, contact };
+}
+
+export default function Home({ loaderData }: Route.ComponentProps) {
+  const { texts, highlights, categories, contact } = loaderData;
+  const isOpen = contact.whatsapp !== null;
   return (
-    <section className="container hero">
-      <div className="hero-text">
-        <p className="eyebrow">Pintado a mano en Antioquia</p>
-        <h1>Artesanías colombianas y recuerdos bonitos</h1>
-        <p className="tagline">Un pedacito de Colombia hecho arte.</p>
-        <p className="lead">
-          Descubre artesanías y recuerdos únicos, elaborados y pintados a mano,
-          inspirados en la belleza, la cultura, los paisajes y las tradiciones
-          de Colombia.
-        </p>
-        <Link className="button button-primary" to="/tienda">
-          Ver la tienda
-        </Link>
-      </div>
-      <img
-        className="hero-photo"
-        src="/fotos/imanes-guitarra-medellin.jpg"
-        alt="Imanes en forma de guitarra de Medellín"
+    <>
+      <Welcome
+        texts={texts}
+        weekly={highlights.weekly}
+        whatsapp={contact.whatsapp}
       />
-    </section>
+      <Advantages isOpen={isOpen} />
+      <HomeCategories categories={categories} />
+      <TopProducts products={highlights.top} />
+      {isOpen && <HowToBuy />}
+      <About texts={texts} />
+      <ContactSection contact={contact} />
+    </>
   );
 }

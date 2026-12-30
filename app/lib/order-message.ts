@@ -2,6 +2,8 @@ import type { ReviewedLine } from "./order";
 import { orderTotals } from "./order";
 import { formatCop } from "./price";
 
+/** Con lo que empieza un chat que no es un pedido. */
+export const GREETING = "¡Hola, Saray Arte & Detalles! Tengo una pregunta.";
 export const MAX_CUSTOMER_LENGTH = 80;
 export const MAX_NOTES_LENGTH = 300;
 
