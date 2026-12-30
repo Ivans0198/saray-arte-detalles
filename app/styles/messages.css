@@ -2,6 +2,10 @@
   margin-top: 16px;
 }
 
+.message-empty {
+  max-width: 760px;
+}
+
 /* Los números de página, centrados bajo la lista. */
 .admin-main .pagination {
   max-width: 760px;

@@ -46,7 +46,7 @@ export default function AdminMessages({ loaderData }: Route.ComponentProps) {
       <h1>Mensajes</h1>
       <p className="admin-lead">Lo que escriben desde la portada.</p>
       {total === 0 ? (
-        <div className="empty">
+        <div className="empty message-empty">
           <p>
             Todavía no hay mensajes. Aquí llega lo que escriban tus clientes.
           </p>

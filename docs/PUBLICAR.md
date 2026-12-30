@@ -4,7 +4,7 @@ La tienda está en `https://saray.pacificode.app`, con su base D1 `saray`.
 
 Hazlo desde un computador, con acceso a la cuenta de Cloudflare dueña del
 dominio. Sigue el orden: `npm run publicar` cambia la base antes de desplegar, y
-sin el almacén de fotos no puede desplegar. La tienda quedaría caída.
+sin el almacén de fotos no puede desplegar: seguiría en vivo la versión anterior.
 
 ## 1. Prepara el computador
 
@@ -87,25 +87,44 @@ desde el panel:
 
 Se puede cambiar cuando quiera: los pedidos siguientes van al número nuevo.
 
-## 7. Compruébalo
+## 7. Prepara la portada
+
+Todo se cambia desde `/admin`, sin tocar código:
+
+- **Destacados:** en cada producto, «Dónde se muestra». Hay una pieza de la
+  semana y caben hasta cuatro más pedidos.
+- **Portada y textos:** la bienvenida, «Nosotros» y «Envíos y cambios». Sin
+  texto, «Envíos y cambios» no sale en la tienda.
+- **Mensajes:** lo que escriben desde la portada, con cuántos hay sin leer. No
+  llega ningún aviso al correo: hay que entrar a verlos.
+
+Quien responde por la tienda debe revisar el texto con el que el cliente
+autoriza usar sus datos: está sobre el botón «Enviar mensaje».
+
+## 8. Compruébalo
 
 1. Abre la tienda: se ven los productos con sus fotos.
 2. La administradora entra a `/admin` y crea un producto de prueba con una foto.
 3. Lo muestra y lo mira en la tienda. Si la foto se ve, el almacén funciona.
 4. Lo elimina.
-5. Desde un celular, agrega un producto a **Mi pedido** y envíalo. WhatsApp se
+5. Abre la portada: sale la pieza de la semana, las categorías y los más pedidos.
+6. Escribe un mensaje de prueba en «Hablemos». En el panel, el menú dice que hay uno
+   sin leer: ábrelo, prueba el botón para responder y elimínalo.
+7. Desde un celular, agrega un producto a **Mi pedido** y envíalo. WhatsApp se
    abre con el número de la tienda y el mensaje escrito.
 
 ## Si algo sale mal
 
-La versión anterior de la tienda no funciona con la base nueva, y la nueva no
-funciona con la anterior: las dos tienen que ir a la par. Mira cuál está en vivo
-con `npx wrangler deployments status`.
+Mira qué versión está en vivo con `npx wrangler deployments status`.
 
-- **Sigue la versión que anotaste:** `publicar` falló antes de desplegar. Si el
-  error se puede arreglar pronto, arréglalo y repite `npm run publicar`. Si no,
-  devuelve la base.
-- **Está la nueva y no funciona:** devuelve la tienda y la base.
+- **Sigue la versión que anotaste:** `publicar` falló antes de desplegar.
+  Arregla el error y repite `npm run publicar`. Mientras tanto, la tienda sigue
+  andando.
+- **Está la nueva y no funciona:** devuelve solo la tienda.
+
+Desde la migración 0004, las migraciones solo agregan: la versión anterior
+funciona con la base nueva. Devuelve también la base solo si se dañaron los
+datos, porque se pierden los cambios y los mensajes que llegaron después.
 
 Devolver la tienda, con el id que anotaste:
 
@@ -124,6 +143,7 @@ npx wrangler d1 time-travel restore saray --bookmark=<bookmark>
 
 Se hizo desde una sesión de Claude en la nube, con las fotos y los estilos
 dentro del Worker y no como archivos estáticos: la red de esas sesiones cambia
-la clave que Cloudflare usa para subirlos. Pesa 2,8 MB de los 3 MB del plan
-gratis, así que con más fotos ya no cabe. `npm run publicar` usa la forma normal
+la clave que Cloudflare usa para subirlos. Pesa cerca de 2,8 MB de los 3 MB del
+plan gratis, así que con más fotos en el repositorio ya no cabe. Las que sube la
+administradora no cuentan: van en R2. `npm run publicar` usa la forma normal
 y no tiene ese límite.

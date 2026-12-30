@@ -15,7 +15,8 @@ npm run dev  # http://localhost:3520, con los productos de ejemplo
 npm run admin:enlace -- tu-correo@example.com
 ```
 
-Para recibir pedidos, escribe el WhatsApp de la tienda en `/admin/contacto`.
+Para recibir pedidos, escribe el WhatsApp de la tienda en `/admin/contacto`. Los
+mensajes que envían desde la portada llegan a `/admin/mensajes`.
 
 Para publicarla en Cloudflare: [`docs/PUBLICAR.md`](docs/PUBLICAR.md). Para
 mostrarla en tu dominio desde tu computador: [`docs/DEMO.md`](docs/DEMO.md).
