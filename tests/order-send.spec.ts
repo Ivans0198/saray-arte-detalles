@@ -203,7 +203,10 @@ test("leaving the screen while it is checked opens nothing", async ({
   release();
   await answered;
   // Otra pantalla más: para entonces la respuesta ya se leyó.
-  await page.getByRole("link", { name: "Inicio", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Principal" })
+    .getByRole("link", { name: "Inicio" })
+    .click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   expect(chats).toEqual([]);

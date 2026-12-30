@@ -88,6 +88,23 @@ describe("products", () => {
     ]);
   });
 
+  it("puts the piece of the week first, then the top ones, then the newest", async () => {
+    for (const slug of ["viejo", "pedido", "semana", "nuevo"]) {
+      await insert(slug, 12000, null);
+    }
+    await db.batch([
+      db.prepare("UPDATE products SET is_top = 1 WHERE slug = 'pedido'"),
+      db.prepare("UPDATE products SET is_weekly = 1 WHERE slug = 'semana'"),
+    ]);
+    const products = await listStoreProducts(db);
+    expect(products.map(({ slug }) => slug)).toEqual([
+      "semana",
+      "pedido",
+      "nuevo",
+      "viejo",
+    ]);
+  });
+
   it("refuses a discount that is not lower than the price", async () => {
     await expect(insert("mal", 12000, 12000)).rejects.toThrow(/CHECK/);
   });

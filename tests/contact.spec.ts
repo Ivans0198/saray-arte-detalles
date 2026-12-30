@@ -193,6 +193,9 @@ test.describe("changing the contact", CHANGES, () => {
     await setContact(page, { ...SAVED, whatsapp: "" });
     await page.goto("/tienda");
     await expect(page.getByText(PROMISE)).toHaveCount(0);
+    await expect(page.getByText("¿No encuentras lo que buscas?")).toHaveCount(
+      0,
+    );
 
     await page.goto("/admin");
     await page.getByRole("link", { name: "Agregar el WhatsApp" }).click();
