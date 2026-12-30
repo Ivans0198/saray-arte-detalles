@@ -38,3 +38,15 @@ WHERE slug IN (
   'platos-decorativos',
   'pocillo-con-plato-medellin'
 );
+
+-- Los destacados del diseño, si todavía no hay ninguno.
+UPDATE products SET is_weekly = 1
+WHERE slug = 'imanes-guitarra-medellin'
+  AND NOT EXISTS (SELECT 1 FROM products WHERE is_weekly = 1);
+UPDATE products SET is_top = 1
+WHERE slug IN (
+  'imanes-guitarra-medellin',
+  'iman-chiva',
+  'pocillo-comuna-13',
+  'taza-con-plato-medellin'
+) AND NOT EXISTS (SELECT 1 FROM products WHERE is_top = 1);
