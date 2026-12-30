@@ -32,13 +32,31 @@ export async function signIn(
   expect(response.status(), "no se pudo iniciar sesión").toBe(302);
 }
 
-/** Espera a que React atienda los eventos: antes, un clic se pierde. */
+/** Lo que React guarda en el documento, visto por dentro. */
+interface ReactRoot {
+  stateNode?: { current?: { memoizedState?: { isDehydrated?: boolean } } };
+}
+
+/**
+ * Espera a que React termine de activar la página: antes, un clic se pierde.
+ * React marca los elementos mientras la activa, así que eso no alcanza.
+ */
 export async function waitForHydration(page: Page): Promise<void> {
-  await page.waitForFunction(() =>
-    Object.keys(document.querySelector("main") ?? {}).some((key) =>
-      key.startsWith("__reactFiber"),
-    ),
-  );
+  await page.waitForFunction(() => {
+    const root = Object.entries(document).find(([key]) =>
+      key.startsWith("__reactContainer"),
+    )?.[1] as ReactRoot | undefined;
+    return root?.stateNode?.current?.memoizedState?.isDehydrated === false;
+  });
+}
+
+/** Cambia la cantidad del producto y comprueba que el clic contó. */
+export async function addUnits(page: Page, quantity: number): Promise<void> {
+  const units = page.locator(".add-to-order .quantity output");
+  for (let count = 2; count <= quantity; count++) {
+    await page.getByRole("button", { name: "Agregar uno" }).click();
+    await expect(units).toHaveText(String(count));
+  }
 }
 
 /**

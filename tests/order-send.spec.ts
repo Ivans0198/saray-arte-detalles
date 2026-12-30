@@ -1,6 +1,7 @@
 import { type Page, expect, test } from "@playwright/test";
 import {
   VIEWPORTS,
+  addUnits,
   expectAccessible,
   expectNoOverflow,
   expectScreen,
@@ -40,9 +41,7 @@ async function openProduct(page: Page, slug: string): Promise<void> {
 
 async function add(page: Page, slug: string, quantity = 1): Promise<void> {
   await openProduct(page, slug);
-  for (let count = 1; count < quantity; count++) {
-    await page.getByRole("button", { name: "Agregar uno" }).click();
-  }
+  await addUnits(page, quantity);
   await page.getByRole("button", { name: "Agregar al pedido" }).click();
   await expect(page.getByRole("link", { name: "Ver mi pedido" })).toBeVisible();
 }
