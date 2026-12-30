@@ -30,16 +30,31 @@ function describeChoice({ order, customer }: SendRequest): string {
   return JSON.stringify([quantities, customer]);
 }
 
+/** Los que llevan a otra página, no a otra parte de esta. */
+const LINKS = 'a[href]:not([href^="#"])';
+
 /** Lo último que eligió el cliente, o null si ya salió o va para otra página. */
 function useLatestChoice(choice: string | null): { current: string | null } {
-  const latest = useRef<string | null>(choice);
+  const latestRef = useRef<string | null>(choice);
   useEffect(() => {
-    latest.current = choice;
+    latestRef.current = choice;
     return () => {
-      latest.current = null;
+      latestRef.current = null;
     };
   }, [choice]);
-  return latest;
+  // Los enlaces de fuera, como Instagram, no pasan por el router.
+  useEffect(() => {
+    const onClick = ({ target }: MouseEvent) => {
+      if (target instanceof Element && target.closest(LINKS)) {
+        latestRef.current = null;
+      }
+    };
+    document.addEventListener("click", onClick);
+    return () => {
+      document.removeEventListener("click", onClick);
+    };
+  }, []);
+  return latestRef;
 }
 
 /** Comprueba el pedido con la tienda y abre WhatsApp si nada cambió. */
@@ -50,7 +65,7 @@ export function useSendOrder(request: SendRequest): {
   const choice = describeChoice(request);
   // Desde que toca un enlace hasta que llega la otra página, esta sigue montada.
   const isLeaving = useNavigation().state === "loading";
-  const latest = useLatestChoice(isLeaving ? null : choice);
+  const latestRef = useLatestChoice(isLeaving ? null : choice);
   // El resultado vale para lo que se envió: al cambiar algo, se empieza de nuevo.
   const [result, setResult] = useState<{ choice: string; status: SendStatus }>({
     choice,
@@ -65,8 +80,10 @@ export function useSendOrder(request: SendRequest): {
   const send = async () => {
     const { order, shown, customer } = request;
     setResult({ choice, status: "checking" });
+    // Tocó un enlace antes, pero sigue aquí y vuelve a enviar.
+    latestRef.current = choice;
     const answer = await fetchOrderProducts(order.map(({ id }) => id));
-    if (latest.current !== choice) {
+    if (latestRef.current !== choice) {
       finish("idle");
       return;
     }
@@ -78,7 +95,7 @@ export function useSendOrder(request: SendRequest): {
     const reviewed = reviewOrder(order, products);
     if (!whatsapp || !isSameReview(reviewed, reviewOrder(order, shown))) {
       await revalidate();
-      finish(latest.current === choice ? "changed" : "idle");
+      finish(latestRef.current === choice ? "changed" : "idle");
       return;
     }
     // En la misma pestaña: Safari bloquea una nueva después de esperar.

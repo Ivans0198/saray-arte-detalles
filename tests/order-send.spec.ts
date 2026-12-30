@@ -236,6 +236,38 @@ test("leaving opens nothing while the next screen still loads", async ({
   expect(chats).toEqual([]);
 });
 
+test("leaving for Instagram opens nothing, and the order can be sent later", async ({
+  page,
+}) => {
+  const chats = await watchChats(page);
+  await openReadyOrder(page);
+  const release = await holdAnswer(page);
+  // Instagram tarda y al final no responde: la pantalla del pedido sigue ahí.
+  let fail = (): void => undefined;
+  const hasFailed = new Promise<void>((resolve) => {
+    fail = resolve;
+  });
+  await page.route("https://www.instagram.com/**", async (route) => {
+    await hasFailed;
+    await route.abort("aborted");
+  });
+  await sendButton(page).click();
+  const asked = page.waitForRequest("https://www.instagram.com/**");
+  // El clic no termina hasta que la navegación empieza o falla.
+  const clicked = page.getByRole("link", { name: /Instagram/ }).click();
+  await asked;
+  const answered = page.waitForResponse(PRODUCTS);
+  release();
+  await answered;
+  fail();
+  await clicked;
+  await expect(sendButton(page)).toBeVisible();
+  expect(chats).toEqual([]);
+
+  await sendButton(page).click();
+  await expect(page.getByText("Chat abierto")).toBeVisible();
+});
+
 test("going back opens nothing, even if the answer arrives with it", async ({
   page,
 }) => {
