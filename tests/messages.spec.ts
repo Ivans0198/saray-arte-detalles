@@ -66,6 +66,24 @@ async function post(
   return response.status();
 }
 
+/**
+ * Envía los que caben en un minuto. El límite cuenta por minuto de reloj: si
+ * cambia antes del siguiente envío, ese pasa. Cerca del final espera el nuevo.
+ */
+async function reachLimit(
+  page: Page,
+  headers: ReturnType<typeof randomIpHeader>,
+): Promise<void> {
+  const left = 60_000 - (Date.now() % 60_000);
+  if (left < 15_000) {
+    test.slow();
+    await page.waitForTimeout(left);
+  }
+  for (let sent = 1; sent <= 5; sent += 1) {
+    expect(await post(page, {}, headers)).toBe(200);
+  }
+}
+
 async function openList(page: Page): Promise<void> {
   await signIn(page);
   await page.goto("/admin/mensajes");
@@ -274,9 +292,7 @@ test.describe("sending messages", CHANGES, () => {
     page,
   }) => {
     const headers = randomIpHeader();
-    for (let sent = 1; sent <= 5; sent += 1) {
-      expect(await post(page, {}, headers)).toBe(200);
-    }
+    await reachLimit(page, headers);
     await openForm(page);
     await page.setExtraHTTPHeaders(headers);
     await fill(page);
@@ -392,7 +408,7 @@ test.describe("sending messages", CHANGES, () => {
     test(`too many messages @ ${name}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       const headers = randomIpHeader();
-      for (let sent = 1; sent <= 5; sent += 1) await post(page, {}, headers);
+      await reachLimit(page, headers);
       await openForm(page);
       await page.setExtraHTTPHeaders(headers);
       await fill(page);
