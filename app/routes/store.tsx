@@ -3,7 +3,7 @@ import { useId } from "react";
 import { Link, useNavigation } from "react-router";
 import type { Route } from "./+types/store";
 import { Pagination } from "../components/pagination";
-import { ProductCard } from "../components/product-card";
+import { ProductGrid } from "../components/product-grid";
 import { StoreFilters, StoreSort } from "../components/store-filters";
 import { listCategories } from "../lib/categories.server";
 import { getContact } from "../lib/contact.server";
@@ -106,13 +106,7 @@ function Results({ query, results }: Pick<StoreData, "query" | "results">) {
           </Link>
         </div>
       ) : (
-        <ul className="product-grid">
-          {products.map((product) => (
-            <li key={product.id}>
-              <ProductCard product={product} to={`/tienda/${product.slug}`} />
-            </li>
-          ))}
-        </ul>
+        <ProductGrid products={products} />
       )}
       <Pagination
         page={page}

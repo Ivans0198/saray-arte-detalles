@@ -334,6 +334,7 @@ test("the preview shows the card and changes nothing", async ({
   await open.click();
   const dialog = page.getByRole("dialog", { name: "Vista previa" });
   await expect(dialog).toContainText("Pocillo de la vista previa");
+  await expect(dialog.getByRole("button", { name: /Agregar/ })).toHaveCount(0);
   await expect(dialog.locator("s")).toHaveText("$25.000");
   await expect(dialog.getByRole("strong")).toHaveText("$20.000");
 
