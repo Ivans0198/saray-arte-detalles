@@ -10,7 +10,9 @@ export function HomeCategories({ categories }: { categories: HomeCategory[] }) {
     <section className="container" aria-labelledby="home-categories">
       <div className="home-heading">
         <h2 id="home-categories">Explora por categoría</h2>
-        <Link to="/tienda">Ver todo el catálogo</Link>
+        <Link to="/tienda">
+          Ver todo el catálogo <span aria-hidden="true">→</span>
+        </Link>
       </div>
       <ul className="home-categories">
         {categories.map(({ id, name, photo }) => (

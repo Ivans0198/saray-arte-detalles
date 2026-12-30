@@ -58,12 +58,14 @@ export default function StoreLayout({ loaderData }: Route.ComponentProps) {
       <footer className="footer">
         <div aria-hidden="true" className="ribbon" />
         <div className="container footer-content">
-          <Logo className="footer-logo" />
-          <nav aria-label="Pie de página" className="footer-nav">
-            <Link to="/tienda">Tienda</Link>
-            <Link to="/#nosotros">Nosotros</Link>
-            <Link to="/#contacto">Contacto</Link>
-          </nav>
+          <div className="footer-top">
+            <Logo className="footer-logo" />
+            <nav aria-label="Pie de página" className="footer-nav">
+              <Link to="/tienda">Tienda</Link>
+              <Link to="/#nosotros">Nosotros</Link>
+              <Link to="/#contacto">Contacto</Link>
+            </nav>
+          </div>
           <StoreContact contact={contact} />
           <p>© 2026 Saray Arte &amp; Detalles · Medellín, Colombia</p>
         </div>

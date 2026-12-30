@@ -16,8 +16,10 @@ export function OrderLink() {
           strokeLinejoin="round"
         />
       </svg>
-      <span className="nav-order-label">Mi pedido</span>
-      {units > 0 && ` (${units})`}
+      <span>
+        <span className="nav-order-label">Mi pedido</span>
+        {units > 0 && ` (${units})`}
+      </span>
     </NavLink>
   );
 }
