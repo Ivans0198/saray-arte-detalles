@@ -261,6 +261,7 @@ section:has(> .home-categories) + .container {
 
 .about-closing {
   margin-top: 24px;
+  white-space: pre-line;
   color: var(--red);
   font-family: var(--font-title);
   font-size: 24px;

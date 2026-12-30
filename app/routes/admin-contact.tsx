@@ -3,7 +3,7 @@ import { Form, type ShouldRevalidateFunctionArgs, data } from "react-router";
 import type { Route } from "./+types/admin-contact";
 import { AdminShell } from "../components/admin-shell";
 import { FormField } from "../components/form-field";
-import { SaveNotice } from "../components/save-notice";
+import { RecoveredNotice, SaveNotice } from "../components/save-notice";
 import { requireAdmin } from "../lib/auth.server";
 import {
   type ContactErrors,
@@ -156,8 +156,8 @@ export default function AdminContact({
       <SaveNotice
         outcome={actionData?.kind}
         savedText="Guardamos el contacto."
-        isRecovered={draft !== null}
       />
+      {!actionData && <RecoveredNotice isRecovered={draft !== null} />}
       <ContactForm
         // El borrador llega cuando la página ya se pintó: los campos se rehacen.
         key={draft ? "borrador" : "guardado"}

@@ -127,6 +127,7 @@ test.describe("changing the texts", CHANGES, () => {
   test("a new text is shown the same way, never as code", async ({ page }) => {
     await field(page, "welcomeTitle").fill("Detalles <b>de Medellín</b>");
     await field(page, "welcomeBody").fill("Uno\nDos\n\nOtro párrafo");
+    await field(page, "aboutClosing").fill("Hecho a mano,\ncon cariño.");
     await saveButton(page).click();
     await expect(page.getByText("Guardamos los textos.")).toBeVisible();
     await expect(saveButton(page)).toBeFocused();
@@ -138,6 +139,9 @@ test.describe("changing the texts", CHANGES, () => {
     const paragraphs = page.locator(".hero .paragraphs p");
     await expect(paragraphs).toHaveCount(2);
     expect(await paragraphs.first().innerText()).toBe("Uno\nDos");
+    expect(await page.locator(".about-closing").innerText()).toBe(
+      "Hecho a mano,\ncon cariño.",
+    );
   });
 
   test("a shipping text has its page, and erasing it removes the link", async ({
@@ -203,7 +207,9 @@ for (const { name, width, height } of VIEWPORTS) {
       await openTexts(page);
       // Con los mismos textos: guarda sin cambiar la tienda.
       await saveButton(page).click();
-      await expect(page.getByText("Guardamos los textos.")).toBeVisible();
+      await expect(page.getByText("Guardamos los textos.")).toBeInViewport({
+        ratio: 1,
+      });
       await waitForSaved(page);
       await expectGoodScreen(page, `textos-guardado-${name}`);
     });
@@ -227,6 +233,8 @@ for (const { name, width, height } of VIEWPORTS) {
       await expect(page.getByRole("alert")).toContainText(
         "Puede que no se haya guardado",
       );
+      await expect(page.getByRole("alert")).toBeInViewport({ ratio: 1 });
+      await expect(saveButton(page)).toBeInViewport({ ratio: 1 });
       await expect(field(page, "welcomeTitle")).toHaveValue("Sin conexión");
       await expectGoodScreen(page, `textos-sin-conexion-${name}`);
     });

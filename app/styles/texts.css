@@ -9,6 +9,13 @@
   justify-self: start;
 }
 
+/* Junto al botón: arriba, quien guarda no lo vería. Se muestra con él. */
+.admin-main .texts-form :is(.save-notice, .notice) {
+  max-width: none;
+  margin-top: 0;
+  scroll-margin-block: 24px 100px;
+}
+
 .texts-card {
   display: grid;
   gap: 16px;

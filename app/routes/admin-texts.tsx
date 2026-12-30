@@ -3,7 +3,7 @@ import { Form, type ShouldRevalidateFunctionArgs, data } from "react-router";
 import type { Route } from "./+types/admin-texts";
 import { AdminShell } from "../components/admin-shell";
 import { FormField } from "../components/form-field";
-import { SaveNotice } from "../components/save-notice";
+import { RecoveredNotice, SaveNotice } from "../components/save-notice";
 import { requireAdmin } from "../lib/auth.server";
 import { loadWithDraft, sendKeepingDraft } from "../lib/product-submit";
 import { UNAVAILABLE } from "../lib/send-or-fail";
@@ -155,10 +155,12 @@ function TextInput({
 function TextsForm({
   values,
   errors,
+  outcome,
   onSubmit,
 }: {
   values: StoreTexts;
   errors: StoreTextErrors;
+  outcome: TextsResult["kind"] | undefined;
   onSubmit: () => void;
 }) {
   const isSaving = useIsSaving();
@@ -177,6 +179,7 @@ function TextsForm({
           ))}
         </section>
       ))}
+      <SaveNotice outcome={outcome} savedText="Guardamos los textos." />
       <button className="button button-primary" disabled={isSaving}>
         {isSaving ? "Guardando…" : "Guardar"}
       </button>
@@ -196,16 +199,13 @@ export default function AdminTexts({
     <AdminShell email={email}>
       <h1>Portada y textos</h1>
       <p className="admin-lead">Lo que se lee en la tienda.</p>
-      <SaveNotice
-        outcome={actionData?.kind}
-        savedText="Guardamos los textos."
-        isRecovered={draft !== null}
-      />
+      {!actionData && <RecoveredNotice isRecovered={draft !== null} />}
       <TextsForm
         // El borrador llega cuando la página ya se pintó: los campos se rehacen.
         key={draft ? "borrador" : "guardado"}
         values={{ ...saved, ...typed }}
         errors={isInvalid ? actionData.errors : {}}
+        outcome={actionData?.kind}
         // El botón se desactiva al guardar, y con eso pierde el foco.
         onSubmit={() =>
           focusAfterSave(
