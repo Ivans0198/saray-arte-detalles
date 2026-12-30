@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useRevalidator } from "react-router";
+import { useNavigation, useRevalidator } from "react-router";
 import { fetchOrderProducts } from "./fetch-order-products";
 import {
   type Order,
@@ -30,8 +30,8 @@ function describeChoice({ order, customer }: SendRequest): string {
   return JSON.stringify([quantities, customer]);
 }
 
-/** Lo último que eligió el cliente, o null si ya salió de la pantalla. */
-function useLatestChoice(choice: string): { current: string | null } {
+/** Lo último que eligió el cliente, o null si ya salió o va para otra página. */
+function useLatestChoice(choice: string | null): { current: string | null } {
   const latest = useRef<string | null>(choice);
   useEffect(() => {
     latest.current = choice;
@@ -48,7 +48,9 @@ export function useSendOrder(request: SendRequest): {
   send: () => Promise<void>;
 } {
   const choice = describeChoice(request);
-  const latest = useLatestChoice(choice);
+  // Desde que toca un enlace hasta que llega la otra página, esta sigue montada.
+  const isLeaving = useNavigation().state === "loading";
+  const latest = useLatestChoice(isLeaving ? null : choice);
   // El resultado vale para lo que se envió: al cambiar algo, se empieza de nuevo.
   const [result, setResult] = useState<{ choice: string; status: SendStatus }>({
     choice,

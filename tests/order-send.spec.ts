@@ -214,6 +214,57 @@ test("leaving the screen while it is checked opens nothing", async ({
   expect(chats).toEqual([]);
 });
 
+test("leaving opens nothing while the next screen still loads", async ({
+  page,
+}) => {
+  const chats = await watchChats(page);
+  await openReadyOrder(page);
+  const release = await holdAnswer(page);
+  // La página siguiente no llega: la del pedido sigue en pantalla.
+  await page.route("**/tienda.data*", () => undefined);
+  await sendButton(page).click();
+  const asked = page.waitForRequest("**/tienda.data*");
+  await page
+    .getByRole("navigation", { name: "Principal" })
+    .getByRole("link", { name: "Tienda" })
+    .click();
+  await asked;
+  const answered = page.waitForResponse(PRODUCTS);
+  release();
+  await answered;
+  await expect(sendButton(page)).toBeVisible();
+  expect(chats).toEqual([]);
+});
+
+test("going back opens nothing, even if the answer arrives with it", async ({
+  page,
+}) => {
+  const chats = await watchChats(page);
+  await add(page, "iman-chiva");
+  await page.getByRole("link", { name: "Ver mi pedido" }).click();
+  await fillCustomer(page);
+  // Al volver, la dirección cambia antes de que la pantalla se entere: la
+  // respuesta llega justo ahí.
+  await page.evaluate(() => {
+    const ask = window.fetch;
+    window.fetch = async (input, init) => {
+      const response = await ask(input, init);
+      if (!String(input).includes("/pedido/productos")) return response;
+      const answer: unknown = await response.json();
+      await new Promise((resolve) => {
+        window.addEventListener("popstate", resolve, { once: true });
+      });
+      return { ok: true, json: () => Promise.resolve(answer) } as Response;
+    };
+  });
+  const answered = page.waitForResponse(PRODUCTS);
+  await sendButton(page).click();
+  await answered;
+  await page.evaluate(() => history.back());
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(CHIVA);
+  expect(chats).toEqual([]);
+});
+
 test("an order that was empty waits for its prices", async ({
   page,
   context,
