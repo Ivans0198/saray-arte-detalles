@@ -12,7 +12,7 @@
 
 ### Session 2026-12-29
 
-Propuestas por el agente. Pendientes de la aprobación de la persona.
+Propuestas por el agente y aprobadas por la persona el 2026-12-30.
 
 - Q: ¿Cómo se decide qué sale en «Los más pedidos», si la tienda no guarda los pedidos? → A: Lo elige la administradora en cada producto, hasta cuatro.
 - Q: ¿Qué muestra «Explora por categoría», si el diseño mezcla categorías y lugares? → A: Las categorías reales de la tienda que tengan productos, con la foto de uno de ellos. Así no hay nada que mantener a mano.
@@ -60,26 +60,40 @@ El cliente agrega un producto desde su tarjeta, sin abrir su página.
 
 ### User Story 3 - Conocer la tienda en la portada (Priority: P1)
 
-El cliente ve qué vende la tienda, cómo se compra y quién está detrás. La
-administradora elige la pieza de la semana y los más pedidos.
+El cliente ve qué vende la tienda, cómo se compra y quién está detrás.
 
 **Why this priority**: es la primera pantalla y hoy solo tiene una sección.
 
-**Independent Test**: elegir una pieza de la semana y dos más pedidos en el panel, y verlos en la portada.
+**Independent Test**: recorrer la portada, llegar a una categoría filtrada y volver a «Nosotros» desde otra pantalla.
 
 **Acceptance Scenarios**:
 
-1. **Given** la portada, **When** el cliente la recorre, **Then** ve la bienvenida, las ventajas, las categorías, los más pedidos, cómo comprar y «Nosotros».
+1. **Given** la portada, **When** el cliente la recorre, **Then** ve la bienvenida, las ventajas, las categorías, los más pedidos, cómo comprar, «Nosotros» y el contacto.
 2. **Given** una categoría en la portada, **When** la toca, **Then** llega a la tienda con esa categoría filtrada.
-3. **Given** el formulario de un producto, **When** la administradora lo marca como pieza de la semana, **Then** sale en la portada con su foto y su precio, y reemplaza al anterior.
-4. **Given** cuatro productos en «Los más pedidos», **When** intenta marcar otro, **Then** no se guarda y ve cuáles son los cuatro.
-5. **Given** un producto destacado que se oculta, se elimina o se queda sin foto, **When** alguien abre la portada, **Then** ese producto no sale y la portada no deja huecos.
-6. **Given** que no hay ningún producto destacado, **When** alguien abre la portada, **Then** la sección no aparece.
-7. **Given** cualquier pantalla de la tienda, **When** pulsa «Nosotros» o «Contacto» en el encabezado, **Then** llega a esa parte de la portada.
+3. **Given** un producto destacado que se oculta, se elimina o se queda sin foto, **When** alguien abre la portada, **Then** ese producto no sale y la portada no deja huecos.
+4. **Given** que no hay ningún producto destacado, **When** alguien abre la portada, **Then** la sección no aparece.
+5. **Given** cualquier pantalla de la tienda, **When** pulsa «Nosotros» o «Contacto» en el encabezado, **Then** llega a esa parte de la portada.
 
 ---
 
-### User Story 4 - Cambiar los textos (Priority: P2)
+### User Story 4 - Elegir los destacados (Priority: P2)
+
+La administradora elige la pieza de la semana y los más pedidos desde el
+formulario de cada producto.
+
+**Why this priority**: la portada ya muestra los del diseño; esto permite cambiarlos.
+
+**Independent Test**: elegir otra pieza de la semana y un más pedido en el panel, y verlos en la portada.
+
+**Acceptance Scenarios**:
+
+1. **Given** el formulario de un producto, **When** la administradora lo marca como pieza de la semana, **Then** sale en la portada con su foto y su precio, y reemplaza al anterior.
+2. **Given** un producto, **When** lo marca en «Los más pedidos», **Then** sale en esa sección de la portada.
+3. **Given** cuatro productos en «Los más pedidos», **When** intenta marcar otro, **Then** no se guarda y ve cuáles son los cuatro.
+
+---
+
+### User Story 5 - Cambiar los textos (Priority: P2)
 
 La administradora cambia los textos de la portada y escribe los envíos y
 cambios desde el panel.
@@ -98,7 +112,7 @@ cambios desde el panel.
 
 ---
 
-### User Story 5 - Escribirle a la tienda (Priority: P2)
+### User Story 6 - Escribirle a la tienda (Priority: P2)
 
 El cliente deja un mensaje desde la portada. La administradora lo lee en el
 panel y lo elimina cuando termina.
