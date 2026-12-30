@@ -59,7 +59,8 @@
   background: var(--sand);
 }
 
-main h2 {
+/* Solo aquí: el navegador puede conservar esta hoja al pasar a otra página. */
+main:where(:has(.hero)) h2 {
   font-size: 30px;
   line-height: 1.2;
 }
@@ -325,7 +326,7 @@ section:has(> .home-categories) + .container {
     flex-wrap: wrap;
   }
 
-  main h2 {
+  main:where(:has(.hero)) h2 {
     font-size: 36px;
   }
 
@@ -362,7 +363,7 @@ section:has(> .home-categories) + .container {
     grid-template-columns: 1fr 1.3fr;
   }
 
-  main h2 {
+  main:where(:has(.hero)) h2 {
     font-size: 46px;
   }
 

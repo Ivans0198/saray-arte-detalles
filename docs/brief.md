@@ -37,24 +37,20 @@ en `docs/mockups/`.
 
 ## Lo que ya hace la tienda
 
-- `/`: la primera sección de la portada.
-- `/tienda` y `/tienda/<producto>`: los productos visibles, con su descuento, y
-  el detalle de cada uno.
+- `/`: la portada, con la pieza de la semana, las categorías, los más pedidos,
+  «Nosotros» y un formulario para escribir.
+- `/tienda` y `/tienda/<producto>`: los productos visibles, con búsqueda, filtros,
+  orden y páginas, y el detalle de cada uno.
+- `/envios-y-cambios`: solo si la administradora escribió ese texto.
 - `/pedido`: el pedido, que se guarda en el navegador del cliente y sale por
   WhatsApp.
-- `/admin`: productos con sus fotos, categorías, contacto y cuenta. Entra una
-  sola administradora.
-
-## Lo que falta
-
-| Parte                                    | Mockup                                      |
-| ---------------------------------------- | ------------------------------------------- |
-| Portada completa y formulario            | `inicio`, `inicio-tablet`, `inicio-celular` |
-| Tienda: buscar, filtrar, ordenar, página | `tienda`, `tienda-tablet`, `tienda-celular` |
-| Admin: textos y mensajes                 | sin mockup                                  |
+- `/admin`: productos con sus fotos y destacados, categorías, textos, mensajes,
+  contacto y cuenta. Entra una sola administradora.
 
 ## Por decidir
 
+- El texto con el que el cliente autoriza usar sus datos: lo revisa quien
+  responde por la tienda.
 - El WhatsApp, el Instagram y el correo de la tienda. Se escriben en el panel.
 - Los precios reales. El descuento del imán de Guatapé ($18.000 a $15.000) es
   un ejemplo para ver el precio tachado.

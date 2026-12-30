@@ -77,7 +77,7 @@ async function reachLimit(
   const left = 60_000 - (Date.now() % 60_000);
   if (left < 15_000) {
     test.slow();
-    await page.waitForTimeout(left);
+    await page.waitForTimeout(left + 500);
   }
   for (let sent = 1; sent <= 5; sent += 1) {
     expect(await post(page, {}, headers)).toBe(200);
@@ -330,6 +330,9 @@ test.describe("sending messages", CHANGES, () => {
       await openList(page);
       await expectNoOverflow(page);
       await expectAccessible(page);
+      await expect(
+        page.getByRole("link", { name: "Ver el formulario en la tienda" }),
+      ).toHaveAttribute("href", "/#contacto");
       await expectScreen(page, `mensajes-vacios-${name}`);
 
       await post(page, {
