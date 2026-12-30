@@ -76,17 +76,20 @@ async function deleteMessages(admin: Page): Promise<void> {
   }
 }
 
-test("coming from the home does not change the size of the titles", async ({
+test("coming from the home does not change the titles of the order", async ({
   page,
 }) => {
-  const title = page.getByRole("heading", { name: "También te puede gustar" });
-  const size = () => title.evaluate((node) => getComputedStyle(node).fontSize);
+  const title = page.getByRole("heading", { name: "Resumen" });
+  const height = () =>
+    title.evaluate((node) => getComputedStyle(node).lineHeight);
   await openShop(page, "/tienda/iman-chiva");
-  const direct = await size();
+  await press(page, "Agregar al pedido");
+  await openShop(page, "/pedido");
+  const direct = await height();
   await openShop(page, "/");
-  await weeklyCard(page).click();
+  await page.getByRole("link", { name: "Mi pedido (1)" }).click();
   await expect(title).toBeVisible();
-  expect(await size()).toBe(direct);
+  expect(await height()).toBe(direct);
 });
 
 test.describe("everything at once", () => {
@@ -111,11 +114,16 @@ test.describe("everything at once", () => {
       const shop = await customer.newPage();
 
       await test.step("1. a search survives opening a product", async () => {
-        await openShop(
-          shop,
-          "/tienda?q=guatape&categoria=1&orden=menor-precio",
-        );
         const cards = shop.getByRole("article");
+        await openShop(shop, "/tienda");
+        await shop.getByText("Buscar y filtrar").click();
+        await shop.getByRole("searchbox", { name: "Buscar" }).fill("guatape");
+        await press(shop, "Buscar");
+        await expect(shop).toHaveURL(/q=guatape/);
+        await box(shop, /^Imanes$/).check();
+        await expect(shop).toHaveURL(/categoria=/);
+        await shop.getByLabel("Ordenar por").selectOption("Menor precio");
+        await expect(shop).toHaveURL(/orden=menor-precio/);
         await expect(cards).toHaveCount(1);
         await expect(cards).toContainText("Guatapé");
         await expectGoodPage(shop);
@@ -142,6 +150,14 @@ test.describe("everything at once", () => {
           .getByRole("link", { name: "Platos" })
           .click();
         await expect(shop).toHaveURL(/\/tienda\?categoria=\d+$/);
+        await waitForHydration(shop);
+        await shop.getByText("Buscar y filtrar").click();
+        await expect(box(shop, /^Platos$/)).toBeChecked();
+        const cards = shop.getByRole("article");
+        await expect(cards.first()).toBeVisible();
+        await expect(cards).toHaveCount(
+          await cards.filter({ hasText: "Platos" }).count(),
+        );
 
         await openShop(shop, "/pedido");
         await expectGoodPage(shop);
@@ -161,12 +177,18 @@ test.describe("everything at once", () => {
         await openInPanel(admin, OTHER);
         await box(admin, /Los más pedidos/).check();
         await press(admin, "Guardar cambios");
-        await expect(admin.getByText(/^Ya hay cuatro: Imanes/)).toBeVisible();
+        // Los cuatro nombres: tres separados por comas y el último con «y».
+        await expect(
+          admin.getByText(
+            /^Ya hay cuatro: [^,]+, [^,]+, [^,]+ y [^,]+\. Quita/,
+          ),
+        ).toBeVisible();
         await expectNoOverflow(admin);
       });
 
       await test.step("5. the texts are changed in the panel", async () => {
         await saveTexts(admin, TITLE, "Enviamos a toda Colombia.");
+        await expectNoOverflow(admin);
         await openShop(shop, "/");
         await expect(shop.getByRole("heading", { level: 1 })).toHaveText(TITLE);
         await shop.getByRole("link", { name: "Envíos y cambios" }).click();
@@ -186,17 +208,24 @@ test.describe("everything at once", () => {
         await shop.getByRole("checkbox", { name: /^Autorizo/ }).check();
         await press(shop, "Enviar mensaje");
         await expect(shop.getByText("Recibimos tu mensaje")).toBeVisible();
+        await expectGoodPage(shop);
 
         await admin.goto("/admin");
         await waitForHydration(admin);
         await expect(adminMenu(admin)).toHaveAccessibleName("Menú 1 sin leer");
         await adminMenu(admin).click();
+        await expectNoOverflow(admin);
         await admin.getByRole("link", { name: /^Mensajes/ }).click();
+        await expect(
+          admin.getByRole("link", { name: /Ana Ríos/ }),
+        ).toBeVisible();
+        await expectNoOverflow(admin);
         await admin.getByRole("link", { name: /Ana Ríos/ }).click();
         await expect(
           admin.getByRole("link", { name: "Responder por WhatsApp" }),
         ).toHaveAttribute("href", /^https:\/\/wa\.me\/573001234567/);
         await expect(adminMenu(admin)).toHaveAccessibleName("Menú");
+        await expectNoOverflow(admin);
         await press(admin, "Eliminar mensaje");
         await press(admin, "Eliminar");
         await expect(admin.getByText("Todavía no hay mensajes")).toBeVisible();
