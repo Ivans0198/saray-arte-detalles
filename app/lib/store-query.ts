@@ -79,7 +79,11 @@ export function storePath(query: StoreQuery): string {
 }
 
 /** Si la búsqueda deja productos por fuera. */
-export function isFiltered({ search, categoryIds, place }: StoreQuery) {
+export function isFiltered({
+  search,
+  categoryIds,
+  place,
+}: StoreQuery): boolean {
   return search !== "" || categoryIds.length > 0 || place !== null;
 }
 

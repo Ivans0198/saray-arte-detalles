@@ -35,14 +35,90 @@ function useFieldsLikeQuery(
   return form;
 }
 
-/** Sin JavaScript, el botón envía el mismo formulario. */
-export function StoreFilters({
-  query,
-  facets,
-}: {
+/** En el celular abre los filtros, también sin JavaScript. */
+function FiltersToggle() {
+  return (
+    <details className="store-filters-toggle">
+      <summary className="button button-outline">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path
+            d="M4 7h16M7 12h10M10 17h4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+        </svg>
+        Buscar y filtrar
+      </summary>
+    </details>
+  );
+}
+
+function SearchField({ search }: { search: string }) {
+  return (
+    <div className="store-search">
+      <label htmlFor="store-search">Buscar</label>
+      <input
+        id="store-search"
+        type="search"
+        name="q"
+        defaultValue={search}
+        maxLength={MAX_SEARCH_LENGTH}
+        placeholder="Taza, guitarra, Guatapé…"
+      />
+      <button className="button button-brown">Buscar</button>
+    </div>
+  );
+}
+
+interface FilterProps {
   query: StoreQuery;
   facets: StoreFacets;
-}) {
+}
+
+function CategoryFilter({ query, facets }: FilterProps) {
+  return (
+    <fieldset>
+      <legend>Categorías</legend>
+      {facets.categories.map(({ id, name }) => (
+        <label key={id} className="store-category">
+          <input
+            type="checkbox"
+            name="categoria"
+            value={id}
+            defaultChecked={query.categoryIds.includes(id)}
+          />
+          {name}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+function PlaceFilter({ query, facets }: FilterProps) {
+  return (
+    <fieldset>
+      <legend>Lugar</legend>
+      <div className="store-places">
+        {[null, ...facets.places].map((place) => (
+          <label key={place} className="store-place">
+            <input
+              type="radio"
+              name="lugar"
+              value={place ?? ""}
+              defaultChecked={query.place === place}
+            />
+            {place ?? "Todos"}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/** Sin JavaScript, el botón envía el mismo formulario. */
+export function StoreFilters({ query, facets }: FilterProps) {
   const navigate = useNavigate();
   const form = useFieldsLikeQuery(query);
 
@@ -71,21 +147,7 @@ export function StoreFilters({
 
   return (
     <>
-      {/* En el celular abre los filtros, también sin JavaScript. */}
-      <details className="store-filters-toggle">
-        <summary className="button button-outline">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <path
-              d="M4 7h16M7 12h10M10 17h4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-          </svg>
-          Buscar y filtrar
-        </summary>
-      </details>
+      <FiltersToggle />
       <Form
         ref={form}
         id={FORM_ID}
@@ -98,48 +160,9 @@ export function StoreFilters({
           apply(event.currentTarget);
         }}
       >
-        <div className="store-search">
-          <label htmlFor="store-search">Buscar</label>
-          <input
-            id="store-search"
-            type="search"
-            name="q"
-            defaultValue={query.search}
-            maxLength={MAX_SEARCH_LENGTH}
-            placeholder="Taza, guitarra, Guatapé…"
-          />
-          <button className="button button-brown">Buscar</button>
-        </div>
-        <fieldset>
-          <legend>Categorías</legend>
-          {facets.categories.map(({ id, name }) => (
-            <label key={id} className="store-category">
-              <input
-                type="checkbox"
-                name="categoria"
-                value={id}
-                defaultChecked={query.categoryIds.includes(id)}
-              />
-              {name}
-            </label>
-          ))}
-        </fieldset>
-        <fieldset>
-          <legend>Lugar</legend>
-          <div className="store-places">
-            {[null, ...facets.places].map((place) => (
-              <label key={place} className="store-place">
-                <input
-                  type="radio"
-                  name="lugar"
-                  value={place ?? ""}
-                  defaultChecked={query.place === place}
-                />
-                {place ?? "Todos"}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <SearchField search={query.search} />
+        <CategoryFilter query={query} facets={facets} />
+        <PlaceFilter query={query} facets={facets} />
       </Form>
     </>
   );

@@ -270,6 +270,14 @@ test.describe("changing the contact", CHANGES, () => {
       await expect(page.getByText("no recibe pedidos")).toBeVisible();
       await expect(page.getByLabel("Nombre")).toHaveCount(0);
       await expectGoodScreen(page, `pedido-sin-whatsapp-${name}`);
+
+      // Un solo producto: los demás tests cambian la lista completa.
+      await page.goto("/tienda?q=lago");
+      await expect(page.getByRole("article")).toHaveCount(1);
+      await expect(page.getByText("¿No encuentras lo que buscas?")).toHaveCount(
+        0,
+      );
+      await expectGoodScreen(page, `tienda-sin-whatsapp-${name}`);
     });
 
     test(`missing WhatsApp and empty contact @ ${name}`, async ({ page }) => {

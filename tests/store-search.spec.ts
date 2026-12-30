@@ -60,16 +60,20 @@ test("the lowest price first uses what the customer pays", async ({ page }) => {
   ]);
 });
 
-test("the second page keeps the search, the filters and the order", async ({
+test("the second page keeps the search, the categories and the order", async ({
   page,
 }) => {
-  await openStore(page, "?q=a&orden=mayor-precio");
+  // Las cuatro categorías suman los 14 productos.
+  const query =
+    "q=a&categoria=1&categoria=2&categoria=3&categoria=4&orden=mayor-precio";
+  await openStore(page, `?${query}`);
   await expect(status(page)).toHaveText(FIRST_PAGE);
   await page.getByRole("link", { name: "Página 2" }).click();
   await expect(status(page)).toHaveText("Mostrando 13 a 14 de 14 productos");
   await expect(cards(page)).toHaveCount(2);
-  await expect(page).toHaveURL("/tienda?q=a&orden=mayor-precio&pagina=2");
+  await expect(page).toHaveURL(`/tienda?${query}&pagina=2`);
   await expect(search(page)).toHaveValue("a");
+  await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(4);
   await expect(sort(page)).toHaveValue("mayor-precio");
   await expect(page.getByRole("link", { name: "Página 2" })).toHaveAttribute(
     "aria-current",
@@ -199,6 +203,7 @@ test.describe("without JavaScript", () => {
     await page.getByRole("button", { name: "Ordenar" }).click();
     await expect(names(page).first()).toContainText("Tacita");
     await expect(status(page)).toHaveText("Mostrando 3 productos");
+    await expectScreen(page, "tienda-sin-javascript-mobile");
   });
 });
 
@@ -218,6 +223,27 @@ for (const { name, width, height } of VIEWPORTS) {
         await expectAccessible(page);
       });
     }
+
+    test("the list dims while the next one arrives", async ({ page }) => {
+      await openStore(page, "?q=lago");
+      let release = () => {};
+      const held = new Promise<void>((resolve) => (release = resolve));
+      await page.route("**/tienda.data*", async (route) => {
+        await held;
+        await route.continue();
+      });
+      await sort(page).selectOption("Menor precio");
+      await expect(page.locator(".store-results")).toHaveAttribute(
+        "aria-busy",
+        "true",
+      );
+      await expectScreen(page, `tienda-cargando-${name}`);
+      release();
+      await expect(page.locator(".store-results")).toHaveAttribute(
+        "aria-busy",
+        "false",
+      );
+    });
   });
 }
 

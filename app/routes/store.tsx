@@ -1,5 +1,5 @@
 import "../styles/store.css";
-import { Link } from "react-router";
+import { Link, useNavigation } from "react-router";
 import type { Route } from "./+types/store";
 import { Pagination } from "../components/pagination";
 import { ProductCard } from "../components/product-card";
@@ -69,8 +69,10 @@ type StoreData = Route.ComponentProps["loaderData"];
 
 function Results({ query, results }: Pick<StoreData, "query" | "results">) {
   const { products, total, page, pageCount } = results;
+  // Abrir un producto también carga, pero la lista no va a cambiar.
+  const isUpdating = useNavigation().location?.pathname === "/tienda";
   return (
-    <div className="store-results">
+    <div className="store-results" aria-busy={isUpdating}>
       <div className="store-status">
         <p role="status">{describeResults(results)}</p>
         {isFiltered(query) && total > 0 && (
@@ -124,8 +126,8 @@ export default function Store({ loaderData }: Route.ComponentProps) {
       {hasProducts ? (
         <div className="store-browse">
           <StoreFilters query={query} facets={facets} />
-          <Results query={query} results={results} />
           {whatsapp !== null && <CustomRequest whatsapp={whatsapp} />}
+          <Results query={query} results={results} />
         </div>
       ) : (
         <p className="empty">
