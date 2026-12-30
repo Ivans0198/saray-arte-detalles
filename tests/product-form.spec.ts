@@ -441,7 +441,7 @@ for (const { name, width, height } of VIEWPORTS) {
       await save(page);
       const button = page.getByRole("button", { name: "Guardando…" });
       await expect(button).toBeDisabled();
-      // Llenar los campos baja la página, y no siempre al mismo punto.
+      // Llenar los campos baja la página: se captura siempre desde arriba.
       await page.evaluate(() => {
         window.scrollTo({ top: 0, behavior: "instant" });
       });
