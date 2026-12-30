@@ -2,7 +2,16 @@ import { useId } from "react";
 
 const PETAL_ANGLES = [0, 40, 80, 120, 160, 200, 240, 280, 320];
 
-function Flower({ x, y, scale }: { x: number; y: number; scale: number }) {
+/** La flor del letrero. */
+export function Flower({
+  x,
+  y,
+  scale,
+}: {
+  x: number;
+  y: number;
+  scale: number;
+}) {
   return (
     <g stroke="#7A3A10" strokeWidth={1}>
       {PETAL_ANGLES.map((angle) => (

@@ -193,23 +193,41 @@ svg {
 }
 
 .header {
-  display: flex;
-  flex-direction: column;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 12px;
-  padding-block: 16px;
+  gap: 8px;
+  padding-block: 12px;
+}
+
+.header-logo {
+  justify-self: center;
 }
 
 .header-logo svg {
-  width: 220px;
+  width: 200px;
   overflow: visible;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-whatsapp {
+  display: none;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 16px;
 }
 
 .nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
   gap: 0 24px;
 }
 
@@ -221,18 +239,75 @@ svg {
   text-decoration: none;
 }
 
-.nav .nav-order {
-  gap: 8px;
-  padding: 0 16px;
+.nav a[aria-current="page"] {
+  color: var(--red);
+}
+
+.nav a:active {
+  color: var(--red-dark);
+}
+
+.nav-wide {
+  display: none;
+}
+
+.nav-toggle summary {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--brown);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+  color: var(--brown);
+  list-style: none;
+  cursor: pointer;
+}
+
+.nav-toggle summary::-webkit-details-marker {
+  display: none;
+}
+
+.nav-toggle summary:hover,
+.nav-toggle summary:active,
+.nav-toggle[open] summary {
+  background: var(--sand);
+}
+
+.nav-panel {
+  position: absolute;
+  top: 100%;
+  right: 16px;
+  left: 16px;
+  z-index: 3;
+  display: grid;
+  padding: 8px 16px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: 0 12px 32px rgb(42 33 27 / 14%);
+}
+
+.nav-order {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
   border: 1.5px solid var(--brown);
   border-radius: var(--radius-pill);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: pre;
 }
 
-.nav .nav-order[aria-current="page"] {
+.nav-order:active {
+  background: var(--sand);
+}
+
+.nav-order[aria-current="page"] {
   border-color: var(--red);
-}
-
-.nav a[aria-current="page"] {
   color: var(--red);
 }
 
@@ -479,6 +554,27 @@ svg {
   gap: 16px;
 }
 
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+.footer-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+}
+
+.footer-nav a:hover {
+  color: #fff;
+}
+
+.footer-nav a:active {
+  color: var(--yellow);
+}
+
 .footer-logo {
   width: 160px;
   overflow: visible;
@@ -574,6 +670,17 @@ svg {
   color: var(--red-dark);
 }
 
+@media (max-width: 699px) {
+  /* En el celular queda el dibujo; el nombre lo sigue leyendo un lector. */
+  .nav-order-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 @media (min-width: 700px) {
   h1 {
     font-size: 46px;
@@ -584,13 +691,35 @@ svg {
   }
 
   .header {
-    flex-direction: row;
-    justify-content: space-between;
-    padding-block: 20px;
+    grid-template-columns: 1fr auto;
+    gap: 16px 24px;
+    padding-block: 24px;
+  }
+
+  .header-logo {
+    grid-column: 1 / -1;
+    order: -1;
   }
 
   .header-logo svg {
     width: 300px;
+  }
+
+  .header-whatsapp {
+    display: inline-flex;
+  }
+
+  .nav-wide {
+    display: flex;
+  }
+
+  .nav-toggle {
+    display: none;
+  }
+
+  .nav-order {
+    gap: 8px;
+    padding: 0 16px;
   }
 
   .hero {
@@ -635,7 +764,20 @@ svg {
     font-size: 64px;
   }
 
+  .header {
+    grid-template-columns: 1fr auto 1fr;
+  }
+
+  .header-logo {
+    grid-column: auto;
+    order: 0;
+  }
+
   .header-logo svg {
     width: 360px;
+  }
+
+  .header-actions {
+    justify-self: end;
   }
 }

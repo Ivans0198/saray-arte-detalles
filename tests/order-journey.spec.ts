@@ -23,7 +23,10 @@ test.use({ viewport: { width, height } });
 const press = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true }).click();
 const footerLinks = (page: Page) =>
-  page.getByRole("contentinfo").getByRole("link");
+  page
+    .getByRole("contentinfo")
+    .getByRole("list", { name: "Contacto" })
+    .getByRole("link");
 const summary = (page: Page) => page.getByRole("region", { name: "Resumen" });
 
 /** El total de un texto como «Total: $90.000», en pesos. */

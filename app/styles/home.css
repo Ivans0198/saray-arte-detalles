@@ -1,0 +1,395 @@
+.paragraphs {
+  display: grid;
+  gap: 12px;
+  max-width: 70ch;
+  margin-top: 16px;
+  color: var(--text-soft);
+  font-size: 18px;
+}
+
+.paragraphs p {
+  /* Lo que se escribió en otra línea sigue en otra línea. */
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.hero :is(h1, .tagline),
+.about :is(h2, .about-closing) {
+  overflow-wrap: anywhere;
+}
+
+.hero .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.hero-actions .button {
+  gap: 8px;
+  min-height: 52px;
+  margin-top: 0;
+}
+
+.weekly {
+  position: relative;
+}
+
+.weekly-card {
+  position: absolute;
+  bottom: 24px;
+  left: 0;
+  display: grid;
+  gap: 4px;
+  max-width: calc(100% - 24px);
+  padding: 16px;
+  border-radius: 0 16px 16px 0;
+  background: var(--surface);
+  box-shadow: 0 12px 32px rgb(42 33 27 / 14%);
+  text-decoration: none;
+}
+
+.weekly-label {
+  color: var(--text-meta);
+  font-size: 13px;
+}
+
+.weekly-name {
+  color: var(--brown);
+  font-family: var(--font-title);
+  font-size: 19px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.weekly-card:hover .weekly-name {
+  color: var(--red);
+}
+
+.weekly-card:active {
+  background: var(--sand);
+}
+
+main h2 {
+  font-size: 30px;
+  line-height: 1.2;
+}
+
+.home-sand {
+  background: var(--sand);
+}
+
+.advantages {
+  display: grid;
+  gap: 24px;
+  padding-block: 32px;
+  list-style: none;
+}
+
+.advantages li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.advantages p {
+  color: var(--text-soft);
+}
+
+.advantages strong {
+  display: block;
+  color: var(--text);
+}
+
+.advantage-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--brown);
+  color: var(--cream);
+}
+
+.home-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.home-heading a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+.home-categories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-categories a {
+  display: grid;
+  gap: 12px;
+  color: var(--text);
+  font-family: var(--font-title);
+  font-size: 19px;
+  line-height: 1.3;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.home-categories a:hover {
+  color: var(--red);
+}
+
+.home-categories a:active {
+  color: var(--red-dark);
+}
+
+.home-categories img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 20px;
+  background: var(--sand);
+  object-fit: cover;
+}
+
+/* La sección sigue a la de categorías: no repite su aire. */
+section:has(> .home-categories) + .container {
+  padding-top: 0;
+}
+
+.how-to-buy {
+  position: relative;
+  padding-block: 28px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27360%27 height=%27220%27 viewBox=%270 0 360 220%27 fill=%27none%27 stroke=%27%238A5A34%27 stroke-opacity=%27.16%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M0 150 L50 95 L80 120 L125 70 L175 130 L205 105 L250 150%27/%3E%3Cpath d=%27M105 90 l20-20 12 13%27/%3E%3Ccircle cx=%27300%27 cy=%2745%27 r=%2716%27/%3E%3Cpath d=%27M300 18v-8M300 80v-8M273 45h-8M335 45h-8M281 26l-6-6M325 70l-6-6M319 26l6-6M275 70l6-6%27/%3E%3Cpath d=%27M20 205v-26l14-12 14 12v26M34 205v-12M62 205v-30h28v30M58 175l18-14 18 14M70 205v-10h12v10%27/%3E%3Cpath d=%27M110 205v-44h20v44M110 161l10-16 10 16M120 145v-10M116 140h8M114 205v-14h12v14%27/%3E%3Cpath d=%27M150 205v-24l16-13 16 13v24M160 190h12%27/%3E%3Cpath d=%27M235 200c0-12 8-18 8-18s8 6 8 18M243 182v-8%27/%3E%3Ccircle cx=%27243%27 cy=%27170%27 r=%275%27/%3E%3Cpath d=%27M270 205c10-18 26-24 40-22M286 192c-4-8 0-14 6-16M298 186c2-8 8-12 14-10%27/%3E%3Ccircle cx=%27316%27 cy=%27190%27 r=%273%27/%3E%3Ccircle cx=%27308%27 cy=%27198%27 r=%273%27/%3E%3Cpath d=%27M330 140c6-4 12-4 18 0s12 4 18 0%27/%3E%3Cpath d=%27M200 30c6-4 12-4 18 0s12 4 18 0%27/%3E%3C/svg%3E")
+      0 0 / 360px 220px,
+    #f3e3c8;
+}
+
+/* La madera y la bandera del diseño, arriba y abajo. */
+.how-to-buy::before,
+.how-to-buy::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 28px;
+  background:
+    linear-gradient(90deg, #f5c518 50%, #1e4fa0 50% 75%, #c8202f 75%) 0 100% /
+      100% 10px no-repeat,
+    repeating-linear-gradient(
+      90deg,
+      rgb(0 0 0 / 7%) 0 2px,
+      transparent 2px 38px,
+      rgb(255 255 255 / 8%) 38px 40px,
+      transparent 40px 77px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      #a8713f 0 3px,
+      #b98251 3px 6px,
+      #9c6535 6px 8px,
+      #b07a48 8px 11px
+    );
+  content: "";
+}
+
+.how-to-buy::before {
+  top: 0;
+}
+
+.how-to-buy::after {
+  bottom: 0;
+  transform: scaleY(-1);
+}
+
+.how-to-buy .lead {
+  max-width: 70ch;
+}
+
+.how-to-buy ol {
+  display: grid;
+  gap: 16px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.how-to-buy li {
+  padding: 24px;
+  border-radius: var(--radius-card);
+  background: rgb(255 250 242 / 92%);
+  counter-increment: step;
+}
+
+.how-to-buy li::before {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 700;
+  content: counter(step);
+}
+
+.how-to-buy h3 {
+  margin: 16px 0 8px;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.how-to-buy li p {
+  color: var(--text-soft);
+}
+
+.about {
+  display: grid;
+  gap: 32px;
+}
+
+.about img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 24px;
+  background: var(--sand);
+  object-fit: cover;
+}
+
+.about-closing {
+  margin-top: 24px;
+  color: var(--red);
+  font-family: var(--font-title);
+  font-size: 24px;
+  line-height: 1.3;
+}
+
+.contact-section {
+  display: grid;
+  gap: 24px;
+}
+
+.contact-place {
+  margin-top: 16px;
+}
+
+.contact-channels {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.contact-channels .store-contact a:hover {
+  color: var(--red);
+}
+
+.contact-channels .store-contact a:active {
+  color: var(--red-dark);
+}
+
+.contact-whatsapp {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  border-radius: var(--radius-card);
+  background: var(--stock);
+  color: #fff;
+  text-decoration: none;
+}
+
+.contact-whatsapp svg {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.contact-whatsapp strong {
+  display: block;
+  font-size: 18px;
+}
+
+.contact-whatsapp:hover,
+.contact-whatsapp:active {
+  background: #0b5f31;
+  color: #fff;
+}
+
+@media (min-width: 700px) {
+  main h2 {
+    font-size: 36px;
+  }
+
+  .advantages {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+
+  .home-categories {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 24px;
+    margin-top: 24px;
+  }
+
+  /* Son hasta cuatro: de a dos, ninguna queda sola. */
+  .home-top .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .how-to-buy ol {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 24px;
+  }
+
+  .about,
+  .contact-section {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 48px;
+  }
+}
+
+@media (min-width: 1100px) {
+  main h2 {
+    font-size: 46px;
+  }
+
+  .home-categories {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+
+  .home-categories a {
+    font-size: 24px;
+  }
+
+  .home-top .product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .about {
+    align-items: center;
+  }
+
+  .weekly-card {
+    left: -24px;
+    border-radius: 16px;
+  }
+}

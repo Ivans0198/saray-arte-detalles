@@ -197,7 +197,10 @@ test("leaving the screen while it is checked opens nothing", async ({
   await openReadyOrder(page);
   const release = await holdAnswer(page);
   await sendButton(page).click();
-  await page.getByRole("link", { name: "Tienda", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Principal" })
+    .getByRole("link", { name: "Tienda" })
+    .click();
   await expect(page).toHaveURL(/\/tienda$/);
   const answered = page.waitForResponse(PRODUCTS);
   release();

@@ -19,9 +19,7 @@ const summary = (page: Page) => page.getByRole("region", { name: "Resumen" });
 /** Solo el aviso: la cantidad también es un estado para el navegador. */
 const addedNotice = (page: Page) => page.locator(".add-to-order [role=status]");
 const orderLink = (page: Page) =>
-  page
-    .getByRole("navigation", { name: "Principal" })
-    .getByRole("link", { name: /^Mi pedido/ });
+  page.getByRole("banner").getByRole("link", { name: /^Mi pedido/ });
 
 async function openProduct(page: Page, slug: string): Promise<void> {
   await page.goto(`/tienda/${slug}`);
