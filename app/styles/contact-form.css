@@ -1,0 +1,70 @@
+.message-form {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 24px 16px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.message-form > .button {
+  justify-self: start;
+  margin-top: 0;
+}
+
+.message-form .form-field :is(input, select, textarea) {
+  background: var(--cream);
+}
+
+.message-form :is(.form-error, .message-sent):focus,
+.message-sent:focus {
+  outline: none;
+}
+
+.message-form .form-error a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.message-sent h3 {
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.message-consent label {
+  display: flex;
+  /* La casilla va con la primera línea del texto. */
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.message-consent input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--brown);
+}
+
+.message-consent input[aria-invalid="true"] {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.message-consent .field-error {
+  margin-left: 36px;
+}
+
+@media (min-width: 700px) {
+  .message-form {
+    padding: 24px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .message-form {
+    padding: 32px;
+  }
+}

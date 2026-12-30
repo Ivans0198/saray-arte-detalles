@@ -273,14 +273,14 @@ section:has(> .home-categories) + .container {
   gap: 24px;
 }
 
-.contact-place {
-  margin-top: 16px;
-}
-
 .contact-channels {
   display: grid;
   align-content: start;
   gap: 16px;
+}
+
+.contact-channels .lead {
+  margin-top: 0;
 }
 
 .contact-channels .store-contact a:hover {
@@ -358,6 +358,10 @@ section:has(> .home-categories) + .container {
 }
 
 @media (min-width: 1100px) {
+  .contact-section {
+    grid-template-columns: 1fr 1.3fr;
+  }
+
   main h2 {
     font-size: 46px;
   }

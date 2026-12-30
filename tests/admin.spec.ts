@@ -117,6 +117,10 @@ test("on a phone the menu opens, is walked and closes with the keyboard", async 
   ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(
+    menu(page).getByRole("link", { name: "Mensajes" }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(
     menu(page).getByRole("link", { name: "Contacto" }),
   ).toBeFocused();
   await page.keyboard.press("Tab");

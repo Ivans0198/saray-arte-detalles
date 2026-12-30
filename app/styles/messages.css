@@ -1,0 +1,114 @@
+.admin-main .empty .button {
+  margin-top: 16px;
+}
+
+/* Los números de página, centrados bajo la lista. */
+.admin-main .pagination {
+  max-width: 760px;
+}
+
+.message-list {
+  display: grid;
+  gap: 12px;
+  max-width: 760px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.message-list a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  padding: 16px;
+  border: 1.5px solid transparent;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.message-list a:hover {
+  border-color: var(--border);
+}
+
+.message-list a:active {
+  background: var(--sand);
+}
+
+.is-unread .message-name {
+  font-weight: 700;
+}
+
+.message-new {
+  align-self: start;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--yellow);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.message-about,
+.message-snippet {
+  grid-column: 1 / -1;
+  color: var(--text-soft);
+}
+
+.message-about {
+  font-size: 14px;
+}
+
+.message-snippet {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.message-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.message-title {
+  overflow-wrap: anywhere;
+}
+
+.message-card {
+  display: grid;
+  gap: 24px;
+  max-width: 760px;
+  margin-top: 24px;
+  padding: 24px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+/* Lo que se escribió en otra línea sigue en otra línea. */
+.message-body {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.message-reply {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.message-reply .button {
+  gap: 8px;
+  min-height: 48px;
+}
+
+.message-delete {
+  justify-items: start;
+  margin-top: 24px;
+}

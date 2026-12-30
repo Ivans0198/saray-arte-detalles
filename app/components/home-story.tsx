@@ -129,23 +129,23 @@ export function About({ texts }: { texts: StoreTexts }) {
   );
 }
 
-export function ContactSection({ contact }: { contact: Contact }) {
-  const { whatsapp, instagram, email } = contact;
-  const canWrite = whatsapp !== null || instagram !== null || email !== null;
+interface ContactSectionProps {
+  contact: Contact;
+  /** El formulario para escribir desde aquí. */
+  children: ReactNode;
+}
+
+export function ContactSection({ contact, children }: ContactSectionProps) {
+  const { whatsapp } = contact;
   return (
     <section id="contacto" className="home-sand" aria-labelledby="home-contact">
       <div className="container contact-section">
-        <div>
-          <h2 id="home-contact">Hablemos</h2>
-          {canWrite && (
-            <p className="lead">
-              ¿Buscas un detalle personalizado, un pedido para tu empresa o
-              tienes una pregunta? Escríbenos.
-            </p>
-          )}
-          <p className="contact-place">Medellín, Antioquia · Colombia</p>
-        </div>
         <div className="contact-channels">
+          <h2 id="home-contact">Hablemos</h2>
+          <p className="lead">
+            ¿Buscas un detalle personalizado, un pedido para tu empresa o tienes
+            una pregunta? Escríbenos.
+          </p>
           {whatsapp !== null && (
             <a
               className="contact-whatsapp"
@@ -159,7 +159,9 @@ export function ContactSection({ contact }: { contact: Contact }) {
             </a>
           )}
           <StoreContact contact={{ ...contact, whatsapp: null }} />
+          <p>Medellín, Antioquia · Colombia</p>
         </div>
+        {children}
       </div>
     </section>
   );
