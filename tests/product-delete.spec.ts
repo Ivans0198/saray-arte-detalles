@@ -76,7 +76,7 @@ test("the question names the product and cancelling changes nothing", async ({
     page.getByRole("button", { name: "Eliminar producto" }),
   ).toBeFocused();
   await expect(page.getByLabel("Material")).toHaveValue("Sin guardar");
-  await page.goto("/tienda");
+  await page.goto("/tienda?q=lago");
   await expect(page.getByText(VISIBLE_PRODUCT)).toBeVisible();
 });
 

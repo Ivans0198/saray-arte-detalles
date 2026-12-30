@@ -4,20 +4,9 @@
   padding-top: 16px;
 }
 
-.breadcrumb {
+.product > .breadcrumb {
   /* Más cerca de la foto que un bloque del otro. */
   margin-bottom: -16px;
-  color: var(--text-meta);
-  font-size: 14px;
-}
-
-.breadcrumb a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  /* Más ancho para el dedo, sin separar las palabras. */
-  margin-inline: -8px;
-  padding-inline: 8px;
 }
 
 .gallery,

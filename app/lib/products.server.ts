@@ -61,9 +61,14 @@ export async function selectStoreProducts(
   return results.map(toProduct);
 }
 
-/** Lo que ve el cliente: solo los productos visibles que tienen foto. */
+/**
+ * Lo que ve el cliente: solo los productos visibles que tienen foto. Primero la
+ * pieza de la semana, después los más pedidos y después los más nuevos.
+ */
 export function listStoreProducts(db: D1Database): Promise<StoreProduct[]> {
-  return selectStoreProducts(db, { clauses: "ORDER BY p.id" });
+  return selectStoreProducts(db, {
+    clauses: "ORDER BY p.is_weekly DESC, p.is_top DESC, p.id DESC",
+  });
 }
 
 /** Lo que ve la administradora: también los ocultos y los que no tienen foto. */

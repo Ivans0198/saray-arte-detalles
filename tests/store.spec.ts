@@ -1,20 +1,17 @@
 import { expect, test } from "@playwright/test";
 
-// Los 12 del catálogo de ejemplo y los dos de tests/support/datos-e2e.sql.
-const VISIBLE_PRODUCTS = 14;
+const PRODUCTS_PER_PAGE = 12;
 
 test("a visitor goes from the home page to the products", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Ver la tienda" }).click();
 
   await expect(page.getByRole("heading", { name: "La tienda" })).toBeVisible();
-  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(
-    VISIBLE_PRODUCTS,
-  );
+  await expect(page.getByRole("article")).toHaveCount(PRODUCTS_PER_PAGE);
 });
 
 test("a discount shows the previous price struck through", async ({ page }) => {
-  await page.goto("/tienda");
+  await page.goto("/tienda?q=lago");
   const card = page
     .getByRole("listitem")
     .filter({ hasText: "Imán Guatapé lago y Peñol" });
