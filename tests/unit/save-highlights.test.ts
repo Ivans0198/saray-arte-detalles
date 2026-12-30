@@ -129,6 +129,15 @@ describe("most ordered", () => {
     expect(await find(first)).toMatchObject({ isWeekly: true });
   });
 
+  it("keeps the piece of the week when changing the fifth is rejected", async () => {
+    await createFourTop();
+    const weekly = await create("Primero", WEEKLY);
+    const id = await create("E");
+    const fifth = { ...TOP, isWeekly: true, name: "E" };
+    expect(await updateProduct(db, { id, version: 1 }, fifth)).toBe(false);
+    expect(await find(weekly)).toMatchObject({ isWeekly: true, version: 1 });
+  });
+
   it("does not turn into the fifth when the form is sent again", async () => {
     const id = await create("E");
     await createFourTop();

@@ -108,17 +108,16 @@ function hasTopRoom(
 function replaceWeekly(
   db: D1Database,
   { isWeekly }: ProductValues,
-  { column, value }: ProductKey,
-  condition: ProductMatch,
+  { key, condition }: { key: ProductKey; condition: ProductMatch },
 ): D1PreparedStatement[] {
   if (!isWeekly) return [];
   return [
     db
       .prepare(
         `UPDATE products SET is_weekly = 0, version = version + 1
-         WHERE is_weekly = 1 AND ${column} IS NOT ? AND ${condition.where}`,
+         WHERE is_weekly = 1 AND ${key.column} IS NOT ? AND ${condition.where}`,
       )
-      .bind(value, ...condition.values),
+      .bind(key.value, ...condition.values),
   ];
 }
 
@@ -223,7 +222,7 @@ export async function createProduct(
   for (let attempt = 1; attempt <= CREATE_ATTEMPTS; attempt += 1) {
     const slug = await freeSlug(db, values.name);
     // Antes la pieza de la semana: dos a la vez no caben.
-    const before = replaceWeekly(db, values, key, room);
+    const before = replaceWeekly(db, values, { key, condition: room });
     const results = await db.batch([
       ...before,
       db
@@ -279,7 +278,10 @@ export async function updateProduct(
   // Las fotos primero: al subir la versión, la condición ya no se cumple.
   const results = await db.batch([
     ...replacePhotos(db, match, photos),
-    ...replaceWeekly(db, values, key, { where: isThere, values: ids }),
+    ...replaceWeekly(db, values, {
+      key,
+      condition: { where: isThere, values: ids },
+    }),
     db
       .prepare(
         `${SET_COLUMNS} WHERE id IN (SELECT p.id FROM products p WHERE ${where})`,
