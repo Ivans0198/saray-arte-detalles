@@ -46,7 +46,14 @@ export default function AdminMessages({ loaderData }: Route.ComponentProps) {
       <h1>Mensajes</h1>
       <p className="admin-lead">Lo que escriben desde la portada.</p>
       {total === 0 ? (
-        <p className="empty">Todavía no hay mensajes.</p>
+        <div className="empty">
+          <p>
+            Todavía no hay mensajes. Aquí llega lo que escriban tus clientes.
+          </p>
+          <Link to="/#contacto" className="button button-outline">
+            Ver el formulario en la tienda
+          </Link>
+        </div>
       ) : (
         <ul className="message-list">
           {messages.map((message) => (

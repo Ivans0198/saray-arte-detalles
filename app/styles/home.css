@@ -358,6 +358,10 @@ section:has(> .home-categories) + .container {
 }
 
 @media (min-width: 1100px) {
+  .contact-section {
+    grid-template-columns: 1fr 1.3fr;
+  }
+
   main h2 {
     font-size: 46px;
   }

@@ -1,3 +1,12 @@
+.admin-main .empty .button {
+  margin-top: 16px;
+}
+
+/* Los números de página, centrados bajo la lista. */
+.admin-main .pagination {
+  max-width: 760px;
+}
+
 .message-list {
   display: grid;
   gap: 12px;

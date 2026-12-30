@@ -79,12 +79,16 @@ async function openMessage(page: Page, name: string): Promise<void> {
 
 async function deleteAll(page: Page): Promise<void> {
   await signIn(page);
-  await page.goto("/admin/mensajes");
-  const paths = await page
-    .locator(".message-list a")
-    .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
-  for (const path of paths) {
-    await page.request.post(path ?? "", { form: { intent: "delete" } });
+  // En cada vuelta borra una página entera.
+  for (let isEmpty = false; !isEmpty;) {
+    await page.goto("/admin/mensajes");
+    const paths = await page
+      .locator(".message-list a")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+    for (const path of paths) {
+      await page.request.post(path ?? "", { form: { intent: "delete" } });
+    }
+    isEmpty = paths.length === 0;
   }
 }
 
@@ -130,6 +134,22 @@ test("a message that does not exist says so", async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.getByText("Este mensaje ya no existe")).toBeVisible();
 });
+
+for (const { name, width, height } of VIEWPORTS) {
+  test(`a message that does not exist looks right @ ${name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await signIn(page);
+    await page.goto("/admin/mensajes/999999");
+    await expect(
+      page.getByRole("link", { name: "Volver a los mensajes" }),
+    ).toHaveAttribute("href", "/admin/mensajes");
+    await expectNoOverflow(page);
+    await expectAccessible(page);
+    await expectScreen(page, `mensaje-no-existe-${name}`);
+  });
+}
 
 test("wrong data is not sent and stays written", async ({ page }) => {
   await openForm(page);
@@ -204,6 +224,30 @@ test.describe("sending messages", CHANGES, () => {
     ).toHaveAttribute("href", /^mailto:ana@example\.test\?subject=/);
   });
 
+  test("asking for a message without opening it does not read it", async ({
+    page,
+  }) => {
+    await post(page);
+    await openList(page);
+    const link = page.getByRole("link", { name: new RegExp(MESSAGE.name) });
+    const path = (await link.getAttribute("href")) ?? "";
+    expect((await page.request.get(path)).status()).toBe(200);
+    await page.reload();
+    await expect(page.getByText("Sin leer", { exact: true })).toBeVisible();
+  });
+
+  test("a made-up form id is not kept", async ({ page }) => {
+    const form = { ...MESSAGE, submissionId: "inventado" };
+    for (let sent = 1; sent <= 2; sent += 1) {
+      const headers = randomIpHeader();
+      const response = await page.request.post("/?index", { form, headers });
+      expect(response.status()).toBe(200);
+    }
+    await openList(page);
+    // Con el mismo identificador habría uno solo.
+    await expect(page.locator(".message-list li")).toHaveCount(2);
+  });
+
   test("a double tap sends one message", async ({ page }) => {
     await openForm(page);
     await fill(page);
@@ -274,7 +318,8 @@ test.describe("sending messages", CHANGES, () => {
 
       await post(page, {
         name: "Luz Marina Hernández de la Ossa",
-        reply: "luz@example.test",
+        reply:
+          "luz.marina.hernandez.de.la.ossa@recuerdos-y-regalos.example.test",
         topic: "wholesale",
         body: "Buscamos cien imanes para regalar a los asistentes de un congreso en Medellín. ".repeat(
           4,
@@ -282,7 +327,11 @@ test.describe("sending messages", CHANGES, () => {
       });
       await openList(page);
       await openMessage(page, "Luz Marina");
-      await expect(page.getByText("Buscamos cien imanes")).toBeVisible();
+      await expect(page.locator(".admin-unread")).toHaveCount(0);
+      await freezeDates(page);
+      await expectNoOverflow(page);
+      await expectAccessible(page);
+      await expectScreen(page, `mensaje-correo-${name}`);
       await post(page);
       await openList(page);
       await expect(page.locator(".message-list li")).toHaveCount(2);
@@ -302,6 +351,33 @@ test.describe("sending messages", CHANGES, () => {
       await expect(page.getByRole("dialog")).toBeVisible();
       await expectAccessible(page);
       await expectDialogScreen(page, `mensaje-eliminar-${name}`);
+
+      await goOffline(page);
+      await page.getByRole("button", { name: "Eliminar", exact: true }).click();
+      await expect(page.getByRole("alert")).toContainText(
+        "Puede que el mensaje siga aquí",
+      );
+      await expectAccessible(page);
+      await expectScreen(page, `mensaje-no-eliminado-${name}`);
+    });
+
+    test(`more messages than fit in a page @ ${name}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      for (let sent = 1; sent <= 21; sent += 1) {
+        expect(await post(page, { name: `Persona ${sent}` })).toBe(200);
+      }
+      await openList(page);
+      await expect(page.locator(".message-list li")).toHaveCount(20);
+      await page.getByRole("link", { name: "Página 2" }).click();
+      await expect(page).toHaveURL("/admin/mensajes?pagina=2");
+      await expect(page.locator(".message-list li")).toHaveCount(1);
+      await expect(page.locator(".message-name")).toHaveText("Persona 1");
+      await freezeDates(page);
+      await expectNoOverflow(page);
+      await expectAccessible(page);
+      await expectScreen(page, `mensajes-pagina-2-${name}`);
+      await page.getByRole("link", { name: "Página 1" }).click();
+      await expect(page).toHaveURL("/admin/mensajes");
     });
 
     test(`the form after sending @ ${name}`, async ({ page }) => {
@@ -326,14 +402,20 @@ test.describe("sending messages", CHANGES, () => {
     });
   }
 
-  test("on a phone, the menu button also says how many", async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 812 });
-    await post(page);
-    await openList(page);
-    await expect(
-      page.getByRole("button", { name: "Menú 1 sin leer" }),
-    ).toBeVisible();
-  });
+  for (const { name, width, height } of VIEWPORTS.slice(0, 2)) {
+    test(`the menu says how many, closed and open @ ${name}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await post(page);
+      await openList(page);
+      await freezeDates(page);
+      await page.getByRole("button", { name: "Menú 1 sin leer" }).click();
+      await expect(menuEntry(page)).toHaveAccessibleName("Mensajes 1 sin leer");
+      await expectAccessible(page);
+      await expectScreen(page, `mensajes-menu-${name}`);
+    });
+  }
 
   test.describe("without JavaScript", () => {
     test.use({ javaScriptEnabled: false });

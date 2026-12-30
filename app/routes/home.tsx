@@ -23,6 +23,9 @@ import { saveMessage } from "../lib/messages.server";
 import { UNAVAILABLE, sendOrFail } from "../lib/send-or-fail";
 import { getStoreTexts } from "../lib/store-texts.server";
 
+/** Así son los que pone el formulario. Otro valor no se guarda. */
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
 export function meta() {
   return [
     { title: "Saray Arte & Detalles · Artesanías colombianas" },
@@ -70,7 +73,8 @@ export async function action({ request, context }: Route.ActionArgs) {
   if (await hasTooManyMessages(env, request)) {
     return answer(429, { kind: "limited", input });
   }
-  const submissionId = String(form.get("submissionId") || crypto.randomUUID());
+  const sentId = String(form.get("submissionId"));
+  const submissionId = UUID.test(sentId) ? sentId : crypto.randomUUID();
   try {
     await saveMessage(env.DB, checked.message, submissionId);
   } catch (error) {

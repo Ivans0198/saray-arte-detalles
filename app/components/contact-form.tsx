@@ -169,6 +169,10 @@ function Consent({ initial, errors }: FieldsProps) {
   );
 }
 
+function inputOf(result: MessageResult | undefined): MessageInput | undefined {
+  return result && "input" in result ? result.input : undefined;
+}
+
 function MessageForm({
   submissionId,
   answered,
@@ -180,7 +184,8 @@ function MessageForm({
   const result = fetcher.data ?? answered;
   const isSending = fetcher.state === "submitting";
   if (result?.kind === "sent") return <Sent onAnother={onAnother} />;
-  const typed = result && "input" in result ? result.input : undefined;
+  // Sin conexión no vuelve lo escrito: sigue valiendo lo de antes.
+  const typed = inputOf(fetcher.data) ?? inputOf(answered);
   const fields: FieldsProps = {
     initial: typed ?? EMPTY_MESSAGE_INPUT,
     errors: result?.kind === "invalid" ? result.errors : {},
