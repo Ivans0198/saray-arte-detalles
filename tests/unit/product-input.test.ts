@@ -20,6 +20,8 @@ const MUG: ProductValues = {
   badge: null,
   price: 1250000,
   discountPrice: null,
+  isWeekly: false,
+  isTop: false,
 };
 
 describe("product input", () => {

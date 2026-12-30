@@ -12,7 +12,7 @@ import {
   readPhotoChanges,
   saveWithPhotos,
 } from "../lib/product-photos.server";
-import { createProduct } from "../lib/product-save.server";
+import { createProduct, findTopError } from "../lib/product-save.server";
 import {
   loadWithDraft,
   reject,
@@ -20,6 +20,8 @@ import {
 } from "../lib/product-submit";
 
 const NO_PHOTOS: SavedPhoto[] = [];
+/** El lugar se liberó justo después de rechazarlo. */
+const TRY_AGAIN = "Vuelve a guardar: ya hay lugar.";
 
 export function meta() {
   return [
@@ -62,11 +64,15 @@ export async function action({ request, context }: Route.ActionArgs) {
   }
   const submissionId = String(form.get("submissionId") || crypto.randomUUID());
   const current = await listPhotos(db, { submissionId });
-  await saveWithPhotos(
+  const isSaved = await saveWithPhotos(
     { db, bucket },
     { current, entries: changes.entries },
     (photos) => createProduct(db, { ...checked.values, photos }, submissionId),
   );
+  if (!isSaved) {
+    const isTop = (await findTopError(db, checked.values)) ?? TRY_AGAIN;
+    return reject(400, { kind: "invalid", errors: { isTop }, input });
+  }
   throw redirect("/admin");
 }
 

@@ -1,8 +1,10 @@
+import { useId } from "react";
 import type { Category } from "../lib/categories.server";
 import {
   AVAILABILITIES,
   AVAILABILITY_LABELS,
   BADGES,
+  CHECKED,
   MAX_DESCRIPTION_LENGTH,
   MAX_DETAIL_LENGTH,
   MAX_NAME_LENGTH,
@@ -174,6 +176,58 @@ export function SaleFields({
         name="badge"
         label="Etiqueta"
         options={[{ value: "", label: "Ninguna" }, ...BADGES.map(asOption)]}
+      />
+    </section>
+  );
+}
+
+interface CheckProps extends FieldsProps {
+  name: keyof ProductInput;
+  label: string;
+  hint: string;
+}
+
+function CheckField({ name, label, hint, initial, errors }: CheckProps) {
+  const noteId = useId();
+  const error = errors[name];
+  return (
+    <div className="check-field">
+      <label>
+        <input
+          type="checkbox"
+          name={name}
+          value={CHECKED}
+          defaultChecked={initial[name] === CHECKED}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={noteId}
+        />
+        {label}
+      </label>
+      <p id={noteId} className={error ? "field-error" : "field-hint"}>
+        {error ?? hint}
+      </p>
+    </div>
+  );
+}
+
+export function HighlightFields(fields: FieldsProps) {
+  return (
+    <section className="form-card">
+      <h2>Dónde se muestra</h2>
+      <p className="field-hint">
+        Sale en la portada mientras el producto esté visible en la tienda.
+      </p>
+      <CheckField
+        {...fields}
+        name="isTop"
+        label="En «Los más pedidos» de la portada"
+        hint="Caben hasta cuatro."
+      />
+      <CheckField
+        {...fields}
+        name="isWeekly"
+        label="Pieza de la semana"
+        hint="Hay una sola: esta reemplaza a la anterior."
       />
     </section>
   );

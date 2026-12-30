@@ -16,6 +16,8 @@ const PLATE: ProductValues = {
   badge: null,
   price: 18000,
   discountPrice: null,
+  isWeekly: false,
+  isTop: false,
 };
 const APP_PHOTO = "/fotos/iman-chiva.jpg";
 

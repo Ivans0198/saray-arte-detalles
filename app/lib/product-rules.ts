@@ -28,6 +28,9 @@ export const PLACE_ADDRESSES: Record<Place, string> = {
 export const MAX_NAME_LENGTH = 120;
 export const MAX_DESCRIPTION_LENGTH = 1000;
 export const MAX_DETAIL_LENGTH = 120;
+export const MAX_TOP_PRODUCTS = 4;
+/** Lo que envía una casilla marcada. Sin marcar, no envía nada. */
+export const CHECKED = "1";
 
 export interface ProductValues extends Pricing {
   name: string;
@@ -38,6 +41,10 @@ export interface ProductValues extends Pricing {
   categoryId: number;
   availability: Availability;
   badge: Badge | null;
+  /** La pieza de la semana de la portada: una sola. */
+  isWeekly: boolean;
+  /** En «Los más pedidos» de la portada: hasta MAX_TOP_PRODUCTS. */
+  isTop: boolean;
 }
 
 /** Lo que llega del formulario: todo es texto. */
@@ -133,6 +140,8 @@ export function validateProduct(input: ProductInput): ProductValidation {
         : choiceField(input.badge, BADGES, "Elige una etiqueta de la lista."),
     price,
     discountPrice: discountField(input.discountPrice, price),
+    isWeekly: { value: input.isWeekly === CHECKED },
+    isTop: { value: input.isTop === CHECKED },
   };
   const errors: ProductErrors = Object.fromEntries(
     Object.entries(fields).flatMap(([name, field]) =>

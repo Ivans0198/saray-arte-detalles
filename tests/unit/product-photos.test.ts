@@ -26,6 +26,8 @@ const MUG: ProductValues = {
   badge: null,
   price: 18000,
   discountPrice: null,
+  isWeekly: false,
+  isTop: false,
 };
 const JPEG = Buffer.from("ffd8ffe000104a464946", "hex");
 const WEBP = Buffer.from("RIFF\0\0\0\0WEBPVP8 ", "latin1");

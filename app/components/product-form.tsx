@@ -19,7 +19,11 @@ import { useUnsavedChanges } from "../lib/use-unsaved-changes";
 import { Modal, ModalActions } from "./modal";
 import { PhotoFields } from "./photo-fields";
 import { ProductCard } from "./product-card";
-import { InformationFields, SaleFields } from "./product-fields";
+import {
+  HighlightFields,
+  InformationFields,
+  SaleFields,
+} from "./product-fields";
 
 interface ProductFormProps {
   title: string;
@@ -299,6 +303,7 @@ export function ProductForm({
               errors={errors ?? {}}
               categories={categories}
             />
+            <HighlightFields initial={initial} errors={errors ?? {}} />
             {aside}
           </div>
         </div>

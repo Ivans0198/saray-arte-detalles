@@ -1,5 +1,9 @@
 import { formatThousands } from "./price";
-import type { ProductInput, ProductValues } from "./product-rules";
+import {
+  CHECKED,
+  type ProductInput,
+  type ProductValues,
+} from "./product-rules";
 
 /** Lo que muestra el formulario de un producto nuevo. */
 export const EMPTY_PRODUCT_INPUT: ProductInput = {
@@ -13,6 +17,8 @@ export const EMPTY_PRODUCT_INPUT: ProductInput = {
   badge: "",
   price: "",
   discountPrice: "",
+  isWeekly: "",
+  isTop: "",
 };
 
 const FIELDS = Object.keys(EMPTY_PRODUCT_INPUT) as (keyof ProductInput)[];
@@ -42,6 +48,8 @@ export function toProductInput(values: ProductValues): ProductInput {
     badge: values.badge ?? "",
     price: formatThousands(values.price),
     discountPrice: discountPrice === null ? "" : formatThousands(discountPrice),
+    isWeekly: values.isWeekly ? CHECKED : "",
+    isTop: values.isTop ? CHECKED : "",
   };
 }
 

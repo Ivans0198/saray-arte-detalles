@@ -16,6 +16,8 @@ const VALID: ProductInput = {
   badge: "",
   price: "18.000",
   discountPrice: "",
+  isWeekly: "",
+  isTop: "",
 };
 
 function errorsOf(fields: Partial<ProductInput>): Record<string, string> {
@@ -71,6 +73,8 @@ describe("validateProduct", () => {
         badge: "Nuevo",
         price: 18000,
         discountPrice: 15000,
+        isWeekly: false,
+        isTop: false,
       },
     });
   });
