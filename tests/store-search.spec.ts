@@ -104,13 +104,18 @@ test("coming back from a product keeps the list", async ({ page }) => {
   await openStore(page);
   await place(page, "Guatapé").check();
   await sort(page).selectOption("Mayor precio");
-  await expect(page).toHaveURL(/orden=mayor-precio/);
-  const before = await names(page).allTextContents();
+  // El orden que sale de los dos: la dirección cambia antes que la lista.
+  const list = [
+    "Producto de prueba por encargo",
+    "Imanes guitarra de Guatapé",
+    "Imán Guatapé lago y Peñol",
+  ];
+  await expect(names(page)).toHaveText(list);
   await names(page).first().getByRole("link").click();
   await expect(page).toHaveURL(/\/tienda\/prueba-por-encargo$/);
 
   await page.goBack();
-  await expect(names(page)).toHaveText(before);
+  await expect(names(page)).toHaveText(list);
   await expect(place(page, "Guatapé")).toBeChecked();
   await expect(sort(page)).toHaveValue("mayor-precio");
 });
