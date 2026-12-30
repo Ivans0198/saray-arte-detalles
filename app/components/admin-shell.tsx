@@ -56,6 +56,9 @@ export function AdminShell({ email, children }: AdminShellProps) {
             <NavLink to="/admin/categorias" onClick={close}>
               Categorías
             </NavLink>
+            <NavLink to="/admin/textos" onClick={close}>
+              Portada y textos
+            </NavLink>
             <NavLink to="/admin/contacto" onClick={close}>
               Contacto
             </NavLink>
