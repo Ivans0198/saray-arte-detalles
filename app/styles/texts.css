@@ -1,0 +1,30 @@
+.texts-form {
+  display: grid;
+  gap: 24px;
+  max-width: 760px;
+  margin-top: 24px;
+}
+
+.texts-form > .button {
+  justify-self: start;
+}
+
+.texts-card {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 24px 16px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.texts-card h2 {
+  color: var(--text);
+  font: 700 18px/1.5 var(--font-body);
+}
+
+@media (min-width: 700px) {
+  .texts-card {
+    padding: 24px;
+  }
+}

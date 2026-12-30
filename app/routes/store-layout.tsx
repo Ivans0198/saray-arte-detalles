@@ -7,9 +7,14 @@ import { OrderLink } from "../components/order-link";
 import { WhatsappIcon } from "../components/whatsapp-icon";
 import { getContact } from "../lib/contact.server";
 import { GREETING, whatsappUrl } from "../lib/order-message";
+import { getStoreTexts } from "../lib/store-texts.server";
 
 export async function loader({ context }: Route.LoaderArgs) {
-  return { contact: await getContact(context.env.DB) };
+  const [contact, texts] = await Promise.all([
+    getContact(context.env.DB),
+    getStoreTexts(context.env.DB),
+  ]);
+  return { contact, hasShipping: texts.shippingBody !== "" };
 }
 
 /**
@@ -25,7 +30,7 @@ export function shouldRevalidate({
 }
 
 export default function StoreLayout({ loaderData }: Route.ComponentProps) {
-  const { contact } = loaderData;
+  const { contact, hasShipping } = loaderData;
   return (
     <>
       <p className="announcement">
@@ -63,6 +68,9 @@ export default function StoreLayout({ loaderData }: Route.ComponentProps) {
             <nav aria-label="Pie de página" className="footer-nav">
               <Link to="/tienda">Tienda</Link>
               <Link to="/#nosotros">Nosotros</Link>
+              {hasShipping && (
+                <Link to="/envios-y-cambios">Envíos y cambios</Link>
+              )}
               <Link to="/#contacto">Contacto</Link>
             </nav>
           </div>

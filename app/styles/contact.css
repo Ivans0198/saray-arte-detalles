@@ -28,13 +28,6 @@
   outline-color: var(--yellow);
 }
 
-.admin-main .contact-notice {
-  max-width: 480px;
-  margin-top: 24px;
-  padding: 12px 16px;
-  background: var(--surface);
-}
-
 .contact-missing {
   display: flex;
   flex-wrap: wrap;

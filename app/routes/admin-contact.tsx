@@ -3,6 +3,7 @@ import { Form, type ShouldRevalidateFunctionArgs, data } from "react-router";
 import type { Route } from "./+types/admin-contact";
 import { AdminShell } from "../components/admin-shell";
 import { FormField } from "../components/form-field";
+import { SaveNotice } from "../components/save-notice";
 import { requireAdmin } from "../lib/auth.server";
 import {
   type ContactErrors,
@@ -139,36 +140,6 @@ function ContactForm({
   );
 }
 
-function Notice({
-  result,
-  isRecovered,
-}: {
-  result: ContactResult | undefined;
-  isRecovered: boolean;
-}) {
-  const isSaving = useIsSaving();
-  if (isSaving) return null;
-  if (result?.kind === "failed") {
-    return (
-      <p role="alert" className="form-error contact-notice">
-        Puede que no se haya guardado. Revisa tu conexión y vuelve a guardar.
-      </p>
-    );
-  }
-  const recovered = "Recuperamos lo que habías escrito. Revísalo y guarda.";
-  const text =
-    result?.kind === "saved"
-      ? "Guardamos el contacto."
-      : isRecovered && !result && recovered;
-  return (
-    text && (
-      <p role="status" className="notice">
-        {text}
-      </p>
-    )
-  );
-}
-
 export default function AdminContact({
   loaderData,
   actionData,
@@ -182,7 +153,11 @@ export default function AdminContact({
       <p className="admin-lead">
         Lo que dejes vacío no se muestra en la tienda.
       </p>
-      <Notice result={actionData} isRecovered={draft !== null} />
+      <SaveNotice
+        outcome={actionData?.kind}
+        savedText="Guardamos el contacto."
+        isRecovered={draft !== null}
+      />
       <ContactForm
         // El borrador llega cuando la página ya se pintó: los campos se rehacen.
         key={draft ? "borrador" : "guardado"}

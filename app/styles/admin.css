@@ -123,6 +123,13 @@
   justify-self: start;
 }
 
+.admin-main .save-notice {
+  max-width: 480px;
+  margin-top: 24px;
+  padding: 12px 16px;
+  background: var(--surface);
+}
+
 .notice {
   max-width: 480px;
   margin-top: 24px;
